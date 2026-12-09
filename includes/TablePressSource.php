@@ -37,7 +37,7 @@ final class TablePressSource
         $tables = [];
 
         foreach (\TablePress::$model_table->load_all(true, false) as $table_id) {
-            $table = \TablePress::$model_table->load((string) $table_id, false, false);
+            $table = \TablePress::$model_table->load($table_id, false, false);
 
             if (is_wp_error($table)) {
                 continue;
@@ -47,7 +47,7 @@ final class TablePressSource
                 ? $table['name']
                 : __('(no name)', 'uamswp-degrees-programs');
 
-            $tables[] = ['id' => (string) $table_id, 'name' => $name];
+            $tables[] = ['id' => $table_id, 'name' => $name];
         }
 
         return $tables;

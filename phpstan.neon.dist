@@ -26,11 +26,15 @@ parameters:
         analyse:
             - tests/Integration/vendor
             - tests/stubs
+            # The Unit suite's TablePress double declares the same classes as the stub above.
+            - tests/Doubles
 
     # TablePress is a required plugin, not a Composer dependency: a stub of the
     # part of its API the plugin calls.
     scanFiles:
         - tests/stubs/tablepress.php
+        # The Unit suite's helpers for the TablePress double, read for their signatures.
+        - tests/Doubles/tablepress-helpers.php
 
     # WordPress' test classes ship with wp-phpunit, not with WordPress.
     # Needs `composer setup:integration` to have run.

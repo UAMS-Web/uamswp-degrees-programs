@@ -153,5 +153,124 @@ it('normalizes header text', function (): void {
     expect(ProgramParser::normalize_header(' <b>Program&nbsp;Page URL</b> '))->toBe('programpageurl');
 });
 
+/**
+ * How to read one field back from a parsed program, and a cell value that sets it.
+ *
+ * @return array{0: Closure(Program): mixed, 1: string, 2: mixed}
+ */
+function program_parser_test_field(string $field): array
+{
+    return match ($field) {
+        'credential' => [static fn (Program $p): string => $p->credential, 'BSN', 'BSN'],
+        'levels' => [static fn (Program $p): array => $p->levels, 'Graduate, Certificate', ['Graduate', 'Certificate']],
+        'college' => [static fn (Program $p): string => $p->college, 'College of Nursing', 'College of Nursing'],
+        'department' => [static fn (Program $p): string => $p->department, 'Nursing Science', 'Nursing Science'],
+        'on-campus', 'online', 'hybrid' => [static fn (Program $p): array => $p->formats, 'Yes', [$field]],
+        'locations' => [static fn (Program $p): array => $p->locations, 'Little Rock; Texarkana', ['Little Rock', 'Texarkana']],
+        'description' => [static fn (Program $p): string => $p->description, 'About it.', 'About it.'],
+        'url' => [static fn (Program $p): string => $p->url, 'https://nursing.uams.edu/', 'https://nursing.uams.edu/'],
+        'keywords' => [static fn (Program $p): string => $p->keywords, 'RN', 'RN'],
+        default => throw new InvalidArgumentException($field),
+    };
+}
+
+it('reads a column under every accepted header spelling', function (string $header, string $field): void {
+    if ($field === 'name') {
+        $result = ProgramParser::parse([[$header], ['Nursing']]);
+
+        expect($result['programs'][0]->name)->toBe('Nursing');
+
+        return;
+    }
+
+    [$read, $cell, $expected] = program_parser_test_field($field);
+    $result = ProgramParser::parse([['Program Name', $header], ['Nursing', $cell]]);
+
+    expect($read($result['programs'][0]))->toBe($expected);
+})->with([
+    ['Program Name', 'name'], ['Program', 'name'], ['Name', 'name'],
+    ['Credential', 'credential'], ['Degree', 'credential'], ['Degree Type', 'credential'], ['Abbreviation', 'credential'],
+    ['Program Level', 'levels'], ['Level', 'levels'], ['Levels', 'levels'], ['Program Type', 'levels'], ['Type', 'levels'],
+    ['College', 'college'], ['School', 'college'],
+    ['Department', 'department'], ['Dept', 'department'],
+    ['On Campus', 'on-campus'], ['Online', 'online'], ['Hybrid', 'hybrid'],
+    ['Location', 'locations'], ['Locations', 'locations'], ['Campus Location', 'locations'],
+    ['Description', 'description'], ['Summary', 'description'],
+    ['Program Page URL', 'url'], ['Program Page', 'url'], ['Program URL', 'url'], ['URL', 'url'], ['Link', 'url'],
+    ['Search Keywords', 'keywords'], ['Keywords', 'keywords'], ['Tags', 'keywords'],
+]);
+
+it('accepts every yes-like value in a format column, in any case', function (string $value): void {
+    $result = ProgramParser::parse([['Program Name', 'On Campus'], ['Nursing', $value]]);
+
+    expect($result['programs'][0]->formats)->toBe(['on-campus']);
+})->with(['yes', 'Y', 'x', 'TRUE', '1']);
+
+it('lists the yes-like values', function (): void {
+    expect(ProgramParser::yes_values())->toBe(['yes', 'y', 'x', 'true', '1']);
+});
+
+it('reads tables whose rows and cells are not keyed from zero', function (): void {
+    $result = ProgramParser::parse(
+        [5 => [3 => 'Program Name', 4 => 'Credential'], 6 => [3 => 'Nursing', 4 => 'BSN'], 7 => [3 => 'Hidden', 4 => 'X']],
+        [10 => 1, 11 => 1, 12 => 0]
+    );
+
+    expect(array_map(static fn (Program $program): string => $program->display_name(), $result['programs']))->toBe(['Nursing (BSN)']);
+});
+
+it('reads row visibility given as strings', function (): void {
+    $result = ProgramParser::parse([['Program Name'], ['Shown'], ['Hidden']], ['1', '1', '0']);
+
+    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))->toBe(['Shown']);
+});
+
+it('reads a missing column and a short row as empty', function (): void {
+    $result = ProgramParser::parse([['Program Name', 'Credential'], ['Nursing']]);
+    $program = $result['programs'][0];
+
+    expect($program->credential)->toBe('')
+        ->and($program->college)->toBe('')
+        ->and($program->levels)->toBe([])
+        ->and($program->formats)->toBe([])
+        ->and($program->url)->toBe('');
+});
+
+it('keeps reading after a row with no program name', function (): void {
+    $result = ProgramParser::parse([['Program Name'], ['First'], [''], ['Second']]);
+
+    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))->toBe(['First', 'Second']);
+});
+
+it('uses the first of two columns with the same header', function (): void {
+    $result = ProgramParser::parse([['Program Name', 'Name'], ['First', 'Second']]);
+
+    expect($result['programs'][0]->name)->toBe('First');
+});
+
+it('trims the description', function (): void {
+    $result = ProgramParser::parse([['Program Name', 'Description'], ['Nursing', "  About it.\n "]]);
+
+    expect($result['programs'][0]->description)->toBe('About it.');
+});
+
+it('decodes quote entities in plain fields', function (): void {
+    $result = ProgramParser::parse([['Program Name'], ['&quot;Quoted&quot; &#039;single&#039; &apos;html5&apos;']]);
+
+    expect($result['programs'][0]->name)->toBe('"Quoted" \'single\' \'html5\'');
+});
+
+it('drops empty and repeated items from a list cell', function (): void {
+    $result = ProgramParser::parse([['Program Name', 'Program Level'], ['Nursing', 'Graduate,, Certificate; Graduate']]);
+
+    expect($result['programs'][0]->levels)->toBe(['Graduate', 'Certificate']);
+});
+
+it('reads a numeric cell as text', function (): void {
+    $result = ProgramParser::parse([['Program Name', 'Credential'], ['Nursing', 2024]]);
+
+    expect($result['programs'][0]->credential)->toBe('2024');
+});
+
 // Boozman: Fay W. Boozman College of Public Health. programpageurl: a normalized header.
 // cspell:ignore Boozman programpageurl

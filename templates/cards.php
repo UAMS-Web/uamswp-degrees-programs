@@ -91,7 +91,7 @@ $uamswp_dp_strings = [
                     <?php foreach ($view['facets']['formats'] as $uamswp_dp_format) { ?>
                         <div class="uamswp-dp__check">
                             <input type="checkbox" id="<?php echo esc_attr($uamswp_dp_id.'-format-'.$uamswp_dp_format); ?>" name="format" value="<?php echo esc_attr($uamswp_dp_format); ?>" data-dp-format>
-                            <label for="<?php echo esc_attr($uamswp_dp_id.'-format-'.$uamswp_dp_format); ?>"><?php echo $uamswp_dp_icon($uamswp_dp_format); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html(Program::FORMATS[$uamswp_dp_format]); ?></label>
+                            <label for="<?php echo esc_attr($uamswp_dp_id.'-format-'.$uamswp_dp_format); ?>"><?php echo $uamswp_dp_icon($uamswp_dp_format); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html(Program::formats()[$uamswp_dp_format]); ?></label>
                         </div>
                     <?php } ?>
                 </fieldset>
@@ -135,7 +135,7 @@ $uamswp_dp_strings = [
                             <dd>
                                 <ul class="uamswp-dp__formats">
                                     <?php foreach ($uamswp_dp_program->formats as $uamswp_dp_format) { ?>
-                                        <li><?php echo $uamswp_dp_icon($uamswp_dp_format); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html(Program::FORMATS[$uamswp_dp_format]); ?></li>
+                                        <li><?php echo $uamswp_dp_icon($uamswp_dp_format); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html(Program::formats()[$uamswp_dp_format]); ?></li>
                                     <?php } ?>
                                 </ul>
                             </dd>

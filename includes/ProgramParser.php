@@ -22,25 +22,37 @@ final class ProgramParser
     /**
      * Header spellings accepted for each field, already normalized (lowercase letters and digits only).
      *
-     * @var array<string, list<string>>
+     * A method rather than a constant so that the list is code a test can cover.
+     *
+     * @return array<string, list<string>>
      */
-    public const HEADERS = [
-        'name' => ['programname', 'program', 'name'],
-        'credential' => ['credential', 'degree', 'degreetype', 'abbreviation'],
-        'levels' => ['programlevel', 'level', 'levels', 'programtype', 'type'],
-        'college' => ['college', 'school'],
-        'department' => ['department', 'dept'],
-        'on-campus' => ['oncampus'],
-        'online' => ['online'],
-        'hybrid' => ['hybrid'],
-        'locations' => ['location', 'locations', 'campuslocation'],
-        'description' => ['description', 'summary'],
-        'url' => ['programpageurl', 'programpage', 'programurl', 'url', 'link'],
-        'keywords' => ['searchkeywords', 'keywords', 'tags'],
-    ];
+    public static function headers(): array
+    {
+        return [
+            'name' => ['programname', 'program', 'name'],
+            'credential' => ['credential', 'degree', 'degreetype', 'abbreviation'],
+            'levels' => ['programlevel', 'level', 'levels', 'programtype', 'type'],
+            'college' => ['college', 'school'],
+            'department' => ['department', 'dept'],
+            'on-campus' => ['oncampus'],
+            'online' => ['online'],
+            'hybrid' => ['hybrid'],
+            'locations' => ['location', 'locations', 'campuslocation'],
+            'description' => ['description', 'summary'],
+            'url' => ['programpageurl', 'programpage', 'programurl', 'url', 'link'],
+            'keywords' => ['searchkeywords', 'keywords', 'tags'],
+        ];
+    }
 
-    /** Cell values that mean "yes" in a format column. */
-    private const YES = ['yes', 'y', 'x', 'true', '1'];
+    /**
+     * Cell values, lowercased, that mean "yes" in a format column.
+     *
+     * @return list<string>
+     */
+    public static function yes_values(): array
+    {
+        return ['yes', 'y', 'x', 'true', '1'];
+    }
 
     /**
      * Read the programs out of a table.
@@ -82,8 +94,8 @@ final class ProgramParser
 
             $formats = [];
 
-            foreach (array_keys(Program::FORMATS) as $format) {
-                if (in_array(mb_strtolower(self::plain($cell($format))), self::YES, true)) {
+            foreach (array_keys(Program::formats()) as $format) {
+                if (in_array(mb_strtolower(self::plain($cell($format))), self::yes_values(), true)) {
                     $formats[] = $format;
                 }
             }
@@ -112,7 +124,11 @@ final class ProgramParser
      */
     public static function normalize_header(string $header): string
     {
-        return (string) preg_replace('/[^a-z0-9]/', '', mb_strtolower(self::plain($header)));
+        $normalized = preg_replace('/[^a-z0-9]/', '', mb_strtolower(self::plain($header)));
+
+        // preg_replace() returns null only on a PCRE error, which this fixed pattern on plain text cannot raise.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
+        return $normalized ?? '';
     }
 
     /**
@@ -123,16 +139,21 @@ final class ProgramParser
      */
     private static function map_columns(array $header): array
     {
+        $fields = [];
+
+        foreach (self::headers() as $field => $spellings) {
+            foreach ($spellings as $spelling) {
+                $fields[$spelling] = $field;
+            }
+        }
+
         $columns = [];
 
         foreach ($header as $index => $text) {
-            $normalized = self::normalize_header(self::to_string($text));
+            $field = $fields[self::normalize_header(self::to_string($text))] ?? null;
 
-            foreach (self::HEADERS as $field => $spellings) {
-                if (! isset($columns[$field]) && in_array($normalized, $spellings, true)) {
-                    $columns[$field] = $index;
-                    break;
-                }
+            if ($field !== null && ! isset($columns[$field])) {
+                $columns[$field] = $index;
             }
         }
 
@@ -146,19 +167,24 @@ final class ProgramParser
     {
         $text = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return trim((string) preg_replace('/\s+/u', ' ', $text));
+        // preg_replace() returns null only on a PCRE error: here, invalid UTF-8, which a TablePress table cannot hold.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
     }
 
     /**
-     * Split a list cell on commas, semicolons or line breaks.
+     * Split a plain-text list cell on commas or semicolons, dropping empty and repeated items.
+     *
+     * The cell is already plain(): trimmed, with line breaks folded to spaces, so the
+     * separator pattern's own whitespace is all the trimming the items need.
      *
      * @return list<string>
      */
     private static function split(string $value): array
     {
-        $parts = preg_split('/\s*[,;\n]\s*/', $value) ?: [];
+        $parts = preg_split('/\s*[,;]\s*/', $value) ?: [];
 
-        return array_values(array_unique(array_filter(array_map(trim(...), $parts), static fn (string $part): bool => $part !== '')));
+        return array_values(array_unique(array_filter($parts, static fn (string $part): bool => $part !== '')));
     }
 
     /**

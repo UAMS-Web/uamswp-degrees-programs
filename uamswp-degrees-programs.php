@@ -69,6 +69,11 @@ define('UAMSWP_DEGREES_PROGRAMS_FILE', __FILE__);
 // Require the autoloader, which loads the plugin's classes without depending on Composer's `vendor/` directory
 require_once __DIR__.'/includes/autoload.php';
 
+// Register it, so the plugin's classes load on first use
+spl_autoload_register(static function (string $class): void {
+    uamswp_degrees_programs_load_class($class);
+});
+
 // Register the activation hook, which stores the installed version when the plugin is activated
 register_activation_hook(__FILE__, [Plugin::class, 'activate']);
 

@@ -28,6 +28,19 @@ final class BlockTest extends IntegrationTestCase
         $this->assertTrue(wp_script_is(Block::EDITOR_HANDLE, 'registered'));
     }
 
+    public function test_the_main_file_registers_the_plugin_autoloader(): void
+    {
+        $main = dirname(__DIR__, 2).'/uamswp-degrees-programs.php';
+        $registered = array_filter(
+            spl_autoload_functions(),
+            static fn (mixed $loader): bool => $loader instanceof \Closure
+                && (new \ReflectionFunction($loader))->getFileName() === $main
+        );
+
+        $this->assertCount(1, $registered);
+        $this->assertTrue(function_exists('uamswp_degrees_programs_load_class'));
+    }
+
     public function test_an_editor_sees_why_the_block_is_empty_when_tablepress_is_missing(): void
     {
         $editor = self::factory()->user->create(['role' => 'editor']);

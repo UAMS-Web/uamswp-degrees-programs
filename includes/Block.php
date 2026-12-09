@@ -23,11 +23,17 @@ final class Block
     /** The editor script's handle, which WordPress derives from the block name and the `editorScript` field. */
     public const EDITOR_HANDLE = 'uamswp-degrees-programs-editor-script';
 
-    /** How many accent colors the stylesheet defines for the colleges. */
-    public const ACCENTS = 7;
-
-    /** The order program levels are listed in the filter; any other level follows, alphabetically. */
-    public const LEVEL_ORDER = ['Undergraduate', 'Graduate', 'Professional', 'Certificate'];
+    /**
+     * The order program levels are listed in the filter; any other level follows, alphabetically.
+     *
+     * A method rather than a constant so that the list is code a test can cover.
+     *
+     * @return list<string>
+     */
+    public static function level_order(): array
+    {
+        return ['Undergraduate', 'Graduate', 'Professional', 'Certificate'];
+    }
 
     /**
      * Register the block from its block.json, with the PHP render callback.
@@ -59,7 +65,7 @@ final class Block
         $styles = [];
 
         foreach (Styles::all() as $slug => $style) {
-            $styles[] = ['value' => (string) $slug, 'label' => $style['label']];
+            $styles[] = ['value' => $slug, 'label' => $style['label']];
         }
 
         $data = [
@@ -120,7 +126,7 @@ final class Block
 
         $programs = $parsed['programs'];
         $facets = self::facets($programs);
-        $level = is_numeric($attributes['headingLevel'] ?? null) ? (int) $attributes['headingLevel'] : 2;
+        $level = is_numeric($attributes['headingLevel'] ?? null) ? (int) $attributes['headingLevel'] : null;
 
         $view = [
             'id' => wp_unique_id('uamswp-dp-'),
@@ -128,8 +134,8 @@ final class Block
             'facets' => $facets,
             'accents' => self::accents($facets['colleges']),
             'heading' => is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '',
-            'heading_level' => max(2, min(5, $level)),
-            'show_filters' => ! isset($attributes['showFilters']) || (bool) $attributes['showFilters'],
+            'heading_level' => $level === null ? 2 : max(2, min(5, $level)),
+            'show_filters' => ! isset($attributes['showFilters']) || $attributes['showFilters'],
             'wrapper_attributes' => get_block_wrapper_attributes(['class' => 'uamswp-dp']),
         ];
 
@@ -157,25 +163,28 @@ final class Block
             }
         }
 
-        $levels = array_values(array_unique($levels));
-        usort($levels, static function (string $a, string $b): int {
-            $rank_a = array_search($a, self::LEVEL_ORDER, true);
-            $rank_b = array_search($b, self::LEVEL_ORDER, true);
+        // usort() and sort() renumber the keys array_unique() leaves gaps in.
+        $levels = array_unique($levels);
+        $order = self::level_order();
+        usort($levels, static function (string $a, string $b) use ($order): int {
+            $rank_a = array_search($a, $order, true);
+            $rank_b = array_search($b, $order, true);
 
             return [$rank_a === false ? PHP_INT_MAX : $rank_a, $a] <=> [$rank_b === false ? PHP_INT_MAX : $rank_b, $b];
         });
 
-        $colleges = array_values(array_unique($colleges));
+        $colleges = array_unique($colleges);
         sort($colleges, SORT_NATURAL | SORT_FLAG_CASE);
 
         // Formats keep the template's column order.
-        $formats = array_values(array_intersect(array_keys(Program::FORMATS), $formats));
+        $formats = array_values(array_intersect(array_keys(Program::formats()), $formats));
 
         return ['levels' => $levels, 'colleges' => $colleges, 'formats' => $formats];
     }
 
     /**
-     * Give each college an accent color number, in college order, cycling through the stylesheet's set.
+     * Give each college an accent color number, in college order, cycling through the
+     * seven accents the stylesheet defines (`.uamswp-dp-accent-1` to `-7`).
      *
      * @param  list<string>  $colleges
      * @return array<string, int>
@@ -185,7 +194,7 @@ final class Block
         $accents = [];
 
         foreach ($colleges as $index => $college) {
-            $accents[$college] = ($index % self::ACCENTS) + 1;
+            $accents[$college] = ($index % 7) + 1;
         }
 
         return $accents;
@@ -202,8 +211,11 @@ final class Block
         (static function (string $__template, array $view): void {
             include $__template;
         })($template, $view);
+        $output = ob_get_clean();
 
-        return (string) ob_get_clean();
+        // ob_get_clean() returns false only when no buffer is open, and ob_start() above always opens one.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
+        return is_string($output) ? $output : '';
     }
 
     /**

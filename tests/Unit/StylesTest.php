@@ -13,18 +13,13 @@ use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\Styles;
 
 beforeEach(function (): void {
-    if (! defined('UAMSWP_DEGREES_PROGRAMS_FILE')) {
-        define('UAMSWP_DEGREES_PROGRAMS_FILE', '/plugins/uamswp-degrees-programs/uamswp-degrees-programs.php');
-        define('UAMSWP_DEGREES_PROGRAMS_VERSION', '0.1.0');
-    }
-
     Functions\when('__')->returnArg();
 });
 
 it('offers the built-in cards style', function (): void {
     expect(Styles::all())->toBe(['cards' => [
         'label' => 'Cards with filters',
-        'template' => '/plugins/uamswp-degrees-programs/templates/cards.php',
+        'template' => dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/templates/cards.php',
     ]]);
 });
 
@@ -46,6 +41,14 @@ it('puts the cards style back when a filter removes it or returns nonsense', fun
     'empty array' => [[]],
     'not an array' => ['oops'],
 ]);
+
+it('returns a style the filter added by its slug', function (): void {
+    Filters\expectApplied('uamswp_degrees_programs_styles')->andReturnUsing(static fn (array $styles): array => $styles + [
+        'table' => ['label' => 'Table', 'template' => '/theme/table.php'],
+    ]);
+
+    expect(Styles::get('table'))->toBe(['label' => 'Table', 'template' => '/theme/table.php']);
+});
 
 it('falls back to the cards style for an unknown slug', function (): void {
     expect(Styles::get('gone')['label'])->toBe('Cards with filters');

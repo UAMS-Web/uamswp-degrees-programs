@@ -38,4 +38,12 @@ if (! defined('ABSPATH')) {
  */
 require_once __DIR__.'/../includes/autoload.php';
 
+/*
+ * The constants the main file defines. The Unit suite never loads the main file
+ * (it registers hooks at file scope), so they are defined here, pointing at the
+ * real main file so that paths built from it resolve to the repository's files.
+ */
+define('UAMSWP_DEGREES_PROGRAMS_FILE', dirname(__DIR__).'/uamswp-degrees-programs.php');
+define('UAMSWP_DEGREES_PROGRAMS_VERSION', '0.1.0');
+
 // cspell:ignore ABSPATH autoloaded

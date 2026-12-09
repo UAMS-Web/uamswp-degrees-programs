@@ -14,13 +14,6 @@ use UAMSWeb\DegreesPrograms\Plugin;
 
 use function Brain\Monkey\Actions\expectAdded;
 
-beforeEach(function (): void {
-    if (! defined('UAMSWP_DEGREES_PROGRAMS_FILE')) {
-        define('UAMSWP_DEGREES_PROGRAMS_FILE', '/plugins/uamswp-degrees-programs/uamswp-degrees-programs.php');
-        define('UAMSWP_DEGREES_PROGRAMS_VERSION', '0.1.0');
-    }
-});
-
 it('registers its hooks on boot', function (): void {
     expectAdded('init')->once()->with([Plugin::class, 'load_textdomain']);
     expectAdded('init')->once()->with([Block::class, 'register']);
