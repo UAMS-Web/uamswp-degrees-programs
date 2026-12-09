@@ -229,7 +229,7 @@ final class Block
     /**
      * The values a program has in one filter group.
      *
-     * @param  array{source: string, key: string}  $group
+     * @param  array{source: string, key: string, ...}  $group
      * @return list<string>
      */
     public static function program_choices(Program $program, array $group): array
