@@ -342,6 +342,7 @@ mtimes
 multibyte
 multisite
 muplugins
+MUSC
 mychart
 myrideforresearch
 mysqladmin
@@ -376,6 +377,7 @@ NXDOMAIN
 oembed
 officebuilding
 officedocument
+OHSU
 oneil
 oneline
 opcache

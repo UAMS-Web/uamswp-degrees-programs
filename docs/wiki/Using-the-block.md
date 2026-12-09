@@ -4,7 +4,7 @@ The plugin needs TablePress. WordPress lists it as a required plugin and will no
 
 1. Fill in the [Excel template](The-Excel-template.md), or use a college's own spreadsheet with one row per program and a header row, and save it with the sheet of programs selected.
 2. In WordPress, go to **TablePress > Import a Table**. Choose the file, choose **Add to new table**, and import. TablePress names the table after the file; rename it to something clear, such as "College of Nursing programs", on the table's Edit screen.
-3. Edit the page, add the **Degrees and Programs** block, and choose the table and a display style in the placeholder.
+3. Edit the page, add the **Degrees and Programs** block, and choose the table and a display style in the placeholder: cards with filters, a grouped list, a compact list, a sortable table, or an A to Z index. For the grouped list, **Group by** picks the column (the college by default).
 4. In the block settings sidebar, open **Columns** to check what each column does (see below).
 5. Set the **Heading**, its **Heading level**, and whether to **Show search and filters**.
 
@@ -50,7 +50,8 @@ The block reads the table every time the page loads, so a change to the table sh
 
 - A search box, a College dropdown, a group of checkboxes (or a dropdown) for each filter column, and a Reset filters button. Filters that would have only one choice are left out.
 - A count of the programs shown, which screen readers announce as it changes.
-- A card per program, in alphabetical order. Selecting a card opens a window with the program's details and a button to its page.
+- The programs in alphabetical order, in the chosen style. In the cards, compact list, grouped list and A to Z index, selecting a program opens a window with its details and a button to its page; in the table, the program name links to its page, and each column header sorts the table.
+- In the grouped list and the A to Z index, links at the top jump to each group or letter, and a group or letter with no match to the filters is hidden with its link.
 
 Without JavaScript, the filters are hidden and every card shows its description and link instead.
 

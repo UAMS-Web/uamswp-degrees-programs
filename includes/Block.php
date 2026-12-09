@@ -172,6 +172,7 @@ final class Block
             'columns' => $parsed['columns'],
             'groups' => $groups,
             'options_label' => $options_label,
+            'group_by' => is_string($attributes['groupBy'] ?? null) ? $attributes['groupBy'] : '',
             'accents' => self::accents(self::colleges($programs)),
             'heading' => is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '',
             'heading_level' => $level === null ? 2 : max(2, min(5, $level)),
@@ -267,6 +268,182 @@ final class Block
         }
 
         return $facts;
+    }
+
+    /**
+     * A program's values in one column, whatever the column's role.
+     *
+     * Roles that hold no value to group or list by (name, description, link,
+     * keywords, not used) give none.
+     *
+     * @return list<string>
+     */
+    public static function column_values(Program $program, Column $column): array
+    {
+        $single = match ($column->role) {
+            Column::COLLEGE => $program->college,
+            Column::CREDENTIAL => $program->credential,
+            Column::DEPARTMENT => $program->department,
+            default => '',
+        };
+
+        return match ($column->role) {
+            Column::FILTER, Column::FACT => $program->values_for($column->key),
+            Column::OPTION => in_array($column->label, $program->options, true) ? [$column->label] : [],
+            default => $single === '' ? [] : [$single],
+        };
+    }
+
+    /**
+     * The programs in sections for the grouped list: one per value of the grouping
+     * column, in filter-choice order, with programs that have no value last under
+     * "Other". A program with several values is listed under its first. The
+     * grouping column is the one keyed $group_by, or the college column when that is
+     * empty or names no column; with neither, all programs form one unnamed section.
+     *
+     * @param  list<Program>  $programs
+     * @param  list<Column>  $columns
+     * @return list<array{id: string, label: string, programs: list<Program>}>
+     */
+    public static function sections(array $programs, array $columns, string $group_by): array
+    {
+        $column = null;
+
+        foreach ($columns as $candidate) {
+            if ($candidate->key === $group_by || ($column === null && $candidate->role === Column::COLLEGE)) {
+                $column = $candidate;
+            }
+        }
+
+        if ($column === null) {
+            return [['id' => 'section-1', 'label' => '', 'programs' => $programs]];
+        }
+
+        $by_label = [];
+        $other = [];
+
+        foreach ($programs as $program) {
+            $label = self::column_values($program, $column)[0] ?? '';
+
+            if ($label === '') {
+                $other[] = $program;
+            } else {
+                $by_label[$label][] = $program;
+            }
+        }
+
+        $sections = [];
+
+        foreach (self::sort_choices(array_map(strval(...), array_keys($by_label))) as $index => $label) {
+            $sections[] = ['id' => 'section-'.($index + 1), 'label' => $label, 'programs' => $by_label[$label]];
+        }
+
+        if ($other !== []) {
+            $sections[] = ['id' => 'section-'.(count($sections) + 1), 'label' => __('Other', 'uamswp-degrees-programs'), 'programs' => $other];
+        }
+
+        return $sections;
+    }
+
+    /**
+     * The programs in sections by the first letter of their name, for the A to Z
+     * index. A name that starts with anything but a letter goes under "#", first.
+     *
+     * @param  list<Program>  $programs
+     * @return list<array{id: string, label: string, programs: list<Program>}>
+     */
+    public static function letters(array $programs): array
+    {
+        $by_letter = [];
+
+        foreach ($programs as $program) {
+            $first = mb_strtoupper(mb_substr($program->name, 0, 1));
+            $by_letter[preg_match('/^\p{L}$/u', $first) === 1 ? $first : '#'][] = $program;
+        }
+
+        uksort($by_letter, static fn (string $a, string $b): int => [$a !== '#', $a] <=> [$b !== '#', $b]);
+
+        $sections = [];
+
+        foreach ($by_letter as $letter => $list) {
+            $sections[] = ['id' => 'letter-'.(count($sections) + 1), 'label' => $letter, 'programs' => $list];
+        }
+
+        return $sections;
+    }
+
+    /**
+     * The table's columns after Program, in column order: the college, the
+     * department, each filter and fact column, and the yes/no options as one
+     * column where the first yes/no column stands.
+     *
+     * @param  list<Column>  $columns
+     * @return list<array{key: string, label: string}>
+     */
+    public static function table_headers(array $columns, string $options_label): array
+    {
+        $headers = [];
+        $options_done = false;
+
+        foreach ($columns as $column) {
+            if (in_array($column->role, [Column::COLLEGE, Column::DEPARTMENT], true)) {
+                $headers[] = ['key' => $column->role, 'label' => $column->label];
+            } elseif (in_array($column->role, [Column::FILTER, Column::FACT], true)) {
+                $headers[] = ['key' => $column->key, 'label' => $column->label];
+            } elseif ($column->role === Column::OPTION && ! $options_done) {
+                $options_done = true;
+                $headers[] = ['key' => 'options', 'label' => $options_label];
+            }
+        }
+
+        return $headers;
+    }
+
+    /**
+     * A program's text in one table column from table_headers().
+     */
+    public static function table_cell(Program $program, string $key): string
+    {
+        return match ($key) {
+            Column::COLLEGE => $program->college,
+            Column::DEPARTMENT => $program->department,
+            'options' => implode(', ', $program->options),
+            default => implode(', ', $program->values_for($key)),
+        };
+    }
+
+    /**
+     * The one-line summary under a program in the compact list: its college,
+     * then each fact's values, separated by vertical bars.
+     *
+     * @param  list<Column>  $columns
+     */
+    public static function summary(Program $program, array $columns, string $options_label): string
+    {
+        $parts = $program->college === '' ? [] : [$program->college];
+
+        foreach (self::facts($program, $columns, $options_label) as $fact) {
+            $parts[] = implode(', ', $fact['values']);
+        }
+
+        return implode(' | ', $parts);
+    }
+
+    /**
+     * The attributes view.js filters a program's element by, escaped for HTML:
+     * `data-dp-card`, its search text, and its values in each filter group.
+     *
+     * @param  list<array{source: string, key: string, ...}>  $groups
+     */
+    public static function item_attributes(Program $program, array $groups): string
+    {
+        $attributes = 'data-dp-card data-search="'.esc_attr($program->search_text()).'"';
+
+        foreach ($groups as $index => $group) {
+            $attributes .= ' data-dp-g-'.$index.'="'.esc_attr(implode(' ', array_map(sanitize_title(...), self::program_choices($program, $group)))).'"';
+        }
+
+        return $attributes;
     }
 
     /**

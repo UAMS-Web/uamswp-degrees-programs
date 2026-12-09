@@ -4,8 +4,8 @@
  * The display styles the block offers.
  *
  * Each style is a template in `templates/` that receives the same variables.
- * The plugin ships one, `cards`. Another style is a new template plus an entry
- * here, or a theme or plugin can add one through the
+ * The plugin ships five. Another style is a new template plus an entry here,
+ * or a theme or plugin can add one through the
  * `uamswp_degrees_programs_styles` filter.
  */
 
@@ -38,9 +38,9 @@ final class Styles
          *
          * @param  array<string, array{label: string, template: string}>  $styles  Styles keyed by slug.
          */
-        $filtered = apply_filters('uamswp_degrees_programs_styles', [self::DEFAULT => $builtin]);
+        $filtered = apply_filters('uamswp_degrees_programs_styles', $builtin);
 
-        return self::valid($filtered) + [self::DEFAULT => $builtin];
+        return self::valid($filtered) + [self::DEFAULT => $builtin[self::DEFAULT]];
     }
 
     /**
@@ -56,15 +56,20 @@ final class Styles
     }
 
     /**
-     * The built-in cards style.
+     * The built-in styles, in the order the editor lists them.
      *
-     * @return array{label: string, template: string}
+     * @return array<string, array{label: string, template: string}>
      */
     private static function builtin(): array
     {
+        $templates = dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/templates/';
+
         return [
-            'label' => __('Cards with filters', 'uamswp-degrees-programs'),
-            'template' => dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/templates/cards.php',
+            self::DEFAULT => ['label' => __('Cards with filters', 'uamswp-degrees-programs'), 'template' => $templates.'cards.php'],
+            'grouped' => ['label' => __('Grouped list', 'uamswp-degrees-programs'), 'template' => $templates.'grouped.php'],
+            'list' => ['label' => __('Compact list', 'uamswp-degrees-programs'), 'template' => $templates.'list.php'],
+            'table' => ['label' => __('Sortable table', 'uamswp-degrees-programs'), 'template' => $templates.'table.php'],
+            'az' => ['label' => __('A to Z index', 'uamswp-degrees-programs'), 'template' => $templates.'az.php'],
         ];
     }
 

@@ -41,6 +41,10 @@
 		"optionsLabel": {
 			"type": "string",
 			"default": ""
+		},
+		"groupBy": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {
