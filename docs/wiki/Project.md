@@ -1,6 +1,4 @@
-Where the template is developed, why it is the way it is, and how to report a problem.
-
-**In a plugin made from this template:** replace `UAMS-Web/uamswp-degrees-programs` in these links with the plugin's repository.
+Where the plugin is developed, why it is the way it is, and how to report a problem.
 
 - [Report a problem](https://github.com/UAMS-Web/uamswp-degrees-programs/issues): an issue in the repository, with what happened and what you expected.
 - [Contributing](https://github.com/UAMS-Web/uamswp-degrees-programs/blob/main/CONTRIBUTING.md): the path from an issue to a merged pull request, and the checks to run first.
