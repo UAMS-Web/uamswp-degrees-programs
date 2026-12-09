@@ -1,8 +1,4 @@
-Written against v1.1.2.
-
-A plugin made from the template publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand. The template itself publishes no releases.
-
-**In a plugin made from this template:** replace `uamswp-degrees-programs` and `UAMSWP_DEGREES_PROGRAMS_VERSION` below with the plugin's own slug and constant.
+The plugin publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand.
 
 ## Steps
 
