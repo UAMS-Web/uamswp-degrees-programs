@@ -173,3 +173,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A header naming convention such as `Filter: Pace`, which every author must learn and which drops a mistyped column without a warning. More accepted spellings for the fixed fields, which fixes one college's sheet at a time. Treating every unknown column as a filter, which makes free text such as program length into a long checkbox list.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/3
+
+## 2026-12-09 Four more display styles, and a table that stacks by the block's width (#5)
+
+**Decision.** The block adds a grouped list, a compact list, a sortable table and an A to Z index beside the cards, all built from shared partials in `templates/parts/` and the same filters, result count and details window. The grouped list groups by the college column unless the block's `groupBy` attribute names another column, and lists a program with several values under its first. The table stacks into labeled rows when the block is narrower than 48em, through a container query on its wrapper, and drops its header row while stacked.
+
+**Why.** Program finders at other academic medical centers and universities use these layouts (OHSU, MUSC, VCU, UAB, Jefferson, Kentucky, Boston University), and the project owner chose all four. A theme's content column is often far narrower than the window: under Twenty Twenty-One the table was 853 pixels wide in a 610-pixel column, and a 900-pixel window scrolled sideways, so a breakpoint on the window would not have stacked it.
+
+**Rejected.** A media query on the window's width, which fails in any narrow content column. Hiding the stacked header row visually but leaving it in the page, which leaves sort buttons that take focus while invisible. Listing a program under every value of the grouping column, which repeats it and makes the result count disagree with the rows shown.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/5

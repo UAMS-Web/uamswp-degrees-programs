@@ -64,6 +64,8 @@
 		var status = root.querySelector( '[data-dp-status]' );
 		var empty = root.querySelector( '[data-dp-empty]' );
 		var cards = root.querySelectorAll( '[data-dp-card]' );
+		var sections = root.querySelectorAll( '[data-dp-section]' );
+		var table = root.querySelector( '[data-dp-table]' );
 		var dialog = root.querySelector( '[data-dp-dialog]' );
 		var dialogTitle = root.querySelector( '[data-dp-dialog-title]' );
 		var dialogBody = root.querySelector( '[data-dp-dialog-body]' );
@@ -84,6 +86,10 @@
 		if ( supportsDialog ) {
 			each( cards, function ( card ) {
 				var heading = card.querySelector( '[data-dp-name]' );
+				// A table row links to its program page and has no details window.
+				if ( ! heading ) {
+					return;
+				}
 				var button = document.createElement( 'button' );
 				button.type = 'button';
 				// has-background and has-text-color tell WordPress themes not to restyle the button.
@@ -129,6 +135,8 @@
 					var copy = part.cloneNode( true );
 					copy.removeAttribute( 'data-dp-details' );
 					copy.removeAttribute( 'data-dp-facts' );
+					// The compact rows keep these parts hidden for the window to show.
+					copy.hidden = false;
 					dialogBody.appendChild( copy );
 				}
 			} );
@@ -177,6 +185,15 @@
 				empty.hidden = shown !== 0;
 			}
 
+			// A group or letter with no matching program hides, and so does its jump link.
+			each( sections, function ( section ) {
+				section.hidden = ! section.querySelector( '[data-dp-card]:not([hidden])' );
+				var jump = root.querySelector( '[data-dp-jump="' + section.id + '"]' );
+				if ( jump ) {
+					jump.hidden = section.hidden;
+				}
+			} );
+
 			if ( status && announce ) {
 				var message =
 					shown === cards.length && strings.all
@@ -206,6 +223,30 @@
 				window.setTimeout( function () {
 					apply( true );
 				}, 0 );
+			} );
+		}
+
+		/* Table: each column header's button sorts the rows by that column. */
+		if ( table ) {
+			var body = table.tBodies[ 0 ];
+			each( table.querySelectorAll( '[data-dp-sort]' ), function ( button ) {
+				button.addEventListener( 'click', function () {
+					var header = button.closest( 'th' );
+					var column = parseInt( button.dataset.dpSort, 10 );
+					var ascending = header.getAttribute( 'aria-sort' ) !== 'ascending';
+					var rows = Array.prototype.slice.call( body.rows );
+					rows.sort( function ( a, b ) {
+						var order = a.cells[ column ].textContent.trim().localeCompare( b.cells[ column ].textContent.trim(), undefined, { numeric: true, sensitivity: 'base' } );
+						return ascending ? order : -order;
+					} );
+					rows.forEach( function ( row ) {
+						body.appendChild( row );
+					} );
+					each( table.querySelectorAll( 'thead th' ), function ( th ) {
+						th.removeAttribute( 'aria-sort' );
+					} );
+					header.setAttribute( 'aria-sort', ascending ? 'ascending' : 'descending' );
+				} );
 			} );
 		}
 

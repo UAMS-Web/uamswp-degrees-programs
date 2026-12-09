@@ -63,10 +63,76 @@
 				},
 				__next40pxDefaultSize: true,
 				__nextHasNoMarginBottom: true,
-			} )
+			} ),
+			attributes.displayStyle === 'grouped' && attributes.tableId ? el( GroupBy, props ) : null
 		);
 	}
 
+
+	/*
+	 * The chosen table's columns, read from the plugin's REST route:
+	 * { tableId, columns: [ { key, label, role } ], error }.
+	 */
+	function useTableColumns( tableId ) {
+		var state = useState( { tableId: null, columns: [], error: '' } );
+		var loaded = state[ 0 ];
+		var setLoaded = state[ 1 ];
+
+		useEffect(
+			function () {
+				var current = true;
+				if ( ! tableId ) {
+					return undefined;
+				}
+				wp.apiFetch( { path: '/uamswp-degrees-programs/v1/tables/' + encodeURIComponent( tableId ) + '/columns' } ).then(
+					function ( response ) {
+						if ( current ) {
+							setLoaded( { tableId: tableId, columns: response.columns || [], error: '' } );
+						}
+					},
+					function ( error ) {
+						if ( current ) {
+							setLoaded( { tableId: tableId, columns: [], error: ( error && error.message ) || __( 'The columns could not be loaded.', 'uamswp-degrees-programs' ) } );
+						}
+					}
+				);
+				return function () {
+					current = false;
+				};
+			},
+			[ tableId ]
+		);
+
+		return loaded;
+	}
+
+	/*
+	 * The grouped list's grouping column: the college unless another column is chosen.
+	 */
+	function GroupBy( props ) {
+		var attributes = props.attributes;
+		var loaded = useTableColumns( attributes.tableId );
+		var options = [ { value: '', label: __( 'College (default)', 'uamswp-degrees-programs' ) } ];
+
+		loaded.columns.forEach( function ( column ) {
+			var role = ( attributes.columns || {} )[ column.key ] || column.role;
+			if ( [ 'college', 'credential', 'department', 'filter', 'fact', 'option' ].indexOf( role ) !== -1 ) {
+				options.push( { value: column.key, label: column.label } );
+			}
+		} );
+
+		return el( components.SelectControl, {
+			label: __( 'Group by', 'uamswp-degrees-programs' ),
+			help: __( 'A program with several values in the column is listed under the first.', 'uamswp-degrees-programs' ),
+			value: attributes.groupBy,
+			options: options,
+			onChange: function ( value ) {
+				props.setAttributes( { groupBy: value } );
+			},
+			__next40pxDefaultSize: true,
+			__nextHasNoMarginBottom: true,
+		} );
+	}
 
 	/*
 	 * The Columns panel: every column of the chosen table, read from the plugin's
@@ -76,34 +142,7 @@
 	function ColumnsPanel( props ) {
 		var attributes = props.attributes;
 		var setAttributes = props.setAttributes;
-		var state = useState( { tableId: null, columns: [], error: '' } );
-		var loaded = state[ 0 ];
-		var setLoaded = state[ 1 ];
-
-		useEffect(
-			function () {
-				var current = true;
-				if ( ! attributes.tableId ) {
-					return undefined;
-				}
-				wp.apiFetch( { path: '/uamswp-degrees-programs/v1/tables/' + encodeURIComponent( attributes.tableId ) + '/columns' } ).then(
-					function ( response ) {
-						if ( current ) {
-							setLoaded( { tableId: attributes.tableId, columns: response.columns || [], error: '' } );
-						}
-					},
-					function ( error ) {
-						if ( current ) {
-							setLoaded( { tableId: attributes.tableId, columns: [], error: ( error && error.message ) || __( 'The columns could not be loaded.', 'uamswp-degrees-programs' ) } );
-						}
-					}
-				);
-				return function () {
-					current = false;
-				};
-			},
-			[ attributes.tableId ]
-		);
+		var loaded = useTableColumns( attributes.tableId );
 
 		if ( loaded.tableId !== attributes.tableId ) {
 			return el( components.Spinner );

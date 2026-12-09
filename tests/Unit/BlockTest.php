@@ -214,6 +214,169 @@ it('leaves out facts a card has no value for', function (): void {
         ->toBe([['label' => 'Pace', 'values' => ['Full-time']]]);
 });
 
+it('reads a program\'s values in a column of any role', function (string $role, array $expected): void {
+    $program = new Program(name: 'Nursing', credential: 'BSN', college: 'College of Nursing', department: 'Nursing Science', values: ['pace' => ['Full-time', 'Part-time']], options: ['Online'], description: 'About it.', url: '/n/', keywords: 'rn');
+    $label = $role === 'option' ? 'Online' : 'Pace';
+
+    expect(Block::column_values($program, new Column('pace', $label, 0, $role)))->toBe($expected);
+})->with([
+    'college' => ['college', ['College of Nursing']],
+    'credential' => ['credential', ['BSN']],
+    'department' => ['department', ['Nursing Science']],
+    'filter' => ['filter', ['Full-time', 'Part-time']],
+    'fact' => ['fact', ['Full-time', 'Part-time']],
+    'option the program has' => ['option', ['Online']],
+    'name' => ['name', []],
+    'description' => ['description', []],
+    'url' => ['url', []],
+    'keywords' => ['keywords', []],
+    'hidden' => ['hidden', []],
+]);
+
+it('reads no value from a yes/no column the program has no yes in, or an empty single field', function (): void {
+    $program = new Program(name: 'Nursing', options: ['Hybrid']);
+
+    expect(Block::column_values($program, new Column('online', 'Online', 0, 'option')))->toBe([])
+        ->and(Block::column_values($program, new Column('college', 'College', 0, 'college')))->toBe([]);
+});
+
+/**
+ * Section labels and the program names in each, for comparing.
+ *
+ * @param  list<array{id: string, label: string, programs: list<Program>}>  $sections
+ * @return array<string, list<string>>
+ */
+function uamswp_dp_section_names(array $sections): array
+{
+    $names = [];
+
+    foreach ($sections as $section) {
+        $names[$section['id'].' '.$section['label']] = array_map(static fn (Program $program): string => $program->name, $section['programs']);
+    }
+
+    return $names;
+}
+
+it('groups programs by college by default, in order, with programs that have none last', function (): void {
+    $programs = [
+        uamswp_dp_program('A', [], 'College of Pharmacy'),
+        uamswp_dp_program('B', [], ''),
+        uamswp_dp_program('C', [], 'College of Medicine'),
+        uamswp_dp_program('D', [], 'College of Pharmacy'),
+    ];
+
+    expect(uamswp_dp_section_names(Block::sections($programs, uamswp_dp_columns(), '')))->toBe([
+        'section-1 College of Medicine' => ['C'],
+        'section-2 College of Pharmacy' => ['A', 'D'],
+        'section-3 Other' => ['B'],
+    ]);
+});
+
+it('groups by the chosen column, under each program\'s first value, in choice order', function (): void {
+    $programs = [
+        uamswp_dp_program('A', ['level' => ['Graduate', 'Certificate']], 'College A'),
+        uamswp_dp_program('B', ['level' => ['Undergraduate']], 'College A'),
+        uamswp_dp_program('C', ['level' => ['Certificate']], 'College B'),
+    ];
+
+    expect(uamswp_dp_section_names(Block::sections($programs, uamswp_dp_columns(), 'level')))->toBe([
+        'section-1 Undergraduate' => ['B'],
+        'section-2 Graduate' => ['A'],
+        'section-3 Certificate' => ['C'],
+    ]);
+});
+
+it('groups by the chosen column even when it comes after the college column', function (): void {
+    $columns = [new Column('school', 'School', 0, 'college'), new Column('pace', 'Pace', 1, 'filter')];
+    $programs = [uamswp_dp_program('A', ['pace' => ['Part-time']], 'College A'), uamswp_dp_program('B', ['pace' => ['Full-time']], 'College A')];
+
+    expect(uamswp_dp_section_names(Block::sections($programs, $columns, 'pace')))->toBe([
+        'section-1 Full-time' => ['B'],
+        'section-2 Part-time' => ['A'],
+    ]);
+});
+
+it('falls back to the college column when the chosen column does not exist', function (): void {
+    $programs = [uamswp_dp_program('A', [], 'College B'), uamswp_dp_program('B', [], 'College A')];
+
+    expect(array_keys(uamswp_dp_section_names(Block::sections($programs, uamswp_dp_columns(), 'gone'))))->toBe(['section-1 College A', 'section-2 College B']);
+});
+
+it('puts every program in one unnamed section when there is nothing to group by', function (): void {
+    $programs = [uamswp_dp_program('A'), uamswp_dp_program('B')];
+
+    expect(uamswp_dp_section_names(Block::sections($programs, [new Column('programname', 'Program Name', 0, 'name')], '')))->toBe(['section-1 ' => ['A', 'B']]);
+});
+
+it('groups by number-like values, kept as text, in numeric order', function (): void {
+    $programs = [uamswp_dp_program('A', ['level' => ['10']]), uamswp_dp_program('B', ['level' => ['2']])];
+    $sections = Block::sections($programs, uamswp_dp_columns(), 'level');
+
+    expect(array_keys(uamswp_dp_section_names($sections)))->toBe(['section-1 2', 'section-2 10'])
+        ->and($sections[0]['label'])->toBe('2');
+});
+
+it('sections programs by the first letter of their name, with other first characters under # first', function (): void {
+    $programs = array_map(static fn (string $name): Program => uamswp_dp_program($name), ['3D Imaging', 'anatomy', 'Biology', 'Bioethics', 'Éclat', '(Pre) Med', 'Zoology']);
+
+    expect(uamswp_dp_section_names(Block::letters($programs)))->toBe([
+        'letter-1 #' => ['3D Imaging', '(Pre) Med'],
+        'letter-2 A' => ['anatomy'],
+        'letter-3 B' => ['Biology', 'Bioethics'],
+        'letter-4 Z' => ['Zoology'],
+        'letter-5 É' => ['Éclat'],
+    ]);
+});
+
+it('returns no letters for no programs', function (): void {
+    expect(Block::letters([]))->toBe([]);
+});
+
+it('lists the table columns after Program in column order, with the options as one', function (): void {
+    $columns = [...uamswp_dp_columns(), new Column('dept', 'Department', 9, 'department'), new Column('cred', 'Credential', 10, 'credential')];
+
+    expect(Block::table_headers($columns, 'Delivery'))->toBe([
+        ['key' => 'level', 'label' => 'Degree level'],
+        ['key' => 'options', 'label' => 'Delivery'],
+        ['key' => 'length', 'label' => 'Length'],
+        ['key' => 'college', 'label' => 'School'],
+        ['key' => 'pace', 'label' => 'Pace'],
+        ['key' => 'department', 'label' => 'Department'],
+    ]);
+});
+
+it('fills a table cell from the program', function (string $key, string $expected): void {
+    $program = new Program(name: 'Nursing', college: 'College of Nursing', department: 'Nursing Science', values: ['pace' => ['Full-time', 'Part-time']], options: ['Online', 'Hybrid']);
+
+    expect(Block::table_cell($program, $key))->toBe($expected);
+})->with([
+    'college' => ['college', 'College of Nursing'],
+    'department' => ['department', 'Nursing Science'],
+    'options' => ['options', 'Online, Hybrid'],
+    'a value column' => ['pace', 'Full-time, Part-time'],
+    'a column the program has no value in' => ['length', ''],
+]);
+
+it('summarizes a program for the compact rows', function (): void {
+    $program = uamswp_dp_program('A', ['level' => ['Masters'], 'pace' => ['Full-time', 'Part-time']], 'College A', ['Online']);
+
+    expect(Block::summary($program, uamswp_dp_columns(), 'Format'))->toBe('College A | Masters | Online | Full-time, Part-time')
+        ->and(Block::summary(uamswp_dp_program('B', ['pace' => ['Full-time']]), uamswp_dp_columns(), 'Format'))->toBe('Full-time')
+        ->and(Block::summary(uamswp_dp_program('C', [], 'College C'), uamswp_dp_columns(), 'Format'))->toBe('College C')
+        ->and(Block::summary(uamswp_dp_program('D'), uamswp_dp_columns(), 'Format'))->toBe('');
+});
+
+it('writes the attributes the script filters by, escaped', function (): void {
+    Functions\when('esc_attr')->alias(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES));
+    Functions\when('sanitize_title')->alias(static fn (string $text): string => trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($text)), '-'));
+    $program = uamswp_dp_program('A "quoted"', ['level' => ['Masters', 'Dual degree']], 'College A', ['Online']);
+    $groups = [['source' => 'college', 'key' => ''], ['source' => 'values', 'key' => 'level'], ['source' => 'options', 'key' => '']];
+
+    expect(Block::item_attributes($program, $groups))
+        ->toBe('data-dp-card data-search="a &quot;quoted&quot; college a masters dual degree online" data-dp-g-0="college-a" data-dp-g-1="masters dual-degree" data-dp-g-2="online"')
+        ->and(Block::item_attributes($program, []))->toBe('data-dp-card data-search="a &quot;quoted&quot; college a masters dual degree online"');
+});
+
 it('names each column role for the editor', function (): void {
     expect(Block::role_labels())->toBe([
         ['value' => 'name', 'label' => 'Program name'],
@@ -365,6 +528,7 @@ it('hands the template the programs, columns, filters and settings', function ()
                 ['id' => 'f-programlevel', 'label' => 'Program Level', 'control' => 'checkbox', 'source' => 'values', 'key' => 'programlevel', 'choices' => ['Undergraduate', 'Professional']],
             ],
             'options_label' => 'Format',
+            'group_by' => '',
             'accents' => ['College of Nursing' => 1, 'College of Pharmacy' => 2],
             'heading' => 'Our programs',
             'heading_level' => 3,
@@ -382,6 +546,17 @@ it('applies the column roles an editor chose', function (): void {
     expect($view['groups'])->toBe([])
         ->and(array_column($view['columns'], 'role', 'key'))->toBe(['programname' => 'name', 'credential' => 'credential', 'programlevel' => 'fact', 'college' => 'hidden', 'online' => 'option']);
 });
+
+it('reads the grouping column, defaulting to none', function (mixed $group_by, string $expected): void {
+    uamswp_dp_fixture_styles();
+    $attributes = $group_by === null ? ['tableId' => '7'] : ['tableId' => '7', 'groupBy' => $group_by];
+
+    expect(uamswp_dp_render_view($attributes)['view']['group_by'])->toBe($expected);
+})->with([
+    'missing' => [null, ''],
+    'not text' => [['level'], ''],
+    'chosen' => ['programlevel', 'programlevel'],
+]);
 
 it('ignores column roles that are not a list', function (): void {
     uamswp_dp_fixture_styles();
