@@ -23,6 +23,7 @@ it('registers its hooks on boot', function (): void {
     expectAdded('enqueue_block_editor_assets')->once()->with([Block::class, 'editor_data']);
     expectAdded('rest_api_init')->once()->with([Rest::class, 'routes']);
     expectFilterAdded('allowed_block_types_all')->once()->with([Module::class, 'allow_on_templates'], 120, 2);
+    expectAdded('after_setup_theme')->once()->with([Module::class, 'allow_on_legacy_templates']);
 
     Plugin::boot();
 });

@@ -13,6 +13,8 @@ use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\Block;
 use UAMSWeb\DegreesPrograms\Module;
 
+use function Brain\Monkey\Filters\expectAdded;
+
 require_once __DIR__.'/Doubles/WP_Post.php';
 
 beforeEach(function (): void {
@@ -120,4 +122,23 @@ it('lets a filter name more templates, and ignores one that does not return a li
 })->with([
     'another template added' => [[Module::MARKETING_TEMPLATE, 'templates/intranet.php'], ['acf/cta', Block::NAME]],
     'not a list' => ['templates/intranet.php', ['acf/cta']],
+]);
+
+it('reads the post itself on the deprecated filter, which passes it in place of a context', function (): void {
+    expect(Module::allow_on_templates(['acf/cta'], new WP_Post(Module::MARKETING_TEMPLATE)))->toBe(['acf/cta', Block::NAME])
+        ->and(Module::allow_on_templates(['acf/cta'], new WP_Post('templates/page_landing.php')))->toBe(['acf/cta']);
+});
+
+it('hooks the deprecated filter only when a theme already uses it', function (bool $theme_uses_it): void {
+    if ($theme_uses_it) {
+        add_filter('allowed_block_types', 'uamswp_theme_allowlist', 10, 2);
+        expectAdded('allowed_block_types')->once()->with([Module::class, 'allow_on_templates'], 120, 2);
+    } else {
+        expectAdded('allowed_block_types')->never();
+    }
+
+    Module::allow_on_legacy_templates();
+})->with([
+    'a theme on the deprecated filter' => [true],
+    'nothing on it' => [false],
 ]);

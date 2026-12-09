@@ -23,6 +23,8 @@ final class Plugin
         add_action('rest_api_init', [Rest::class, 'routes']);
         // After the UAMS 2020 theme's Marketing Landing Page allowlist, which runs at 110.
         add_filter('allowed_block_types_all', [Module::class, 'allow_on_templates'], 120, 2);
+        // The theme's functions.php loads after plugins, so check for its deprecated hook once it has.
+        add_action('after_setup_theme', [Module::class, 'allow_on_legacy_templates']);
     }
 
     /**

@@ -118,7 +118,7 @@ final class Module
      * and adds the block to that list. Any other value passes through.
      *
      * @param  mixed  $allowed  Allowed block names, or true or false.
-     * @param  mixed  $context  The editor context.
+     * @param  mixed  $context  The editor context, or the post on the deprecated `allowed_block_types` filter.
      */
     public static function allow_on_templates(mixed $allowed, mixed $context): mixed
     {
@@ -126,7 +126,7 @@ final class Module
             return $allowed;
         }
 
-        $post = is_object($context) && property_exists($context, 'post') ? $context->post : null;
+        $post = $context instanceof \WP_Post ? $context : (is_object($context) && property_exists($context, 'post') ? $context->post : null);
 
         if (! $post instanceof \WP_Post) {
             return $allowed;
@@ -142,6 +142,23 @@ final class Module
         $allowed[] = Block::NAME;
 
         return $allowed;
+    }
+
+    /**
+     * Also add the block on the deprecated `allowed_block_types` filter, when a theme still uses it.
+     *
+     * UAMS 2020 versions before October 2026 (1.6.0 among them) set the
+     * Marketing Landing Page allowlist on `allowed_block_types`, which
+     * WordPress applies after `allowed_block_types_all`, so their list
+     * replaces the one `allow_on_templates()` extended. Hooking it only when
+     * something already does adds no deprecation notice of its own: WordPress
+     * already reports the deprecated filter for the theme's callback.
+     */
+    public static function allow_on_legacy_templates(): void
+    {
+        if (has_filter('allowed_block_types') !== false) {
+            add_filter('allowed_block_types', [self::class, 'allow_on_templates'], 120, 2);
+        }
     }
 
     /**
