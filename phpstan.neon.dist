@@ -14,15 +14,27 @@ parameters:
     level: 8
 
     paths:
+        - blocks
         - includes
+        - templates
         - tests
-        - uams-plugin-template.php
+        - uamswp-degrees-programs.php
         - uninstall.php
 
     # The Integration suite's own Composer setup is not this repository's code.
     excludePaths:
         analyse:
             - tests/Integration/vendor
+            - tests/stubs
+            # The Unit suite's TablePress double declares the same classes as the stub above.
+            - tests/Unit/Doubles
+
+    # TablePress is a required plugin, not a Composer dependency: a stub of the
+    # part of its API the plugin calls.
+    scanFiles:
+        - tests/stubs/tablepress.php
+        # The Unit suite's helpers for the TablePress double, read for their signatures.
+        - tests/Unit/Doubles/tablepress-helpers.php
 
     # WordPress' test classes ship with wp-phpunit, not with WordPress.
     # Needs `composer setup:integration` to have run.
@@ -53,4 +65,4 @@ parameters:
         # downgraded underneath an already-active plugin.
         -
             identifier: if.alwaysFalse
-            path: uams-plugin-template.php
+            path: uamswp-degrees-programs.php

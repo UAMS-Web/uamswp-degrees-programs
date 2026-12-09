@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name:       UAMS Plugin Template
- * Plugin URI:        https://github.com/UAMS-Web/wordpress-plugin-template
- * Description:       The starting point for a UAMS-Web WordPress plugin. Replace this description with the plugin's own.
+ * Plugin Name:       UAMSWP Degrees and Programs
+ * Plugin URI:        https://github.com/UAMS-Web/uamswp-degrees-programs
+ * Description:       A block that shows a searchable, filterable Degrees and Programs list from a TablePress table, in UAMS branding.
  * Version:           0.1.0
  * Requires at least: 6.8
  * Requires PHP:      8.2
@@ -11,11 +11,12 @@
  * Author URI:        https://communications.uams.edu/web/
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
- * Text Domain:       uams-plugin-template
+ * Text Domain:       uamswp-degrees-programs
  * Domain Path:       /languages
  * Update URI:        false
+ * Requires Plugins:  tablepress
  *
- * UAMS Plugin Template
+ * UAMSWP Degrees and Programs
  * Copyright (C) 2026 University of Arkansas for Medical Sciences
  *
  * This program is free software: you can redistribute it and/or modify it under
@@ -35,7 +36,7 @@
 declare(strict_types=1);
 
 // Import the main class so the hook registrations and the boot call below name it without its namespace
-use UAMSWeb\PluginTemplate\Plugin;
+use UAMSWeb\DegreesPrograms\Plugin;
 
 // Stop when the file is requested directly, outside WordPress, so nothing below runs without its functions
 defined('ABSPATH') || exit;
@@ -51,7 +52,7 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
     // Tell administrators why the plugin is inactive, in place of a fatal error
     add_action('admin_notices', static function (): void {
         echo '<div class="notice notice-error"><p>'
-            .esc_html__('UAMS Plugin Template requires PHP 8.2 or newer and has not loaded.', 'uams-plugin-template')
+            .esc_html__('UAMSWP Degrees and Programs requires PHP 8.2 or newer and has not loaded.', 'uamswp-degrees-programs')
             .'</p></div>';
     });
 
@@ -60,19 +61,21 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
 }
 
 // Define the version constant. The header's Version is the only place the release number is written.
-define('UAMS_PLUGIN_TEMPLATE_VERSION', get_file_data(__FILE__, ['Version' => 'Version'])['Version']);
+define('UAMSWP_DEGREES_PROGRAMS_VERSION', get_file_data(__FILE__, ['Version' => 'Version'])['Version']);
 
 // Define the file constant, so code outside this file can locate the plugin's main file
-define('UAMS_PLUGIN_TEMPLATE_FILE', __FILE__);
+define('UAMSWP_DEGREES_PROGRAMS_FILE', __FILE__);
 
 // Require the autoloader, which loads the plugin's classes without depending on Composer's `vendor/` directory
 require_once __DIR__.'/includes/autoload.php';
 
+// Register it, so the plugin's classes load on first use
+spl_autoload_register(static function (string $class): void {
+    uamswp_degrees_programs_load_class($class);
+});
+
 // Register the activation hook, which stores the installed version when the plugin is activated
 register_activation_hook(__FILE__, [Plugin::class, 'activate']);
-
-// Register the deactivation hook, which clears scheduled work and deletes no data
-register_deactivation_hook(__FILE__, [Plugin::class, 'deactivate']);
 
 // Boot the plugin, which registers every hook it uses with WordPress
 Plugin::boot();

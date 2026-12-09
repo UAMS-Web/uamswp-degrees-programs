@@ -1,0 +1,454 @@
+/*
+ * Degrees and Programs block, front end and editor.
+ *
+ * UAMS brand: Cardinal #9D2235, Base Gray #212121, secondary colors for the
+ * college accents. Fonts are inherited from the theme (Fira Sans on UAMS
+ * sites). Contrast on white: #9D2235 8.0:1, #212121 16.1:1, #5D5B5C 6.6:1,
+ * #1A365C (focus ring) 12.4:1. Accent bars are decorative; every college is
+ * also named in text.
+ */
+
+.uamswp-dp {
+	--uamswp-dp-cardinal: #9d2235;
+	--uamswp-dp-cardinal-dark: #6c0020;
+	--uamswp-dp-text: #212121;
+	--uamswp-dp-muted: #5d5b5c;
+	--uamswp-dp-border: #c3c1c2;
+	--uamswp-dp-control-border: #5d5b5c;
+	--uamswp-dp-surface: #f5f4f4;
+	--uamswp-dp-focus: #1a365c;
+	--uamswp-dp-accent: var(--uamswp-dp-cardinal);
+
+	color: var(--uamswp-dp-text);
+	margin-block: 2rem;
+}
+
+.uamswp-dp [hidden] {
+	display: none !important;
+}
+
+.uamswp-dp *,
+.uamswp-dp *::before,
+.uamswp-dp *::after {
+	box-sizing: border-box;
+}
+
+.uamswp-dp :focus-visible {
+	outline: 3px solid var(--uamswp-dp-focus);
+	outline-offset: 2px;
+}
+
+.uamswp-dp__visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.uamswp-dp__heading {
+	color: var(--uamswp-dp-text);
+	margin: 0 0 1rem;
+}
+
+/* Filters */
+
+.uamswp-dp__filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: 1.25rem 1.5rem;
+	align-items: start;
+	margin: 0 0 1.5rem;
+	padding: 1.25rem;
+	background: var(--uamswp-dp-surface);
+	border-top: 4px solid var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp__field--search {
+	grid-column: 1 / -1;
+}
+
+.uamswp-dp__field label,
+.uamswp-dp__group legend {
+	display: block;
+	margin: 0 0 0.375rem;
+	padding: 0;
+	font-weight: 700;
+	font-size: 1rem;
+	color: var(--uamswp-dp-text);
+}
+
+.uamswp-dp__field input,
+.uamswp-dp__field select {
+	display: block;
+	width: 100%;
+	min-height: 2.75rem;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	font: inherit;
+	font-size: 1rem;
+	color: var(--uamswp-dp-text);
+	background-color: #fff;
+	border: 1px solid var(--uamswp-dp-control-border);
+	border-radius: 4px;
+}
+
+.uamswp-dp__group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.uamswp-dp__check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.25rem;
+}
+
+.uamswp-dp .uamswp-dp__check input {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0;
+	accent-color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp .uamswp-dp__check label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	margin: 0;
+	font-weight: 400;
+	cursor: pointer;
+}
+
+.uamswp-dp__check .uamswp-dp__icon {
+	color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp__actions {
+	grid-column: 1 / -1;
+}
+
+.uamswp-dp button.uamswp-dp__reset {
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem;
+	font: inherit;
+	font-weight: 700;
+	color: var(--uamswp-dp-cardinal);
+	background: #fff;
+	border: 2px solid var(--uamswp-dp-cardinal);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.uamswp-dp button.uamswp-dp__reset:hover {
+	color: #fff;
+	background: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp__status {
+	margin: 0 0 1rem;
+	font-weight: 700;
+	color: var(--uamswp-dp-muted);
+}
+
+/* Cards */
+
+.uamswp-dp .uamswp-dp__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+	gap: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.uamswp-dp__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 1.25rem 1.25rem 1.5rem;
+	background: #fff;
+	border: 1px solid var(--uamswp-dp-border);
+	border-top: 6px solid var(--uamswp-dp-accent);
+	transition: box-shadow 0.15s ease;
+}
+
+.uamswp-dp-accent-1 { --uamswp-dp-accent: #9d2235; }
+.uamswp-dp-accent-2 { --uamswp-dp-accent: #1a365c; }
+.uamswp-dp-accent-3 { --uamswp-dp-accent: #01809f; }
+.uamswp-dp-accent-4 { --uamswp-dp-accent: #701d45; }
+.uamswp-dp-accent-5 { --uamswp-dp-accent: #427f81; }
+.uamswp-dp-accent-6 { --uamswp-dp-accent: #ca4c1d; }
+.uamswp-dp-accent-7 { --uamswp-dp-accent: #396079; }
+
+.uamswp-dp.has-dialog .uamswp-dp__card:hover {
+	box-shadow: 0 4px 14px rgba(33, 33, 33, 0.18);
+}
+
+.uamswp-dp__name {
+	margin: 0;
+	padding: 0 0 0.75rem;
+	font-size: 1.25rem;
+	line-height: 1.3;
+	color: var(--uamswp-dp-cardinal);
+	border-bottom: 1px solid var(--uamswp-dp-border);
+}
+
+.uamswp-dp button.uamswp-dp__open {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	font-weight: inherit;
+	line-height: inherit;
+	text-align: left;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+/* The whole card opens the details window; the button stays the one focusable element. */
+.uamswp-dp button.uamswp-dp__open::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.uamswp-dp__card:hover button.uamswp-dp__open,
+.uamswp-dp button.uamswp-dp__open:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.uamswp-dp__card:has(.uamswp-dp__open:focus-visible) {
+	outline: 3px solid var(--uamswp-dp-focus);
+	outline-offset: 2px;
+}
+
+.uamswp-dp__college {
+	margin: 0;
+	font-weight: 700;
+}
+
+.uamswp-dp__department {
+	display: block;
+	font-weight: 400;
+	color: var(--uamswp-dp-muted);
+}
+
+.uamswp-dp__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	margin: auto 0 0;
+	padding: 0;
+}
+
+.uamswp-dp .uamswp-dp__fact dt {
+	padding: 0;
+	margin: 0 0 0.125rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--uamswp-dp-muted);
+}
+
+.uamswp-dp .uamswp-dp__fact dd {
+	margin: 0;
+	padding: 0;
+}
+
+.uamswp-dp .uamswp-dp__formats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.875rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.uamswp-dp .uamswp-dp__formats li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin: 0;
+}
+
+.uamswp-dp__icon {
+	flex: none;
+	color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp__description > :first-child {
+	margin-top: 0;
+}
+
+.uamswp-dp__description a {
+	color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp__cta-wrap {
+	margin: 1rem 0 0;
+}
+
+.uamswp-dp__cta {
+	display: inline-block;
+	padding: 0.75rem 1.25rem;
+	font-weight: 700;
+	color: #fff;
+	text-decoration: none;
+	background: var(--uamswp-dp-cardinal);
+	border-radius: 4px;
+}
+
+.uamswp-dp__cta:hover,
+.uamswp-dp__cta:focus {
+	color: #fff;
+	text-decoration: underline;
+	background: var(--uamswp-dp-cardinal-dark);
+}
+
+/* With the script, details live in the dialog instead of on the card. */
+.uamswp-dp.has-dialog .uamswp-dp__list .uamswp-dp__details {
+	display: none;
+}
+
+.uamswp-dp__empty {
+	padding: 1.5rem;
+	background: var(--uamswp-dp-surface);
+}
+
+.uamswp-dp__empty p {
+	margin: 0 0 1rem;
+}
+
+/* Details window */
+
+.uamswp-dp__dialog {
+	width: min(48rem, calc(100% - 2rem));
+	max-height: calc(100dvh - 2rem);
+	margin: auto;
+	padding: 0;
+	color: var(--uamswp-dp-text);
+	background: #fff;
+	border: 0;
+	border-top: 6px solid var(--uamswp-dp-cardinal);
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.uamswp-dp__dialog::backdrop {
+	background: rgba(33, 33, 33, 0.75);
+}
+
+.uamswp-dp__dialog-inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding: 2rem 2rem 2.25rem;
+}
+
+.uamswp-dp__dialog-title {
+	margin: 0;
+	padding-right: 3rem;
+	font-size: 1.75rem;
+	line-height: 1.25;
+	color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp__dialog-title:focus {
+	outline: none;
+}
+
+.uamswp-dp__dialog-body {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.uamswp-dp__dialog-body .uamswp-dp__facts {
+	margin: 0;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid var(--uamswp-dp-border);
+}
+
+.uamswp-dp button.uamswp-dp__close {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	color: var(--uamswp-dp-text);
+	background: #fff;
+	border: 2px solid transparent;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.uamswp-dp button.uamswp-dp__close:hover {
+	color: var(--uamswp-dp-cardinal);
+	border-color: var(--uamswp-dp-cardinal);
+}
+
+html.uamswp-dp-locked {
+	overflow: hidden;
+}
+
+/* Editor-facing notice, never shown to visitors. */
+.uamswp-dp-notice {
+	padding: 1rem 1.25rem;
+	color: #212121;
+	background: #fff8e5;
+	border-left: 4px solid #a85500;
+}
+
+.uamswp-dp-notice p {
+	margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.uamswp-dp__card {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.uamswp-dp__card,
+	.uamswp-dp__dialog {
+		border-top-color: CanvasText;
+	}
+
+	.uamswp-dp__icon {
+		color: CanvasText;
+	}
+}
+
+@media print {
+	.uamswp-dp__filters,
+	.uamswp-dp__dialog {
+		display: none !important;
+	}
+
+	.uamswp-dp.has-dialog .uamswp-dp__list .uamswp-dp__details {
+		display: block;
+	}
+}

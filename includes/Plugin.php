@@ -6,7 +6,7 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\PluginTemplate;
+namespace UAMSWeb\DegreesPrograms;
 
 defined('ABSPATH') || exit;
 
@@ -18,9 +18,8 @@ final class Plugin
     public static function boot(): void
     {
         add_action('init', [self::class, 'load_textdomain']);
-        add_action('admin_menu', [Settings::class, 'register_page']);
-        add_action('admin_init', [Settings::class, 'register_setting']);
-        add_action('admin_post_'.Settings::ACTION, [Settings::class, 'handle_save']);
+        add_action('init', [Block::class, 'register']);
+        add_action('enqueue_block_editor_assets', [Block::class, 'editor_data']);
     }
 
     /**
@@ -32,9 +31,9 @@ final class Plugin
     public static function load_textdomain(): void
     {
         load_plugin_textdomain(
-            'uams-plugin-template',
+            'uamswp-degrees-programs',
             false,
-            dirname(plugin_basename(UAMS_PLUGIN_TEMPLATE_FILE)).'/languages'
+            dirname(plugin_basename(UAMSWP_DEGREES_PROGRAMS_FILE)).'/languages'
         );
     }
 
@@ -42,19 +41,10 @@ final class Plugin
      * Run on activation. Never deletes data.
      *
      * The first activation records the version so a later release can tell
-     * which migrations to run. Network activation runs this once for the
-     * network; per-site setup belongs in a `wp_initialize_site` callback.
+     * which migrations to run.
      */
     public static function activate(): void
     {
-        add_option('uams_plugin_template_version', UAMS_PLUGIN_TEMPLATE_VERSION, '', false);
-    }
-
-    /**
-     * Run on deactivation. Never deletes data: removal belongs to uninstall.php alone.
-     */
-    public static function deactivate(): void
-    {
-        wp_clear_scheduled_hook('uams_plugin_template_cron');
+        add_option('uamswp_degrees_programs_version', UAMSWP_DEGREES_PROGRAMS_VERSION, '', false);
     }
 }

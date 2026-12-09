@@ -9,17 +9,23 @@ use Rector\ValueObject\PhpVersion;
 
 return RectorConfig::configure()
     ->withPaths([
+        __DIR__.'/blocks',
         __DIR__.'/includes',
+        __DIR__.'/templates',
         __DIR__.'/tests',
         __DIR__.'/scripts',
-        __DIR__.'/uams-plugin-template.php',
+        __DIR__.'/uamswp-degrees-programs.php',
         __DIR__.'/uninstall.php',
     ])
     ->withSkip([
         __DIR__.'/tests/Integration/vendor',
+        // A stub of a third-party API for static analysis, kept in that API's shape.
+        __DIR__.'/tests/stubs',
+        // Test doubles of third-party classes, kept in those classes' shape.
+        __DIR__.'/tests/Unit/Doubles',
         // The floor guard in the main file is deliberate: it protects a site
         // downgraded underneath an active plugin.
-        UnwrapFutureCompatibleIfPhpVersionRector::class => [__DIR__.'/uams-plugin-template.php'],
+        UnwrapFutureCompatibleIfPhpVersionRector::class => [__DIR__.'/uamswp-degrees-programs.php'],
         // WordPress hooks take `[Class::class, 'method']` callables: remove_action()
         // finds a hook by the callable it was added with, and a first-class
         // callable is a new Closure on every call, so it could never be removed.

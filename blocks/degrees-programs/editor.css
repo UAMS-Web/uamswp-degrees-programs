@@ -1,0 +1,23 @@
+/*
+ * Degrees and Programs block, editor only.
+ *
+ * The editor preview is server-rendered without view.js, so it is the
+ * no-script version of the block. These rules make it look like the
+ * enhanced front end: the filter form shows and descriptions stay off the
+ * cards. The preview is wrapped in Disabled, so nothing in it acts.
+ */
+
+.editor-styles-wrapper .uamswp-dp [data-dp-filters][hidden] {
+	display: grid !important;
+}
+
+.editor-styles-wrapper .uamswp-dp__list .uamswp-dp__details {
+	display: none;
+}
+
+.uamswp-dp-editor-setup {
+	display: grid;
+	gap: 1rem;
+	width: 100%;
+	max-width: 28rem;
+}

@@ -2,11 +2,12 @@
 
 **Getting started**
 
-- [Create a plugin from this template (README)](https://github.com/UAMS-Web/wordpress-plugin-template#create-a-plugin-from-this-template)
-- [Renaming the template](Renaming-the-template.md)
+- [The Excel template](The-Excel-template.md)
+- [Using the block](Using-the-block.md)
 
 **Guides**
 
+- [Adding a display style](Adding-a-display-style.md)
 - [Adding a runtime folder](Adding-a-runtime-folder.md)
 - [Cutting a release](Cutting-a-release.md)
 - [Making a plugin private](Making-a-plugin-private.md)
@@ -17,11 +18,11 @@
 
 **Reference**
 
+- [Accessibility](Accessibility.md)
 - [Continuous integration](Continuous-integration.md)
-- [The settings example](The-settings-example.md)
-- [README](https://github.com/UAMS-Web/wordpress-plugin-template#readme)
+- [README](https://github.com/UAMS-Web/uamswp-degrees-programs#readme)
 
 **Project**
 
 - [Project](Project.md)
-- [Report a problem](https://github.com/UAMS-Web/wordpress-plugin-template/issues)
+- [Report a problem](https://github.com/UAMS-Web/uamswp-degrees-programs/issues)

@@ -1,25 +1,30 @@
-=== UAMS Plugin Template ===
+=== UAMSWP Degrees and Programs ===
 Contributors: uams
-Tags: template
+Tags: degrees, programs, tablepress, block, accessibility
 Requires at least: 6.8
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 0.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-The starting point for a UAMS-Web WordPress plugin.
+A searchable, filterable Degrees and Programs block that reads a TablePress table, in UAMS branding.
 
 == Description ==
 
-A template that a new UAMS-Web WordPress plugin is created from. Replace this description with the plugin's own.
+Adds a Degrees and Programs block. Editors import the Degrees and Programs Excel template into TablePress, add the block, and choose the table and a display style. Visitors can search programs and filter them by college, program level and format; each program opens a details window with its description and a link to its page.
+
+The block is built to meet WCAG 2.1 AA, and works without JavaScript.
+
+Requires TablePress.
 
 == Installation ==
 
 1. Deploy the plugin folder to `/wp-content/plugins/`, or upload the release ZIP on the Plugins screen.
-2. Activate the plugin on the Plugins screen. On a multisite network, activate it for the network or for a single site.
+2. Install and activate TablePress.
+3. Activate the plugin on the Plugins screen. On a multisite network, activate it for the network or for a single site.
 
 == Changelog ==
 
 = 0.1.0 =
-* First version.
+* First version: the Degrees and Programs block with the cards display style.
