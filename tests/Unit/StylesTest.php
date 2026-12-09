@@ -1,0 +1,52 @@
+<?php
+
+/**
+ * UAMSWeb\DegreesPrograms\Styles, with WordPress mocked.
+ *
+ * @see includes/Styles.php
+ */
+
+declare(strict_types=1);
+
+use Brain\Monkey\Filters;
+use Brain\Monkey\Functions;
+use UAMSWeb\DegreesPrograms\Styles;
+
+beforeEach(function (): void {
+    if (! defined('UAMSWP_DEGREES_PROGRAMS_FILE')) {
+        define('UAMSWP_DEGREES_PROGRAMS_FILE', '/plugins/uamswp-degrees-programs/uamswp-degrees-programs.php');
+        define('UAMSWP_DEGREES_PROGRAMS_VERSION', '0.1.0');
+    }
+
+    Functions\when('__')->returnArg();
+});
+
+it('offers the built-in cards style', function (): void {
+    expect(Styles::all())->toBe(['cards' => [
+        'label' => 'Cards with filters',
+        'template' => '/plugins/uamswp-degrees-programs/templates/cards.php',
+    ]]);
+});
+
+it('adds a style from the filter and drops malformed entries', function (): void {
+    Filters\expectApplied('uamswp_degrees_programs_styles')->once()->andReturnUsing(static fn (array $styles): array => $styles + [
+        'table' => ['label' => 'Table', 'template' => '/theme/table.php'],
+        'broken' => ['label' => 'No template'],
+        7 => ['label' => 'Numeric slug', 'template' => '/x.php'],
+    ]);
+
+    expect(array_keys(Styles::all()))->toBe(['cards', 'table']);
+});
+
+it('puts the cards style back when a filter removes it or returns nonsense', function (mixed $returned): void {
+    Filters\expectApplied('uamswp_degrees_programs_styles')->andReturn($returned);
+
+    expect(Styles::get('cards')['label'])->toBe('Cards with filters');
+})->with([
+    'empty array' => [[]],
+    'not an array' => ['oops'],
+]);
+
+it('falls back to the cards style for an unknown slug', function (): void {
+    expect(Styles::get('gone')['label'])->toBe('Cards with filters');
+});

@@ -1,0 +1,175 @@
+/**
+ * Degrees and Programs block: the editor.
+ *
+ * Written against the `wp` globals with createElement, not JSX, because the
+ * plugin deploys from a branch with no build step. The block is dynamic, so
+ * save() returns null and the preview comes from the server through
+ * ServerSideRender, wrapped in Disabled so its buttons do not act in the editor.
+ */
+( function ( wp ) {
+	'use strict';
+
+	var el = wp.element.createElement;
+	var Fragment = wp.element.Fragment;
+	var __ = wp.i18n.__;
+	var registerBlockType = wp.blocks.registerBlockType;
+	var blockEditor = wp.blockEditor;
+	var components = wp.components;
+	var ServerSideRender = wp.serverSideRender;
+
+	var settings = window.uamswpDegreesPrograms || {};
+	var tables = settings.tables || [];
+	var styles = settings.styles || [ { value: 'cards', label: __( 'Cards with filters', 'uamswp-degrees-programs' ) } ];
+
+	function tableOptions() {
+		var options = [ { value: '', label: __( 'Choose a table', 'uamswp-degrees-programs' ) } ];
+		tables.forEach( function ( table ) {
+			options.push( {
+				value: table.id,
+				/* translators: 1: table name, 2: table ID. */
+				label: wp.i18n.sprintf( __( '%1$s (ID %2$s)', 'uamswp-degrees-programs' ), table.name, table.id ),
+			} );
+		} );
+		return options;
+	}
+
+	function TableAndStyle( props ) {
+		var attributes = props.attributes;
+		var setAttributes = props.setAttributes;
+
+		return el(
+			Fragment,
+			null,
+			el( components.SelectControl, {
+				label: __( 'TablePress table', 'uamswp-degrees-programs' ),
+				help: __( 'A table imported from the Degrees and Programs Excel template.', 'uamswp-degrees-programs' ),
+				value: attributes.tableId,
+				options: tableOptions(),
+				onChange: function ( value ) {
+					setAttributes( { tableId: value } );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} ),
+			el( components.SelectControl, {
+				label: __( 'Display style', 'uamswp-degrees-programs' ),
+				value: attributes.displayStyle,
+				options: styles,
+				onChange: function ( value ) {
+					setAttributes( { displayStyle: value } );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} )
+		);
+	}
+
+	function Edit( props ) {
+		var attributes = props.attributes;
+		var setAttributes = props.setAttributes;
+		var blockProps = blockEditor.useBlockProps();
+
+		var inspector = el(
+			blockEditor.InspectorControls,
+			null,
+			el(
+				components.PanelBody,
+				{ title: __( 'Source and style', 'uamswp-degrees-programs' ) },
+				el( TableAndStyle, props )
+			),
+			el(
+				components.PanelBody,
+				{ title: __( 'Heading and filters', 'uamswp-degrees-programs' ) },
+				el( components.TextControl, {
+					label: __( 'Heading', 'uamswp-degrees-programs' ),
+					help: __( 'Shown above the list. Leave blank for no heading.', 'uamswp-degrees-programs' ),
+					value: attributes.heading,
+					onChange: function ( value ) {
+						setAttributes( { heading: value } );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true,
+				} ),
+				el( components.SelectControl, {
+					label: __( 'Heading level', 'uamswp-degrees-programs' ),
+					help: __( 'Pick the level that fits the page outline. Program names use the next level down.', 'uamswp-degrees-programs' ),
+					value: String( attributes.headingLevel ),
+					options: [ 2, 3, 4, 5 ].map( function ( level ) {
+						return { value: String( level ), label: 'H' + level };
+					} ),
+					onChange: function ( value ) {
+						setAttributes( { headingLevel: parseInt( value, 10 ) } );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true,
+				} ),
+				el( components.ToggleControl, {
+					label: __( 'Show search and filters', 'uamswp-degrees-programs' ),
+					checked: attributes.showFilters,
+					onChange: function ( value ) {
+						setAttributes( { showFilters: value } );
+					},
+					__nextHasNoMarginBottom: true,
+				} )
+			)
+		);
+
+		if ( ! settings.tablepressActive ) {
+			return el(
+				'div',
+				blockProps,
+				el(
+					components.Placeholder,
+					{ icon: 'welcome-learn-more', label: __( 'Degrees and Programs', 'uamswp-degrees-programs' ) },
+					el( 'p', null, __( 'This block reads its programs from TablePress. Activate the TablePress plugin to use it.', 'uamswp-degrees-programs' ) )
+				)
+			);
+		}
+
+		if ( ! attributes.tableId ) {
+			return el(
+				'div',
+				blockProps,
+				inspector,
+				el(
+					components.Placeholder,
+					{
+						icon: 'welcome-learn-more',
+						label: __( 'Degrees and Programs', 'uamswp-degrees-programs' ),
+						instructions: tables.length
+							? __( 'Choose the TablePress table that holds the programs, and a display style.', 'uamswp-degrees-programs' )
+							: __( 'No TablePress tables yet. Import the Degrees and Programs Excel template into TablePress first.', 'uamswp-degrees-programs' ),
+					},
+					tables.length
+						? el( 'div', { className: 'uamswp-dp-editor-setup' }, el( TableAndStyle, props ) )
+						: el(
+								components.ExternalLink,
+								{ href: settings.importUrl },
+								__( 'Import a table in TablePress', 'uamswp-degrees-programs' )
+						  )
+				)
+			);
+		}
+
+		return el(
+			'div',
+			blockProps,
+			inspector,
+			el(
+				components.Disabled,
+				null,
+				el( ServerSideRender, {
+					block: 'uamswp/degrees-programs',
+					attributes: attributes,
+				} )
+			)
+		);
+	}
+
+	registerBlockType( 'uamswp/degrees-programs', {
+		edit: Edit,
+		save: function () {
+			return null;
+		},
+	} );
+} )( window.wp );

@@ -1,33 +1,34 @@
-# UAMS Plugin Template
+# UAMSWP Degrees and Programs
 
-A GitHub template for a new UAMS-Web WordPress plugin. A plugin made from it passes the shared WordPress standard on its first commit: PHP 8.2 floor, Pest 5 unit suite, PHPUnit 9.6 integration suite against a real WordPress, Rector, PHPStan, Pint, WordPress security sniffs, and a download that holds only what the plugin runs.
+A WordPress block that shows a Degrees and Programs list from a TablePress table, in UAMS branding. Editors fill in an Excel template, import it into TablePress, add the **Degrees and Programs** block to a page, and choose the table and a display style. Visitors get program cards they can search and filter by college, program level and format, and each card opens a details window with a description and a link to the program's page.
 
-This README covers what is in the template, creating a plugin from it, and the development commands. The rest of the documentation (renaming, task guides, reference and troubleshooting) is in the repository's wiki, published from [`docs/wiki/`](docs/wiki/Home.md).
+The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com/UAMS-Web/wordpress-plugin-template) and targets WCAG 2.1 AA. Long-form documentation is in the wiki, published from [`docs/wiki/`](docs/wiki/Home.md).
+
+## Requirements
+
+- WordPress 6.8 or newer, PHP 8.2 or newer.
+- [TablePress](https://wordpress.org/plugins/tablepress/), listed as a required plugin.
+
+## Use it
+
+1. Fill in `UAMS Degrees and Programs Template.xlsx` ([The Excel template](docs/wiki/The-Excel-template.md)) and save it with the Programs sheet selected.
+2. Import it in **TablePress > Import a Table**.
+3. Add the **Degrees and Programs** block to a page and choose the table. [Using the block](docs/wiki/Using-the-block.md) covers the settings and updating programs later.
 
 ## What is in it
 
 | Path | Purpose |
 | --- | --- |
-| `uams-plugin-template.php` | The main file: full plugin header, direct-access guard, PHP floor guard, GPL notice. |
-| `includes/` | Namespaced code (`UAMSWeb\PluginTemplate`) and a small autoloader, so a deployed branch needs no `vendor/`. `Settings` is a worked example of a capability check, a nonce, sanitized input and escaped output. |
-| `uninstall.php` | The one place data is removed. Multisite-aware. Activation and deactivation never delete data. |
-| `readme.txt` | WordPress.org-format readme. |
-| `languages/` | The `.pot` file. |
-| `tests/Unit/` | Pest 5 and Brain Monkey: no WordPress, no database. |
-| `tests/Integration/` | PHPUnit 9.6 on `wp-phpunit`, with its own `composer.json`. |
-| `scripts/` | `build-zip.mjs` (upload ZIP), `check-download-archive.mjs` (keep-list check), `lint-floor.php` (floor lint). |
-| `docs/DECISIONS.md` | The decision log. |
-| `docs/wiki/` | The wiki's pages, published by `.github/workflows/publish-wiki.yml`. |
+| `uamswp-degrees-programs.php` | The main file: plugin header (with `Requires Plugins: tablepress`), guards, boot. |
+| `includes/Block.php` | Registers the block, hands the editor the table list, and renders the block on the server. |
+| `includes/ProgramParser.php` | Turns a table's cells into `Program` objects by header name. Pure PHP, fully unit tested. |
+| `includes/TablePressSource.php` | Reads tables through `TablePress::$model_table`. |
+| `includes/Styles.php` | The display styles, extendable through the `uamswp_degrees_programs_styles` filter. |
+| `templates/cards.php` | The one display style so far: cards with filters and a details window. |
+| `blocks/degrees-programs/` | `block.json`, the editor script, the front-end script and the styles. Plain JavaScript with no build step, because sites deploy a branch. |
+| `tests/Unit/` | Pest and Brain Monkey: no WordPress, no database. |
 
-## Create a plugin from this template
-
-1. On GitHub, choose **Use this template**, and name the new repository for the plugin. Make it public unless it must be private (see below).
-2. Rename the template's names, everywhere they appear: [Renaming the template](docs/wiki/Renaming-the-template.md) lists each name to find, what replaces it and where it appears, and the rules for choosing the plugin's namespace.
-3. Update the header's `Plugin URI` and `Description`, `readme.txt`, and this README. Delete the example `Settings` screen once the plugin has its own, keeping the pattern. Replace the placeholder under `## Credits` with the plugin's developers; the header's `Author` and `Author URI` stay as they are.
-   Keep the version constant read from the header (`get_file_data()` in the main file) so the release number is written once; `tests/Unit/PluginHeaderTest.php` ships with the template and holds the `Plugin URI` shape, the `Author` and `Author URI` values, a three-segment `Version`, and that single source. It finds the main file by its `Plugin Name:` header, so it needs no edit after the rename.
-4. Run `composer install` and `composer setup:integration`, then `composer test`, so the first commit is green.
-5. Onboard the plugin to the shared sync, which delivers the shared skills and rules (this template is not itself a sync target). The synced copy of the archive check can replace `scripts/check-download-archive.mjs`.
-6. Set the repository's visibility and checks (below), and require the `CI` check in a ruleset (not in a private repository while `RUN_REMOTE_CI` is off). `node .claude/skills/repository-settings/scripts/apply-repository-settings.mjs --profile plugin UAMS-Web/<repo>` prints the plan for the settings and the ruleset; add `--apply` once the owner has said yes.
+The block is dynamic: the page saves only the block's settings, and the markup is built from the table on every request, so a table update shows without editing the page.
 
 ## Develop
 
@@ -49,7 +50,7 @@ LINT_PHP=/path/to/php8.2 composer lint:floor   # parse shipped files on the floo
 
 It boots WordPress through `wp-phpunit` and **drops and rebuilds every table in its test database**.
 
-1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uams_plugin_template_tests'`.
+1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uamswp_degrees_programs_tests'`.
 2. Check the plugin out inside a WordPress install (`wp-content/plugins/<slug>`), or point `WP_TESTS_ABSPATH` at a core copy: `wp core download --path=/tmp/wordpress --version=7.0.8`.
 3. Run `composer test:integration`. Set `WP_MULTISITE=1` to run it as a multisite. `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`, `WP_TESTS_DB_PASSWORD` and `WP_TESTS_DB_HOST` override the defaults. The bootstrap refuses to run against the install's own database.
 
