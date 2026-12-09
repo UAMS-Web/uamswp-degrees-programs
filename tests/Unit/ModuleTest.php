@@ -46,7 +46,9 @@ it('offers the theme\'s background classes in its order, Auto first', function (
         'bg-teal' => 'Teal',
         'bg-eggplant' => 'Eggplant',
         'bg-orange' => 'Orange',
-    ])->and(Module::DEFAULT_BACKGROUND)->toBe('bg-auto');
+    ])->and(Module::DEFAULT_BACKGROUND)->toBe('bg-auto')
+        // The datasets below spell the template out, so they load against a base without this class.
+        ->and(Module::MARKETING_TEMPLATE)->toBe('templates/marketing.php');
 });
 
 it('keeps an offered background and falls back to Auto', function (mixed $value, string $expected): void {
@@ -105,9 +107,9 @@ it('adds the block to the Marketing Landing Page template\'s allowlist', functio
 it('leaves every other allowlist as it is', function (mixed $allowed, mixed $context): void {
     expect(Module::allow_on_templates($allowed, $context))->toBe($allowed);
 })->with([
-    'every block allowed' => [true, uamswp_dp_context(Module::MARKETING_TEMPLATE)],
-    'no block allowed' => [false, uamswp_dp_context(Module::MARKETING_TEMPLATE)],
-    'already listed' => [[Block::NAME, 'acf/cta'], uamswp_dp_context(Module::MARKETING_TEMPLATE)],
+    'every block allowed' => [true, uamswp_dp_context('templates/marketing.php')],
+    'no block allowed' => [false, uamswp_dp_context('templates/marketing.php')],
+    'already listed' => [[Block::NAME, 'acf/cta'], uamswp_dp_context('templates/marketing.php')],
     'another template' => [['acf/cta'], uamswp_dp_context('templates/page_landing.php')],
     'the default template' => [['acf/cta'], uamswp_dp_context('')],
     'no post' => [['acf/cta'], new stdClass],
@@ -120,7 +122,7 @@ it('lets a filter name more templates, and ignores one that does not return a li
 
     expect(Module::allow_on_templates(['acf/cta'], uamswp_dp_context('templates/intranet.php')))->toBe($expected);
 })->with([
-    'another template added' => [[Module::MARKETING_TEMPLATE, 'templates/intranet.php'], ['acf/cta', Block::NAME]],
+    'another template added' => [['templates/marketing.php', 'templates/intranet.php'], ['acf/cta', Block::NAME]],
     'not a list' => ['templates/intranet.php', ['acf/cta']],
 ]);
 
@@ -131,7 +133,7 @@ it('reads the post itself on the deprecated filter, which passes it in place of 
 
 it('hooks the deprecated filter only when a theme already uses it', function (bool $theme_uses_it): void {
     if ($theme_uses_it) {
-        add_filter('allowed_block_types', 'uamswp_theme_allowlist', 10, 2);
+        add_filter('allowed_block_types', fn (mixed $allowed, mixed $post): mixed => $allowed, 10, 2);
         expectAdded('allowed_block_types')->once()->with([Module::class, 'allow_on_templates'], 120, 2);
     } else {
         expectAdded('allowed_block_types')->never();
