@@ -11,10 +11,13 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\DegreesPrograms\Block;
+use UAMSWeb\DegreesPrograms\Fixture\AutoloadProbe;
+
 it('maps a plugin class to its file under the base folder', function (string $class, string $file): void {
     expect(uamswp_degrees_programs_class_file($class, '/base'))->toBe($file);
 })->with([
-    'top-level class' => ['UAMSWeb\DegreesPrograms\Block', '/base/Block.php'],
+    'top-level class' => [Block::class, '/base/Block.php'],
     'nested class' => ['UAMSWeb\DegreesPrograms\Admin\Screen', '/base/Admin/Screen.php'],
 ]);
 
@@ -26,20 +29,20 @@ it('maps no file for a class outside the plugin namespace', function (string $cl
 ]);
 
 it('maps plugin classes into the includes folder by default', function (): void {
-    expect(uamswp_degrees_programs_class_file('UAMSWeb\DegreesPrograms\Block'))
+    expect(uamswp_degrees_programs_class_file(Block::class))
         ->toBe(dirname(__DIR__, 2).'/includes/Block.php');
 });
 
 it('loads a plugin class from its file', function (): void {
-    $class = 'UAMSWeb\DegreesPrograms\Fixture\AutoloadProbe';
+    $class = AutoloadProbe::class;
 
     expect(class_exists($class, false))->toBeFalse()
-        ->and(uamswp_degrees_programs_load_class($class, dirname(__DIR__).'/fixtures/autoload'))->toBeTrue()
+        ->and(uamswp_degrees_programs_load_class($class, __DIR__.'/fixtures/autoload'))->toBeTrue()
         ->and(class_exists($class, false))->toBeTrue();
 });
 
 it('loads nothing for a class with no file or outside the namespace', function (string $class): void {
-    expect(uamswp_degrees_programs_load_class($class, dirname(__DIR__).'/fixtures/autoload'))->toBeFalse();
+    expect(uamswp_degrees_programs_load_class($class, __DIR__.'/fixtures/autoload'))->toBeFalse();
 })->with([
     'no file' => ['UAMSWeb\DegreesPrograms\Fixture\Missing'],
     'another namespace' => ['Other\Fixture\AutoloadProbe'],

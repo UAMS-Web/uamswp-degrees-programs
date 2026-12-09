@@ -8,7 +8,7 @@
  * is checked end to end against a WordPress site.
  *
  * @see includes/Block.php
- * @see tests/fixtures/dump-view.php
+ * @see tests/Unit/fixtures/dump-view.php
  */
 
 declare(strict_types=1);
@@ -18,7 +18,7 @@ use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\Block;
 use UAMSWeb\DegreesPrograms\Program;
 
-require_once __DIR__.'/../Doubles/tablepress-helpers.php';
+require_once __DIR__.'/Doubles/tablepress-helpers.php';
 
 /**
  * A program with only the fields the facet tests read.
@@ -36,7 +36,7 @@ function uamswp_dp_program(string $name, array $levels = [], string $college = '
  */
 function uamswp_dp_fixture_styles(): void
 {
-    $fixtures = dirname(__DIR__).'/fixtures';
+    $fixtures = __DIR__.'/fixtures';
 
     Filters\expectApplied('uamswp_degrees_programs_styles')->andReturn([
         'cards' => ['label' => 'Cards', 'template' => $fixtures.'/dump-view.php'],

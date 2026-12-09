@@ -4,7 +4,7 @@
  * UAMSWeb\DegreesPrograms\TablePressSource, against the TablePress double.
  *
  * @see includes/TablePressSource.php
- * @see tests/Doubles/TablePress.php
+ * @see tests/Unit/Doubles/TablePress.php
  */
 
 declare(strict_types=1);
@@ -12,7 +12,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\TablePressSource;
 
-require_once __DIR__.'/../Doubles/tablepress-helpers.php';
+require_once __DIR__.'/Doubles/tablepress-helpers.php';
 
 beforeEach(function (): void {
     uamswp_dp_tablepress_remove();
