@@ -84,6 +84,11 @@ final class Block
             'styles' => $styles,
             'importUrl' => admin_url('admin.php?page=tablepress_import'),
             'roles' => self::role_labels(),
+            'backgrounds' => array_map(
+                static fn (string $value, string $label): array => ['value' => $value, 'label' => $label],
+                array_keys(Module::backgrounds()),
+                Module::backgrounds()
+            ),
         ];
 
         wp_add_inline_script(
@@ -165,19 +170,37 @@ final class Block
         $options_label = $options_label === '' ? __('Format', 'uamswp-degrees-programs') : $options_label;
         $groups = self::groups($programs, $parsed['columns'], $options_label);
         $level = is_numeric($attributes['headingLevel'] ?? null) ? (int) $attributes['headingLevel'] : null;
+        $id = wp_unique_id('uamswp-dp-');
+        $heading = is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '';
+        $background = Module::background($attributes['backgroundColor'] ?? null);
+        $anchor = is_string($attributes['anchor'] ?? null) ? sanitize_html_class($attributes['anchor']) : '';
+        $wrapper = [
+            'class' => 'uamswp-dp uams-module alignfull '.$background,
+            'aria-labelledby' => $id.'-heading',
+        ];
+
+        if ($anchor !== '') {
+            $wrapper['id'] = $anchor;
+        }
 
         $view = [
-            'id' => wp_unique_id('uamswp-dp-'),
+            'id' => $id,
             'programs' => $programs,
             'columns' => $parsed['columns'],
             'groups' => $groups,
             'options_label' => $options_label,
             'group_by' => is_string($attributes['groupBy'] ?? null) ? $attributes['groupBy'] : '',
             'accents' => self::accents(self::colleges($programs)),
-            'heading' => is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '',
+            // The heading is required: the section is labelled by it. An empty one falls back to a hidden "Programs".
+            'heading' => $heading === '' ? __('Programs', 'uamswp-degrees-programs') : $heading,
             'heading_level' => $level === null ? 2 : max(2, min(5, $level)),
+            'hide_heading' => $heading === '' || ($attributes['hideHeading'] ?? false) === true,
+            'description' => is_string($attributes['description'] ?? null) ? trim($attributes['description']) : '',
+            'background' => $background,
+            'more' => Module::more($attributes),
+            'theme_buttons' => Module::theme_buttons(),
             'show_filters' => ! isset($attributes['showFilters']) || $attributes['showFilters'],
-            'wrapper_attributes' => get_block_wrapper_attributes(['class' => 'uamswp-dp']),
+            'wrapper_attributes' => get_block_wrapper_attributes($wrapper),
         ];
 
         return self::render_template($style['template'], $view);

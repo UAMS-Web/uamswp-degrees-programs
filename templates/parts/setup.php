@@ -6,7 +6,7 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -20,6 +20,9 @@ defined('ABSPATH') || exit;
 $uamswp_dp_id = $view['id'];
 $uamswp_dp_total = count($view['programs']);
 $uamswp_dp_heading_tag = 'h'.$view['heading_level'];
+// With the UAMS 2020 theme, buttons take its Bootstrap classes; elsewhere the plugin's own styles apply.
+$uamswp_dp_button = $view['theme_buttons'] ? ' btn btn-outline-primary' : '';
+$uamswp_dp_button_solid = $view['theme_buttons'] ? ' btn btn-primary' : '';
 $uamswp_dp_card_tag = 'h'.min(6, $view['heading_level'] + 1);
 /*
  * Delivery format icons, matched to a value by its slug, wherever the value

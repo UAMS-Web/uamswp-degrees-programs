@@ -110,7 +110,12 @@ beforeEach(function (): void {
     Functions\when('sanitize_text_field')->returnArg();
     Functions\when('current_user_can')->justReturn(true);
     Functions\when('wp_unique_id')->alias(static fn (string $prefix): string => $prefix.'1');
-    Functions\when('get_block_wrapper_attributes')->alias(static fn (array $extra): string => 'class="wp-block '.$extra['class'].'"');
+    Functions\when('sanitize_html_class')->alias(static fn (string $value): string => (string) preg_replace('/[^A-Za-z0-9_-]/', '', $value));
+    Functions\when('get_block_wrapper_attributes')->alias(static function (array $extra): string {
+        $extra['class'] = 'wp-block '.$extra['class'];
+
+        return implode(' ', array_map(static fn (string $name, string $value): string => $name.'="'.$value.'"', array_keys($extra), $extra));
+    });
 });
 
 afterEach(function (): void {
@@ -467,6 +472,18 @@ it('hands the editor script the tables, styles and import link', function (): vo
         ],
         'importUrl' => 'https://example.test/wp-admin/admin.php?page=tablepress_import',
         'roles' => Block::role_labels(),
+        'backgrounds' => [
+            ['value' => 'bg-auto', 'label' => 'Auto'],
+            ['value' => 'bg-white', 'label' => 'White'],
+            ['value' => 'bg-gray', 'label' => 'Gray'],
+            ['value' => 'bg-red', 'label' => 'Red'],
+            ['value' => 'bg-black', 'label' => 'Black'],
+            ['value' => 'bg-blue', 'label' => 'Blue'],
+            ['value' => 'bg-green', 'label' => 'Green'],
+            ['value' => 'bg-teal', 'label' => 'Teal'],
+            ['value' => 'bg-eggplant', 'label' => 'Eggplant'],
+            ['value' => 'bg-orange', 'label' => 'Orange'],
+        ],
     ];
 
     Functions\expect('wp_add_inline_script')
@@ -532,8 +549,13 @@ it('hands the template the programs, columns, filters and settings', function ()
             'accents' => ['College of Nursing' => 1, 'College of Pharmacy' => 2],
             'heading' => 'Our programs',
             'heading_level' => 3,
+            'hide_heading' => false,
+            'description' => '',
+            'background' => 'bg-auto',
+            'more' => null,
+            'theme_buttons' => false,
             'show_filters' => false,
-            'wrapper_attributes' => 'class="wp-block uamswp-dp"',
+            'wrapper_attributes' => 'class="wp-block uamswp-dp uams-module alignfull bg-auto" aria-labelledby="uamswp-dp-1-heading"',
         ],
     ]);
 });
@@ -592,15 +614,76 @@ it('uses the chosen style, and the cards style when none is chosen', function (a
     'a style that is not text' => [['displayStyle' => 5], 'dump-view.php'],
 ]);
 
-it('reads the heading, defaulting to none', function (mixed $heading, string $expected): void {
+it('requires a heading, falling back to a hidden "Programs"', function (mixed $heading, string $expected, bool $hidden): void {
     uamswp_dp_fixture_styles();
     $attributes = $heading === null ? ['tableId' => '7'] : ['tableId' => '7', 'heading' => $heading];
+    $view = uamswp_dp_render_view($attributes)['view'];
 
-    expect(uamswp_dp_render_view($attributes)['view']['heading'])->toBe($expected);
+    expect($view['heading'])->toBe($expected)
+        ->and($view['hide_heading'])->toBe($hidden);
+})->with([
+    'missing' => [null, 'Programs', true],
+    'blank' => ['   ', 'Programs', true],
+    'not text' => [['Nursing'], 'Programs', true],
+    'set' => ['Graduate programs', 'Graduate programs', false],
+]);
+
+it('hides the heading only when the setting is exactly on', function (mixed $setting, bool $expected): void {
+    uamswp_dp_fixture_styles();
+    $attributes = ['tableId' => '7', 'heading' => 'Graduate programs'] + ($setting === null ? [] : ['hideHeading' => $setting]);
+
+    expect(uamswp_dp_render_view($attributes)['view']['hide_heading'])->toBe($expected);
+})->with([
+    'missing' => [null, false],
+    'on' => [true, true],
+    'off' => [false, false],
+    'a truthy value that is not true' => ['yes', false],
+]);
+
+it('reads the description, trimmed', function (mixed $description, string $expected): void {
+    uamswp_dp_fixture_styles();
+    $attributes = $description === null ? ['tableId' => '7'] : ['tableId' => '7', 'description' => $description];
+
+    expect(uamswp_dp_render_view($attributes)['view']['description'])->toBe($expected);
 })->with([
     'missing' => [null, ''],
-    'not text' => [['Programs'], ''],
+    'not text' => [['Find a program'], ''],
+    'set' => ['  Find a program.  ', 'Find a program.'],
 ]);
+
+it('wraps the block in a full-width UAMS module with the chosen background', function (mixed $background, string $expected): void {
+    uamswp_dp_fixture_styles();
+    $attributes = $background === null ? ['tableId' => '7'] : ['tableId' => '7', 'backgroundColor' => $background];
+    $view = uamswp_dp_render_view($attributes)['view'];
+
+    expect($view['background'])->toBe($expected)
+        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$expected.'" aria-labelledby="uamswp-dp-1-heading"');
+})->with([
+    'missing' => [null, 'bg-auto'],
+    'a vivid color' => ['bg-teal', 'bg-teal'],
+    'not offered' => ['bg-purple', 'bg-auto'],
+]);
+
+it('gives the module the anchor as its ID', function (mixed $anchor, string $id): void {
+    uamswp_dp_fixture_styles();
+
+    expect(uamswp_dp_render_view(['tableId' => '7', 'anchor' => $anchor])['view']['wrapper_attributes'])
+        ->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto" aria-labelledby="uamswp-dp-1-heading"'.$id);
+})->with([
+    'set' => ['graduate-programs', ' id="graduate-programs"'],
+    'with characters an ID cannot hold' => ['grad "programs"', ' id="gradprograms"'],
+    'empty' => ['', ''],
+    'nothing left once cleaned' => ['"!"', ''],
+    'not text' => [['programs'], ''],
+]);
+
+it('hands the template the link to more', function (): void {
+    uamswp_dp_fixture_styles();
+    Functions\when('esc_url_raw')->returnArg();
+
+    expect(uamswp_dp_render_view(['tableId' => '7', 'showMore' => true, 'moreText' => 'Explore all programs', 'moreUrl' => 'https://example.test/'])['view']['more'])
+        ->toBe(['intro' => '', 'text' => 'Explore all programs', 'url' => 'https://example.test/', 'description' => '']);
+});
 
 it('keeps the heading level between 2 and 5', function (mixed $level, int $expected): void {
     uamswp_dp_fixture_styles();
@@ -631,4 +714,4 @@ it('shows filters unless they are turned off', function (mixed $setting, bool $e
 ]);
 
 // Normalized column headers used as keys.
-// cspell:ignore programname programlevel oncampus
+// cspell:ignore programname programlevel oncampus gradprograms

@@ -11,7 +11,7 @@
  *
  * Variables: $view, from Block::render().
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ $uamswp_dp_svg = static fn (string $modifier, string $path): string => '<svg cla
 $uamswp_dp_sort_icon = $uamswp_dp_svg('none', 'M8 9l4-4 4 4M16 15l-4 4-4-4').$uamswp_dp_svg('asc', 'M8 14l4-4 4 4').$uamswp_dp_svg('desc', 'M16 10l-4 4-4-4');
 ?>
     <div class="uamswp-dp__table-wrap">
-        <table class="uamswp-dp__table" role="table" <?php echo $view['heading'] !== '' ? 'aria-labelledby="'.esc_attr($uamswp_dp_id.'-heading').'"' : 'aria-label="'.esc_attr__('Programs', 'uamswp-degrees-programs').'"'; ?> data-dp-list data-dp-table>
+        <table class="uamswp-dp__table" role="table" aria-labelledby="<?php echo esc_attr($uamswp_dp_id.'-heading'); ?>" data-dp-list data-dp-table>
             <thead role="rowgroup">
                 <tr role="row">
                     <th scope="col" role="columnheader"><button type="button" class="uamswp-dp__sort has-background has-text-color" data-dp-sort="0"><?php esc_html_e('Program', 'uamswp-degrees-programs'); ?><?php echo $uamswp_dp_sort_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?></button></th>

@@ -10,7 +10,7 @@
  *
  * Variables: $view, from Block::render().
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ require __DIR__.'/parts/setup.php';
  */
 require __DIR__.'/parts/header.php';
 ?>
-    <ul class="uamswp-dp__list" <?php echo $view['heading'] !== '' ? 'aria-labelledby="'.esc_attr($uamswp_dp_id.'-heading').'"' : 'aria-label="'.esc_attr__('Programs', 'uamswp-degrees-programs').'"'; ?> data-dp-list>
+    <ul class="uamswp-dp__list" aria-labelledby="<?php echo esc_attr($uamswp_dp_id.'-heading'); ?>" data-dp-list>
         <?php foreach ($view['programs'] as $uamswp_dp_program) { ?>
             <?php $uamswp_dp_accent = $view['accents'][$uamswp_dp_program->college] ?? 1; ?>
             <li class="uamswp-dp__card uamswp-dp-accent-<?php echo esc_attr((string) $uamswp_dp_accent); ?>" <?php echo Block::item_attributes($uamswp_dp_program, $view['groups']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- item_attributes() escapes each value.?>>

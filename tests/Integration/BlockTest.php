@@ -12,7 +12,9 @@ declare(strict_types=1);
 namespace UAMSWeb\DegreesPrograms\Tests\Integration;
 
 use UAMSWeb\DegreesPrograms\Block;
+use UAMSWeb\DegreesPrograms\Module;
 use UAMSWeb\DegreesPrograms\Tests\Support\IntegrationTestCase;
+use WP_Block_Editor_Context;
 use WP_Block_Type_Registry;
 
 final class BlockTest extends IntegrationTestCase
@@ -55,5 +57,40 @@ final class BlockTest extends IntegrationTestCase
         wp_set_current_user(0);
 
         $this->assertSame('', render_block(['blockName' => Block::NAME, 'attrs' => ['tableId' => '1'], 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => []]));
+    }
+
+    public function test_the_block_registers_the_module_settings_and_anchor_support(): void
+    {
+        $block = WP_Block_Type_Registry::get_instance()->get_registered(Block::NAME);
+
+        $this->assertNotNull($block);
+        $this->assertIsArray($block->attributes);
+        $this->assertSame(Module::DEFAULT_BACKGROUND, $block->attributes['backgroundColor']['default']);
+        $this->assertArrayHasKey('anchor', $block->attributes);
+        $this->assertFalse(block_has_support($block, 'align'));
+    }
+
+    /**
+     * The UAMS 2020 theme replaces the Marketing Landing Page template's allowed blocks at priority 110.
+     */
+    public function test_the_block_joins_a_template_allowlist_set_after_the_default(): void
+    {
+        $theme_allowlist = static fn (mixed $allowed, WP_Block_Editor_Context $context): mixed => $context->post !== null
+            && get_page_template_slug($context->post) === Module::MARKETING_TEMPLATE ? ['acf/cta', 'acf/link-list'] : $allowed;
+        add_filter('allowed_block_types_all', $theme_allowlist, 110, 2);
+
+        $marketing = self::factory()->post->create(['post_type' => 'page']);
+        $this->assertIsInt($marketing);
+        update_post_meta($marketing, '_wp_page_template', Module::MARKETING_TEMPLATE);
+        $plain = self::factory()->post->create(['post_type' => 'page']);
+        $this->assertIsInt($plain);
+
+        $on_marketing = get_allowed_block_types(new WP_Block_Editor_Context(['post' => get_post($marketing)]));
+        $on_plain = get_allowed_block_types(new WP_Block_Editor_Context(['post' => get_post($plain)]));
+
+        remove_filter('allowed_block_types_all', $theme_allowlist, 110);
+
+        $this->assertSame(['acf/cta', 'acf/link-list', Block::NAME], $on_marketing);
+        $this->assertTrue($on_plain);
     }
 }

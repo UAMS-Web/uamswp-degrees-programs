@@ -23,6 +23,7 @@
 	var tables = settings.tables || [];
 	var styles = settings.styles || [ { value: 'cards', label: __( 'Cards with filters', 'uamswp-degrees-programs' ) } ];
 	var roles = settings.roles || [];
+	var backgrounds = settings.backgrounds || [ { value: 'bg-auto', label: __( 'Auto', 'uamswp-degrees-programs' ) } ];
 
 	function tableOptions() {
 		var options = [ { value: '', label: __( 'Choose a table', 'uamswp-degrees-programs' ) } ];
@@ -201,6 +202,134 @@
 		);
 	}
 
+	function HeadingPanel( props ) {
+		var attributes = props.attributes;
+		var setAttributes = props.setAttributes;
+		var description = attributes.description || '';
+
+		return el(
+			components.PanelBody,
+			{ title: __( 'Heading and filters', 'uamswp-degrees-programs' ) },
+			el( components.TextControl, {
+				label: __( 'Heading', 'uamswp-degrees-programs' ),
+				help: __( 'Required. Like every UAMS block, the block starts with this heading. Capitalize it as a composition title in AP style.', 'uamswp-degrees-programs' ),
+				value: attributes.heading,
+				onChange: function ( value ) {
+					setAttributes( { heading: value } );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} ),
+			'' === ( attributes.heading || '' ).trim()
+				? el(
+						components.Notice,
+						{ status: 'warning', isDismissible: false },
+						__( 'Add a heading. Without one, the block uses "Programs", hidden from view.', 'uamswp-degrees-programs' )
+				  )
+				: null,
+			2 !== attributes.headingLevel
+				? el(
+						components.Notice,
+						{
+							status: 'warning',
+							isDismissible: false,
+							actions: [
+								{
+									label: __( 'Use Heading 2', 'uamswp-degrees-programs' ),
+									onClick: function () {
+										setAttributes( { headingLevel: 2 } );
+									},
+								},
+							],
+						},
+						/* translators: %d: heading level, such as 3. */
+						wp.i18n.sprintf( __( 'This heading is a Heading %d. UAMS blocks start with a Heading 2, and the setting for other levels has been removed.', 'uamswp-degrees-programs' ), attributes.headingLevel )
+				  )
+				: null,
+			el( components.ToggleControl, {
+				label: __( 'Hide heading', 'uamswp-degrees-programs' ),
+				help: __( 'Screen readers and search engines still get the heading. Hiding it is strongly discouraged: the visible heading is where people scanning the page start reading.', 'uamswp-degrees-programs' ),
+				checked: attributes.hideHeading,
+				onChange: function ( value ) {
+					setAttributes( { hideHeading: value } );
+				},
+				__nextHasNoMarginBottom: true,
+			} ),
+			el( components.TextareaControl, {
+				label: __( 'Description', 'uamswp-degrees-programs' ),
+				/* translators: %d: number of characters used. */
+				help: wp.i18n.sprintf( __( 'Optional. Shown under the heading. Up to 518 characters, 317 or fewer recommended (%d used).', 'uamswp-degrees-programs' ), description.length ),
+				value: description,
+				maxLength: 518,
+				rows: 3,
+				onChange: function ( value ) {
+					setAttributes( { description: value } );
+				},
+				__nextHasNoMarginBottom: true,
+			} ),
+			el( components.ToggleControl, {
+				label: __( 'Show search and filters', 'uamswp-degrees-programs' ),
+				checked: attributes.showFilters,
+				onChange: function ( value ) {
+					setAttributes( { showFilters: value } );
+				},
+				__nextHasNoMarginBottom: true,
+			} )
+		);
+	}
+
+	function MorePanel( props ) {
+		var attributes = props.attributes;
+		var setAttributes = props.setAttributes;
+
+		function field( key, label, help, type ) {
+			return el( components.TextControl, {
+				label: label,
+				help: help,
+				type: type || 'text',
+				value: attributes[ key ],
+				onChange: function ( value ) {
+					var update = {};
+					update[ key ] = value;
+					setAttributes( update );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} );
+		}
+
+		return el(
+			components.PanelBody,
+			{ title: __( 'Link to more', 'uamswp-degrees-programs' ), initialOpen: false },
+			el( components.ToggleControl, {
+				label: __( 'Include a link to more', 'uamswp-degrees-programs' ),
+				help: __( 'A button under the programs, such as a link to the full catalog or to admissions.', 'uamswp-degrees-programs' ),
+				checked: attributes.showMore,
+				onChange: function ( value ) {
+					setAttributes( { showMore: value } );
+				},
+				__nextHasNoMarginBottom: true,
+			} ),
+			attributes.showMore
+				? el(
+						Fragment,
+						null,
+						field( 'moreIntro', __( 'Introduction', 'uamswp-degrees-programs' ), __( 'Optional. A sentence above the button.', 'uamswp-degrees-programs' ) ),
+						field( 'moreText', __( 'Button text', 'uamswp-degrees-programs' ), __( 'Two to four words that say what to do, such as "Explore all programs". Avoid "Click here" and "Learn more".', 'uamswp-degrees-programs' ) ),
+						field( 'moreUrl', __( 'Button URL', 'uamswp-degrees-programs' ), null, 'url' ),
+						field( 'moreDescription', __( 'Link description', 'uamswp-degrees-programs' ), __( 'Describes where the link goes, for screen readers. Make it unique on the page, and do not repeat the button text or a heading.', 'uamswp-degrees-programs' ) ),
+						! attributes.moreText || ! attributes.moreUrl
+							? el(
+									components.Notice,
+									{ status: 'warning', isDismissible: false },
+									__( 'The button shows once it has both text and a URL.', 'uamswp-degrees-programs' )
+							  )
+							: null
+				  )
+				: null
+		);
+	}
+
 	function Edit( props ) {
 		var attributes = props.attributes;
 		var setAttributes = props.setAttributes;
@@ -221,41 +350,32 @@
 						el( ColumnsPanel, props )
 				  )
 				: null,
+			el( HeadingPanel, props ),
 			el(
 				components.PanelBody,
-				{ title: __( 'Heading and filters', 'uamswp-degrees-programs' ) },
-				el( components.TextControl, {
-					label: __( 'Heading', 'uamswp-degrees-programs' ),
-					help: __( 'Shown above the list. Leave blank for no heading.', 'uamswp-degrees-programs' ),
-					value: attributes.heading,
-					onChange: function ( value ) {
-						setAttributes( { heading: value } );
-					},
-					__next40pxDefaultSize: true,
-					__nextHasNoMarginBottom: true,
-				} ),
+				{ title: __( 'Background', 'uamswp-degrees-programs' ), initialOpen: false },
 				el( components.SelectControl, {
-					label: __( 'Heading level', 'uamswp-degrees-programs' ),
-					help: __( 'Pick the level that fits the page outline. Program names use the next level down.', 'uamswp-degrees-programs' ),
-					value: String( attributes.headingLevel ),
-					options: [ 2, 3, 4, 5 ].map( function ( level ) {
-						return { value: String( level ), label: 'H' + level };
-					} ),
+					label: __( 'Background color', 'uamswp-degrees-programs' ),
+					help: __( 'Auto alternates white and gray with the UAMS blocks next to it. Keep the vivid colors for blocks of particular importance, and do not use Red or Eggplant on the last block of a page. The colors come from the UAMS 2020 theme.', 'uamswp-degrees-programs' ),
+					value: attributes.backgroundColor,
+					options: backgrounds,
 					onChange: function ( value ) {
-						setAttributes( { headingLevel: parseInt( value, 10 ) } );
+						setAttributes( { backgroundColor: value } );
 					},
 					__next40pxDefaultSize: true,
 					__nextHasNoMarginBottom: true,
 				} ),
-				el( components.ToggleControl, {
-					label: __( 'Show search and filters', 'uamswp-degrees-programs' ),
-					checked: attributes.showFilters,
-					onChange: function ( value ) {
-						setAttributes( { showFilters: value } );
-					},
-					__nextHasNoMarginBottom: true,
-				} )
-			)
+				el(
+					'p',
+					null,
+					el(
+						components.ExternalLink,
+						{ href: 'https://communications.uams.edu/web/kb/backgrounds-of-uams-blocks/' },
+						__( 'Backgrounds of UAMS blocks', 'uamswp-degrees-programs' )
+					)
+				)
+			),
+			el( MorePanel, props )
 		);
 
 		if ( ! settings.tablepressActive ) {

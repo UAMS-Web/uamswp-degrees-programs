@@ -21,6 +21,8 @@ final class Plugin
         add_action('init', [Block::class, 'register']);
         add_action('enqueue_block_editor_assets', [Block::class, 'editor_data']);
         add_action('rest_api_init', [Rest::class, 'routes']);
+        // After the UAMS 2020 theme's Marketing Landing Page allowlist, which runs at 110.
+        add_filter('allowed_block_types_all', [Module::class, 'allow_on_templates'], 120, 2);
     }
 
     /**

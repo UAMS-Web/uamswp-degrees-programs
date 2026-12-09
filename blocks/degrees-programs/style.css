@@ -20,12 +20,55 @@
 	--uamswp-dp-accent: var(--uamswp-dp-cardinal);
 
 	color: var(--uamswp-dp-text);
-	margin-block: 2rem;
 }
 
-/* A full-width block would otherwise run to the window's edges. */
-.uamswp-dp.alignfull {
-	padding-inline: clamp(1rem, 4vw, 3rem);
+/*
+ * The block is a UAMS module: with the UAMS 2020 theme, its `uams-module`,
+ * `alignfull` and `bg-*` classes supply the padding, the spacing between
+ * adjacent modules and the background. These fallbacks have no specificity,
+ * so the theme's rules win wherever the theme is active.
+ */
+:where(.uamswp-dp.alignfull) {
+	padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+/*
+ * On a vivid background the theme turns text white. The filters and results
+ * sit on a white panel instead, so their colors and contrast stay as checked
+ * on white. The details window gets the same reset.
+ */
+.uamswp-dp.uams-module:not(.bg-auto, .bg-white, .bg-gray) .uamswp-dp__panel {
+	padding: 1.25rem;
+	background: #fff;
+}
+
+.uamswp-dp__surface {
+	color: var(--uamswp-dp-text);
+}
+
+/* The theme's rules for vivid modules color every link white and every `.btn` in the module's color. */
+.uamswp-dp.uams-module .uamswp-dp__surface a:not(.btn),
+.uamswp-dp.uams-module .uamswp-dp__surface a:not(.btn):is(:hover, :focus) {
+	color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp.uams-module .uamswp-dp__surface .uamswp-dp__jump a:is(:hover, :focus) {
+	color: #fff;
+}
+
+.uamswp-dp.uams-module .uamswp-dp__surface .btn.btn-primary,
+.uamswp-dp.uams-module .uamswp-dp__surface .btn.btn-outline-primary:is(:hover, :focus) {
+	color: #fff;
+}
+
+.uamswp-dp.uams-module .uamswp-dp__surface .btn.btn-outline-primary {
+	color: var(--uamswp-dp-cardinal);
+}
+
+/* On gray, the light gray filter panel and empty state would not stand out. */
+.uamswp-dp.bg-gray .uamswp-dp__filters,
+.uamswp-dp.bg-gray .uamswp-dp__empty {
+	background: #fff;
 }
 
 .uamswp-dp [hidden] {
@@ -56,9 +99,13 @@
 	border: 0;
 }
 
-.uamswp-dp__heading {
-	color: var(--uamswp-dp-text);
+:where(.uamswp-dp__heading) {
 	margin: 0 0 1rem;
+}
+
+:where(.uamswp-dp__lead) p {
+	margin: 0 0 1.5rem;
+	font-size: 1.125rem;
 }
 
 /* Filters */
@@ -142,7 +189,8 @@
 	grid-column: 1 / -1;
 }
 
-.uamswp-dp button.uamswp-dp__reset {
+.uamswp-dp button.uamswp-dp__reset:not(.btn),
+.uamswp-dp a.uamswp-dp__more-link:not(.btn) {
 	min-height: 2.75rem;
 	padding: 0.5rem 1.25rem;
 	font: inherit;
@@ -154,7 +202,8 @@
 	cursor: pointer;
 }
 
-.uamswp-dp button.uamswp-dp__reset:hover {
+.uamswp-dp button.uamswp-dp__reset:not(.btn):hover,
+.uamswp-dp a.uamswp-dp__more-link:not(.btn):is(:hover, :focus) {
 	color: #fff;
 	background: var(--uamswp-dp-cardinal);
 }
@@ -163,6 +212,18 @@
 	margin: 0 0 1rem;
 	font-weight: 700;
 	color: var(--uamswp-dp-muted);
+}
+
+/* Link to more */
+
+:where(.uamswp-dp__more) {
+	margin-top: 2rem;
+	text-align: center;
+}
+
+.uamswp-dp a.uamswp-dp__more-link:not(.btn) {
+	display: inline-block;
+	text-decoration: none;
 }
 
 /* Cards */
@@ -309,7 +370,7 @@
 	margin: 1rem 0 0;
 }
 
-.uamswp-dp__cta {
+.uamswp-dp__cta:not(.btn) {
 	display: inline-block;
 	padding: 0.75rem 1.25rem;
 	font-weight: 700;
@@ -319,8 +380,8 @@
 	border-radius: 4px;
 }
 
-.uamswp-dp__cta:hover,
-.uamswp-dp__cta:focus {
+.uamswp-dp__cta:not(.btn):hover,
+.uamswp-dp__cta:not(.btn):focus {
 	color: #fff;
 	text-decoration: underline;
 	background: var(--uamswp-dp-cardinal-dark);
