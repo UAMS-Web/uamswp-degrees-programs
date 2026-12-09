@@ -73,13 +73,14 @@ final class Module
     /**
      * Whether buttons should carry the theme's Bootstrap `btn` classes.
      *
-     * True when the UAMS 2020 theme's blocks are loaded, which its
-     * `uamswp_section_allowed_blocks()` function signals. Elsewhere the
+     * True when the UAMS 2020 theme is active, which its
+     * `uams_register_blocks()` function signals: the theme has defined it
+     * since 2019, so older installs are recognized too. Elsewhere the
      * plugin's own button styles apply.
      */
     public static function theme_buttons(): bool
     {
-        return (bool) apply_filters('uamswp_degrees_programs_theme_buttons', function_exists('uamswp_section_allowed_blocks'));
+        return (bool) apply_filters('uamswp_degrees_programs_theme_buttons', function_exists('uams_register_blocks'));
     }
 
     /**
