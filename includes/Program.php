@@ -13,38 +13,20 @@ defined('ABSPATH') || exit;
 final readonly class Program
 {
     /**
-     * @param  list<string>  $levels  Program levels, such as Undergraduate or Graduate.
-     * @param  list<string>  $formats  Slugs from formats().
-     * @param  list<string>  $locations  Campuses or cities.
+     * @param  array<string, list<string>>  $values  The program's values in each filter and fact column, keyed by column key. A column with no value for this program is absent.
+     * @param  list<string>  $options  The labels of the yes/no columns this program has a yes in, in column order.
      */
     public function __construct(
         public string $name,
-        public string $credential,
-        public array $levels,
-        public string $college,
-        public string $department,
-        public array $formats,
-        public array $locations,
-        public string $description,
-        public string $url,
-        public string $keywords,
+        public string $credential = '',
+        public string $college = '',
+        public string $department = '',
+        public array $values = [],
+        public array $options = [],
+        public string $description = '',
+        public string $url = '',
+        public string $keywords = '',
     ) {}
-
-    /**
-     * The delivery formats the template has a column for, keyed by slug, in column order.
-     *
-     * A method rather than a constant so that the list is code a test can cover.
-     *
-     * @return array<string, string>
-     */
-    public static function formats(): array
-    {
-        return [
-            'on-campus' => 'On Campus',
-            'online' => 'Online',
-            'hybrid' => 'Hybrid',
-        ];
-    }
 
     /**
      * The name as cards and the details window show it: "Nursing (BSN)".
@@ -55,6 +37,16 @@ final readonly class Program
     }
 
     /**
+     * The program's values in one column, or none.
+     *
+     * @return list<string>
+     */
+    public function values_for(string $key): array
+    {
+        return $this->values[$key] ?? [];
+    }
+
+    /**
      * Everything the search box matches against, lowercased, one space between fields.
      *
      * Each field is already trimmed plain text (ProgramParser), so joining the
@@ -62,7 +54,13 @@ final readonly class Program
      */
     public function search_text(): string
     {
-        $parts = [$this->display_name(), $this->college, $this->department, $this->keywords, implode(' ', $this->levels), implode(' ', $this->locations)];
+        $parts = [$this->display_name(), $this->college, $this->department, $this->keywords];
+
+        foreach ($this->values as $values) {
+            $parts[] = implode(' ', $values);
+        }
+
+        $parts[] = implode(' ', $this->options);
 
         return mb_strtolower(implode(' ', array_filter($parts, static fn (string $part): bool => $part !== '')));
     }

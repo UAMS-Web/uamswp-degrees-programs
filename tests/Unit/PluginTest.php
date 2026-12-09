@@ -11,6 +11,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\Block;
 use UAMSWeb\DegreesPrograms\Plugin;
+use UAMSWeb\DegreesPrograms\Rest;
 
 use function Brain\Monkey\Actions\expectAdded;
 
@@ -18,6 +19,7 @@ it('registers its hooks on boot', function (): void {
     expectAdded('init')->once()->with([Plugin::class, 'load_textdomain']);
     expectAdded('init')->once()->with([Block::class, 'register']);
     expectAdded('enqueue_block_editor_assets')->once()->with([Block::class, 'editor_data']);
+    expectAdded('rest_api_init')->once()->with([Rest::class, 'routes']);
 
     Plugin::boot();
 });

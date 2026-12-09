@@ -22,9 +22,14 @@
 		Array.prototype.forEach.call( list, callback );
 	}
 
-	function checkedValues( inputs ) {
+	/* The choices made in one filter group: the dropdown's value, or the checked boxes. */
+	function chosenValues( group ) {
 		var values = [];
-		each( inputs, function ( input ) {
+		var select = group.querySelector( 'select' );
+		if ( select ) {
+			return select.value ? [ select.value ] : [];
+		}
+		each( group.querySelectorAll( 'input[type="checkbox"]' ), function ( input ) {
 			if ( input.checked ) {
 				values.push( input.value );
 			}
@@ -55,9 +60,7 @@
 
 		var form = root.querySelector( '[data-dp-filters]' );
 		var search = root.querySelector( '[data-dp-search]' );
-		var college = root.querySelector( '[data-dp-college]' );
-		var levels = root.querySelectorAll( '[data-dp-level]' );
-		var formats = root.querySelectorAll( '[data-dp-format]' );
+		var groups = root.querySelectorAll( '[data-dp-group]' );
 		var status = root.querySelector( '[data-dp-status]' );
 		var empty = root.querySelector( '[data-dp-empty]' );
 		var cards = root.querySelectorAll( '[data-dp-card]' );
@@ -141,28 +144,28 @@
 		function apply( announce ) {
 			var query = search ? search.value.trim().toLowerCase() : '';
 			var terms = query ? query.split( /\s+/ ) : [];
-			var chosenCollege = college ? college.value : '';
-			var chosenLevels = checkedValues( levels );
-			var chosenFormats = checkedValues( formats );
+			var chosen = [];
+			each( groups, function ( group ) {
+				var values = chosenValues( group );
+				if ( values.length ) {
+					chosen.push( { attribute: 'data-dp-g-' + group.dataset.dpGroup, values: values } );
+				}
+			} );
 			var shown = 0;
 
 			each( cards, function ( card ) {
 				var text = card.dataset.search || '';
-				var cardLevels = ( card.dataset.levels || '' ).split( ' ' );
-				var cardFormats = ( card.dataset.formats || '' ).split( ' ' );
 				var match =
 					terms.every( function ( term ) {
 						return text.indexOf( term ) !== -1;
 					} ) &&
-					( ! chosenCollege || card.dataset.college === chosenCollege ) &&
-					( ! chosenLevels.length ||
-						chosenLevels.some( function ( level ) {
-							return cardLevels.indexOf( level ) !== -1;
-						} ) ) &&
-					( ! chosenFormats.length ||
-						chosenFormats.some( function ( value ) {
-							return cardFormats.indexOf( value ) !== -1;
-						} ) );
+					// Every group with a choice made narrows the list; choices within a group widen it.
+					chosen.every( function ( filter ) {
+						var cardValues = ( card.getAttribute( filter.attribute ) || '' ).split( ' ' );
+						return filter.values.some( function ( value ) {
+							return cardValues.indexOf( value ) !== -1;
+						} );
+					} );
 
 				card.hidden = ! match;
 				if ( match ) {

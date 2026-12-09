@@ -163,3 +163,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A rule keeping a namespace free of WordPress functions: every class here (`Plugin`, `Settings`) is WordPress glue by design, so there is nothing to protect. `toBeFinal`: both classes are already final, but a template author may reasonably want an extendable class. The chained form `arch('name')->expect(...)`: PHPStan reports `method.notFound` on it; the closure form with a statement body passes PHPStan and counts its assertions (a returned arrow function reported the test as risky).
 
 **Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/90
+
+## 2026-12-09 Every table column has a role, picked from its header and values and changeable in the block (#3)
+
+**Decision.** The block reads every column of the chosen table and gives each one a role: program name, credential, college, department, filter, fact, yes/no option, description, program page link, search keywords or not used. A header the Excel template uses keeps its meaning. Any other column of only yes/no values is a yes/no option; any other column whose values are under 40 characters, hold no digit, number 12 or fewer and repeat is a filter; the rest are facts on the card. The block's `columns` attribute saves only the roles an editor changed, keyed by the normalized header, and the editor's Columns panel reads a table's columns from the REST route `uamswp-degrees-programs/v1/tables/{id}/columns`, open to users who can edit posts. The template's three yes/no format columns become one Format column of comma-separated values; tables from the first template keep working, their yes/no columns forming one filter group named by the `optionsLabel` attribute (Format by default).
+
+**Why.** Colleges collect different program facts and name them differently. A fixed column list dropped every column it did not know without a warning, so a college whose sheet had Degree level, Subject Area, Format, Pace and Length showed only program names.
+
+**Rejected.** A header naming convention such as `Filter: Pace`, which every author must learn and which drops a mistyped column without a warning. More accepted spellings for the fixed fields, which fixes one college's sheet at a time. Treating every unknown column as a filter, which makes free text such as program length into a long checkbox list.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/3

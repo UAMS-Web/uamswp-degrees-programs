@@ -10,11 +10,13 @@
  *
  * Variables: $view, from Block::render().
  *
- * @var array{id: string, programs: list<Program>, facets: array{levels: list<string>, colleges: list<string>, formats: list<string>}, accents: array<string, int>, heading: string, heading_level: int, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
 
+use UAMSWeb\DegreesPrograms\Block;
+use UAMSWeb\DegreesPrograms\Column;
 use UAMSWeb\DegreesPrograms\Program;
 
 defined('ABSPATH') || exit;
@@ -28,15 +30,19 @@ $uamswp_dp_heading_tag = 'h'.$view['heading_level'];
 $uamswp_dp_card_tag = 'h'.min(6, $view['heading_level'] + 1);
 
 /*
- * Delivery format icons. Decorative: each one sits beside its visible text
- * label, so every SVG is aria-hidden and the text carries the meaning.
+ * Delivery format icons, matched to a value by its slug, wherever the value
+ * shows: a filter choice or a card fact. Decorative: each one sits beside its
+ * visible text, so every SVG is aria-hidden and the text carries the meaning.
  */
 $uamswp_dp_icons = [
     'on-campus' => '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>',
+    'in-person' => '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>',
     'online' => '<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',
     'hybrid' => '<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
 ];
-$uamswp_dp_icon = static fn (string $format): string => '<svg class="uamswp-dp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.($uamswp_dp_icons[$format] ?? '').'</svg>';
+$uamswp_dp_icon = static fn (string $value): string => isset($uamswp_dp_icons[sanitize_title($value)])
+    ? '<svg class="uamswp-dp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.$uamswp_dp_icons[sanitize_title($value)].'</svg>'
+    : '';
 
 /* translators: %d: number of programs. */
 $uamswp_dp_count = sprintf(_n('%d program', '%d programs', $uamswp_dp_total, 'uamswp-degrees-programs'), $uamswp_dp_total);
@@ -61,40 +67,29 @@ $uamswp_dp_strings = [
                 <input type="search" id="<?php echo esc_attr($uamswp_dp_id.'-search'); ?>" name="search" autocomplete="off" spellcheck="false" data-dp-search>
             </div>
 
-            <?php if (count($view['facets']['colleges']) > 1) { ?>
-                <div class="uamswp-dp__field">
-                    <label for="<?php echo esc_attr($uamswp_dp_id.'-college'); ?>"><?php esc_html_e('College', 'uamswp-degrees-programs'); ?></label>
-                    <select id="<?php echo esc_attr($uamswp_dp_id.'-college'); ?>" name="college" data-dp-college>
-                        <option value=""><?php esc_html_e('All colleges', 'uamswp-degrees-programs'); ?></option>
-                        <?php foreach ($view['facets']['colleges'] as $uamswp_dp_college) { ?>
-                            <option value="<?php echo esc_attr(sanitize_title($uamswp_dp_college)); ?>"><?php echo esc_html($uamswp_dp_college); ?></option>
+            <?php foreach ($view['groups'] as $uamswp_dp_g => $uamswp_dp_group) { ?>
+                <?php $uamswp_dp_gid = $uamswp_dp_id.'-'.$uamswp_dp_group['id']; ?>
+                <?php if ($uamswp_dp_group['control'] === 'select') { ?>
+                    <div class="uamswp-dp__field" data-dp-group="<?php echo esc_attr((string) $uamswp_dp_g); ?>">
+                        <label for="<?php echo esc_attr($uamswp_dp_gid); ?>"><?php echo esc_html($uamswp_dp_group['label']); ?></label>
+                        <select id="<?php echo esc_attr($uamswp_dp_gid); ?>" name="<?php echo esc_attr($uamswp_dp_group['id']); ?>">
+                            <option value=""><?php esc_html_e('All', 'uamswp-degrees-programs'); ?></option>
+                            <?php foreach ($uamswp_dp_group['choices'] as $uamswp_dp_choice) { ?>
+                                <option value="<?php echo esc_attr(sanitize_title($uamswp_dp_choice)); ?>"><?php echo esc_html($uamswp_dp_choice); ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                <?php } else { ?>
+                    <fieldset class="uamswp-dp__group" data-dp-group="<?php echo esc_attr((string) $uamswp_dp_g); ?>">
+                        <legend><?php echo esc_html($uamswp_dp_group['label']); ?></legend>
+                        <?php foreach ($uamswp_dp_group['choices'] as $uamswp_dp_index => $uamswp_dp_choice) { ?>
+                            <div class="uamswp-dp__check">
+                                <input type="checkbox" id="<?php echo esc_attr($uamswp_dp_gid.'-'.$uamswp_dp_index); ?>" name="<?php echo esc_attr($uamswp_dp_group['id']); ?>" value="<?php echo esc_attr(sanitize_title($uamswp_dp_choice)); ?>">
+                                <label for="<?php echo esc_attr($uamswp_dp_gid.'-'.$uamswp_dp_index); ?>"><?php echo $uamswp_dp_icon($uamswp_dp_choice); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html($uamswp_dp_choice); ?></label>
+                            </div>
                         <?php } ?>
-                    </select>
-                </div>
-            <?php } ?>
-
-            <?php if (count($view['facets']['levels']) > 1) { ?>
-                <fieldset class="uamswp-dp__group">
-                    <legend><?php esc_html_e('Program level', 'uamswp-degrees-programs'); ?></legend>
-                    <?php foreach ($view['facets']['levels'] as $uamswp_dp_index => $uamswp_dp_level) { ?>
-                        <div class="uamswp-dp__check">
-                            <input type="checkbox" id="<?php echo esc_attr($uamswp_dp_id.'-level-'.$uamswp_dp_index); ?>" name="level" value="<?php echo esc_attr(sanitize_title($uamswp_dp_level)); ?>" data-dp-level>
-                            <label for="<?php echo esc_attr($uamswp_dp_id.'-level-'.$uamswp_dp_index); ?>"><?php echo esc_html($uamswp_dp_level); ?></label>
-                        </div>
-                    <?php } ?>
-                </fieldset>
-            <?php } ?>
-
-            <?php if (count($view['facets']['formats']) > 1) { ?>
-                <fieldset class="uamswp-dp__group">
-                    <legend><?php esc_html_e('Format', 'uamswp-degrees-programs'); ?></legend>
-                    <?php foreach ($view['facets']['formats'] as $uamswp_dp_format) { ?>
-                        <div class="uamswp-dp__check">
-                            <input type="checkbox" id="<?php echo esc_attr($uamswp_dp_id.'-format-'.$uamswp_dp_format); ?>" name="format" value="<?php echo esc_attr($uamswp_dp_format); ?>" data-dp-format>
-                            <label for="<?php echo esc_attr($uamswp_dp_id.'-format-'.$uamswp_dp_format); ?>"><?php echo $uamswp_dp_icon($uamswp_dp_format); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html(Program::formats()[$uamswp_dp_format]); ?></label>
-                        </div>
-                    <?php } ?>
-                </fieldset>
+                    </fieldset>
+                <?php } ?>
             <?php } ?>
 
             <div class="uamswp-dp__actions">
@@ -107,16 +102,13 @@ $uamswp_dp_strings = [
 
     <ul class="uamswp-dp__list" <?php echo $view['heading'] !== '' ? 'aria-labelledby="'.esc_attr($uamswp_dp_id.'-heading').'"' : 'aria-label="'.esc_attr__('Programs', 'uamswp-degrees-programs').'"'; ?> data-dp-list>
         <?php foreach ($view['programs'] as $uamswp_dp_program) { ?>
-            <?php
-            $uamswp_dp_levels = array_map(sanitize_title(...), $uamswp_dp_program->levels);
-            $uamswp_dp_accent = $view['accents'][$uamswp_dp_program->college] ?? 1;
-            ?>
+            <?php $uamswp_dp_accent = $view['accents'][$uamswp_dp_program->college] ?? 1; ?>
             <li class="uamswp-dp__card uamswp-dp-accent-<?php echo esc_attr((string) $uamswp_dp_accent); ?>"
                 data-dp-card
                 data-search="<?php echo esc_attr($uamswp_dp_program->search_text()); ?>"
-                data-college="<?php echo esc_attr(sanitize_title($uamswp_dp_program->college)); ?>"
-                data-levels="<?php echo esc_attr(implode(' ', $uamswp_dp_levels)); ?>"
-                data-formats="<?php echo esc_attr(implode(' ', $uamswp_dp_program->formats)); ?>">
+                <?php foreach ($view['groups'] as $uamswp_dp_g => $uamswp_dp_group) { ?>
+                    data-dp-g-<?php echo esc_attr((string) $uamswp_dp_g); ?>="<?php echo esc_attr(implode(' ', array_map(sanitize_title(...), Block::program_choices($uamswp_dp_program, $uamswp_dp_group)))); ?>"
+                <?php } ?>>
                 <<?php echo esc_html($uamswp_dp_card_tag); ?> class="uamswp-dp__name" data-dp-name><?php echo esc_html($uamswp_dp_program->display_name()); ?></<?php echo esc_html($uamswp_dp_card_tag); ?>>
 
                 <?php if ($uamswp_dp_program->college !== '' || $uamswp_dp_program->department !== '') { ?>
@@ -128,32 +120,27 @@ $uamswp_dp_strings = [
                     </p>
                 <?php } ?>
 
-                <dl class="uamswp-dp__facts" data-dp-facts>
-                    <?php if ($uamswp_dp_program->formats !== []) { ?>
-                        <div class="uamswp-dp__fact">
-                            <dt><?php esc_html_e('Format', 'uamswp-degrees-programs'); ?></dt>
-                            <dd>
-                                <ul class="uamswp-dp__formats">
-                                    <?php foreach ($uamswp_dp_program->formats as $uamswp_dp_format) { ?>
-                                        <li><?php echo $uamswp_dp_icon($uamswp_dp_format); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html(Program::formats()[$uamswp_dp_format]); ?></li>
-                                    <?php } ?>
-                                </ul>
-                            </dd>
-                        </div>
-                    <?php } ?>
-                    <?php if ($uamswp_dp_program->levels !== []) { ?>
-                        <div class="uamswp-dp__fact">
-                            <dt><?php esc_html_e('Level', 'uamswp-degrees-programs'); ?></dt>
-                            <dd><?php echo esc_html(implode(', ', $uamswp_dp_program->levels)); ?></dd>
-                        </div>
-                    <?php } ?>
-                    <?php if ($uamswp_dp_program->locations !== []) { ?>
-                        <div class="uamswp-dp__fact">
-                            <dt><?php esc_html_e('Location', 'uamswp-degrees-programs'); ?></dt>
-                            <dd><?php echo esc_html(implode(', ', $uamswp_dp_program->locations)); ?></dd>
-                        </div>
-                    <?php } ?>
-                </dl>
+                <?php $uamswp_dp_facts = Block::facts($uamswp_dp_program, $view['columns'], $view['options_label']); ?>
+                <?php if ($uamswp_dp_facts !== []) { ?>
+                    <dl class="uamswp-dp__facts" data-dp-facts>
+                        <?php foreach ($uamswp_dp_facts as $uamswp_dp_fact) { ?>
+                            <div class="uamswp-dp__fact">
+                                <dt><?php echo esc_html($uamswp_dp_fact['label']); ?></dt>
+                                <?php if (implode('', array_map($uamswp_dp_icon, $uamswp_dp_fact['values'])) !== '') { ?>
+                                    <dd>
+                                        <ul class="uamswp-dp__formats">
+                                            <?php foreach ($uamswp_dp_fact['values'] as $uamswp_dp_value) { ?>
+                                                <li><?php echo $uamswp_dp_icon($uamswp_dp_value); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from this file.?><?php echo esc_html($uamswp_dp_value); ?></li>
+                                            <?php } ?>
+                                        </ul>
+                                    </dd>
+                                <?php } else { ?>
+                                    <dd><?php echo esc_html(implode(', ', $uamswp_dp_fact['values'])); ?></dd>
+                                <?php } ?>
+                            </div>
+                        <?php } ?>
+                    </dl>
+                <?php } ?>
 
                 <?php if ($uamswp_dp_program->description !== '' || $uamswp_dp_program->url !== '') { ?>
                     <div class="uamswp-dp__details" data-dp-details>

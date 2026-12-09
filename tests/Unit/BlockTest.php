@@ -16,19 +16,40 @@ declare(strict_types=1);
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\Block;
+use UAMSWeb\DegreesPrograms\Column;
 use UAMSWeb\DegreesPrograms\Program;
 
 require_once __DIR__.'/Doubles/tablepress-helpers.php';
 
 /**
- * A program with only the fields the facet tests read.
+ * A program with only the fields the filter tests read.
  *
- * @param  list<string>  $levels
- * @param  list<string>  $formats
+ * @param  array<string, list<string>>  $values
+ * @param  list<string>  $options
  */
-function uamswp_dp_program(string $name, array $levels = [], string $college = '', array $formats = []): Program
+function uamswp_dp_program(string $name, array $values = [], string $college = '', array $options = []): Program
 {
-    return new Program($name, '', $levels, $college, '', $formats, [], '', '', '');
+    return new Program(name: $name, college: $college, values: $values, options: $options);
+}
+
+/**
+ * Columns for the filter tests: a college, two filters, a fact, three yes/no options and a hidden column.
+ *
+ * @return list<Column>
+ */
+function uamswp_dp_columns(): array
+{
+    return [
+        new Column('programname', 'Program Name', 0, 'name'),
+        new Column('level', 'Degree level', 1, 'filter'),
+        new Column('oncampus', 'On Campus', 2, 'option'),
+        new Column('length', 'Length', 3, 'fact'),
+        new Column('school', 'School', 4, 'college'),
+        new Column('online', 'Online', 5, 'option'),
+        new Column('pace', 'Pace', 6, 'filter'),
+        new Column('hybrid', 'Hybrid', 7, 'option'),
+        new Column('notes', 'Notes', 8, 'hidden'),
+    ];
 }
 
 /**
@@ -96,19 +117,65 @@ afterEach(function (): void {
     uamswp_dp_tablepress_remove();
 });
 
-it('orders levels by the set order, then any others alphabetically', function (): void {
-    $facets = Block::facets([
-        uamswp_dp_program('A', ['Residency', 'Certificate']),
-        uamswp_dp_program('B', ['Professional', 'Graduate']),
-        uamswp_dp_program('C', ['Fellowship', 'Undergraduate', 'Graduate']),
-    ]);
+it('orders filter choices by the set order, then any others alphabetically without regard to case', function (): void {
+    $groups = Block::groups([
+        uamswp_dp_program('A', ['level' => ['Residency', 'Certificate']]),
+        uamswp_dp_program('B', ['level' => ['Professional', 'Graduate', 'apprenticeship']]),
+        uamswp_dp_program('C', ['level' => ['Fellowship', 'Undergraduate', 'Graduate']]),
+    ], [new Column('level', 'Level', 0, 'filter')], 'Format');
 
-    expect(Block::level_order())->toBe(['Undergraduate', 'Graduate', 'Professional', 'Certificate'])
-        ->and($facets['levels'])->toBe(['Undergraduate', 'Graduate', 'Professional', 'Certificate', 'Fellowship', 'Residency']);
+    expect(Block::choice_order())->toBe(['Undergraduate', 'Graduate', 'Professional', 'Certificate'])
+        ->and($groups[0]['choices'])->toBe(['Undergraduate', 'Graduate', 'Professional', 'Certificate', 'apprenticeship', 'Fellowship', 'Residency']);
+});
+
+it('builds the college dropdown first, then the filters and options in column order', function (): void {
+    $groups = Block::groups([
+        uamswp_dp_program('A', ['level' => ['Masters'], 'pace' => ['Full-time']], 'College B', ['Online', 'Hybrid']),
+        uamswp_dp_program('B', ['level' => ['Doctoral'], 'pace' => ['Part-time'], 'length' => ['2 years']], 'College A', ['On Campus']),
+    ], uamswp_dp_columns(), 'Delivery');
+
+    expect($groups)->toBe([
+        ['id' => 'college', 'label' => 'School', 'control' => 'select', 'source' => 'college', 'key' => '', 'choices' => ['College A', 'College B']],
+        ['id' => 'f-level', 'label' => 'Degree level', 'control' => 'checkbox', 'source' => 'values', 'key' => 'level', 'choices' => ['Doctoral', 'Masters']],
+        ['id' => 'options', 'label' => 'Delivery', 'control' => 'checkbox', 'source' => 'options', 'key' => '', 'choices' => ['On Campus', 'Online', 'Hybrid']],
+        ['id' => 'f-pace', 'label' => 'Pace', 'control' => 'checkbox', 'source' => 'values', 'key' => 'pace', 'choices' => ['Full-time', 'Part-time']],
+    ]);
+});
+
+it('offers only the options some program has, in column order', function (): void {
+    $groups = Block::groups([
+        uamswp_dp_program('A', [], '', ['Hybrid']),
+        uamswp_dp_program('B', [], '', ['Hybrid', 'On Campus']),
+    ], uamswp_dp_columns(), 'Format');
+
+    expect($groups)->toHaveCount(1)
+        ->and($groups[0]['choices'])->toBe(['On Campus', 'Hybrid']);
+});
+
+it('leaves out a group with fewer than two choices', function (): void {
+    $groups = Block::groups([
+        uamswp_dp_program('A', ['level' => ['Masters']], 'College A', ['Online']),
+        uamswp_dp_program('B', ['level' => ['Masters']], 'College A', ['Online']),
+    ], uamswp_dp_columns(), 'Format');
+
+    expect($groups)->toBe([]);
+});
+
+it('makes a filter with many choices a dropdown', function (int $count, string $control): void {
+    $programs = array_map(static fn (int $n): Program => uamswp_dp_program('P'.$n, ['level' => ['Level '.$n]]), range(1, $count));
+
+    expect(Block::groups($programs, [new Column('level', 'Level', 0, 'filter')], 'Format')[0]['control'])->toBe($control);
+})->with([
+    'at the limit' => [8, 'checkbox'],
+    'over the limit' => [9, 'select'],
+]);
+
+it('sets the checkbox limit', function (): void {
+    expect(Block::max_checkboxes())->toBe(8);
 });
 
 it('lists colleges once each, naturally and without regard to case, and leaves out blanks', function (): void {
-    $facets = Block::facets([
+    $colleges = Block::colleges([
         uamswp_dp_program('A', [], 'b College'),
         uamswp_dp_program('B', [], ''),
         uamswp_dp_program('C', [], 'College 10'),
@@ -117,16 +184,50 @@ it('lists colleges once each, naturally and without regard to case, and leaves o
         uamswp_dp_program('F', [], 'a College'),
     ]);
 
-    expect($facets['colleges'])->toBe(['a College', 'b College', 'College 9', 'College 10']);
+    expect($colleges)->toBe(['a College', 'b College', 'College 9', 'College 10']);
 });
 
-it('lists formats in the template column order, only those in use', function (): void {
-    $facets = Block::facets([
-        uamswp_dp_program('A', [], '', ['hybrid']),
-        uamswp_dp_program('B', [], '', ['on-campus', 'hybrid']),
-    ]);
+it('gives a card the values it has in each group', function (): void {
+    $program = uamswp_dp_program('A', ['level' => ['Masters', 'Doctoral']], 'College A', ['Online']);
+    $blank = uamswp_dp_program('B');
 
-    expect($facets['formats'])->toBe(['on-campus', 'hybrid']);
+    expect(Block::program_choices($program, ['source' => 'college', 'key' => '']))->toBe(['College A'])
+        ->and(Block::program_choices($blank, ['source' => 'college', 'key' => '']))->toBe([])
+        ->and(Block::program_choices($program, ['source' => 'options', 'key' => '']))->toBe(['Online'])
+        ->and(Block::program_choices($program, ['source' => 'values', 'key' => 'level']))->toBe(['Masters', 'Doctoral'])
+        ->and(Block::program_choices($program, ['source' => 'values', 'key' => 'pace']))->toBe([]);
+});
+
+it('lists a card\'s facts in column order, with its options as one fact', function (): void {
+    $program = uamswp_dp_program('A', ['level' => ['Masters'], 'length' => ['2 years'], 'pace' => ['Full-time', 'Part-time'], 'notes' => ['hidden']], 'College A', ['Online', 'Hybrid']);
+
+    expect(Block::facts($program, uamswp_dp_columns(), 'Delivery'))->toBe([
+        ['label' => 'Degree level', 'values' => ['Masters']],
+        ['label' => 'Delivery', 'values' => ['Online', 'Hybrid']],
+        ['label' => 'Length', 'values' => ['2 years']],
+        ['label' => 'Pace', 'values' => ['Full-time', 'Part-time']],
+    ]);
+});
+
+it('leaves out facts a card has no value for', function (): void {
+    expect(Block::facts(uamswp_dp_program('A', ['pace' => ['Full-time']]), uamswp_dp_columns(), 'Format'))
+        ->toBe([['label' => 'Pace', 'values' => ['Full-time']]]);
+});
+
+it('names each column role for the editor', function (): void {
+    expect(Block::role_labels())->toBe([
+        ['value' => 'name', 'label' => 'Program name'],
+        ['value' => 'credential', 'label' => 'Credential, after the name'],
+        ['value' => 'college', 'label' => 'College (dropdown filter)'],
+        ['value' => 'department', 'label' => 'Department, after the college'],
+        ['value' => 'filter', 'label' => 'Filter, and show on the card'],
+        ['value' => 'fact', 'label' => 'Show on the card only'],
+        ['value' => 'option', 'label' => 'Yes/no option in the shared group'],
+        ['value' => 'description', 'label' => 'Description'],
+        ['value' => 'url', 'label' => 'Program page link'],
+        ['value' => 'keywords', 'label' => 'Search keywords, not shown'],
+        ['value' => 'hidden', 'label' => 'Do not use'],
+    ]);
 });
 
 it('cycles the seven accent colors through the colleges', function (): void {
@@ -202,6 +303,7 @@ it('hands the editor script the tables, styles and import link', function (): vo
             ['value' => 'missing', 'label' => 'Missing'],
         ],
         'importUrl' => 'https://example.test/wp-admin/admin.php?page=tablepress_import',
+        'roles' => Block::role_labels(),
     ];
 
     Functions\expect('wp_add_inline_script')
@@ -222,7 +324,8 @@ it('shows an editor why the block is empty', function (array $attributes, string
     'no table chosen' => [['displayStyle' => 'cards'], 'Choose a TablePress table in the Degrees and Programs block settings.'],
     'a table ID that is not text' => [['tableId' => ['7']], 'Choose a TablePress table in the Degrees and Programs block settings.'],
     'a table that cannot be loaded' => [['tableId' => '99'], 'TablePress table 99 could not be loaded. It may have been deleted.'],
-    'a table with no program name column' => [['tableId' => '8'], 'This table has no "Program Name" column. Import the Degrees and Programs Excel template, keeping its header row.'],
+    'a table with no program name column' => [['tableId' => '8'], 'This table has no program name column. Choose the column that holds the program names under Columns in the block settings.'],
+    'a name column set to another role' => [['tableId' => '7', 'columns' => ['programname' => 'hidden']], 'This table has no program name column. Choose the column that holds the program names under Columns in the block settings.'],
     'a style whose template is missing' => [['tableId' => '7', 'displayStyle' => 'missing'], 'The chosen display style\'s template is missing.'],
 ]);
 
@@ -240,19 +343,28 @@ it('shows a visitor nothing when the block cannot render', function (): void {
     expect(Block::render(['tableId' => '7']))->toBe('');
 });
 
-it('hands the template the programs, filters and settings', function (): void {
+it('hands the template the programs, columns, filters and settings', function (): void {
     uamswp_dp_fixture_styles();
 
-    expect(uamswp_dp_render_view(['tableId' => '7', 'heading' => '  Our programs  ', 'headingLevel' => 3, 'showFilters' => false]))->toBe([
+    $view = uamswp_dp_render_view(['tableId' => '7', 'heading' => '  Our programs  ', 'headingLevel' => 3, 'showFilters' => false]);
+
+    expect($view)->toBe([
         'template' => 'dump-view.php',
         'view' => [
             'id' => 'uamswp-dp-1',
             'programs' => ['Nursing (BSN)', 'Pharmacy (PharmD)'],
-            'facets' => [
-                'levels' => ['Undergraduate', 'Professional'],
-                'colleges' => ['College of Nursing', 'College of Pharmacy'],
-                'formats' => ['online'],
+            'columns' => [
+                ['key' => 'programname', 'label' => 'Program Name', 'index' => 0, 'role' => 'name'],
+                ['key' => 'credential', 'label' => 'Credential', 'index' => 1, 'role' => 'credential'],
+                ['key' => 'programlevel', 'label' => 'Program Level', 'index' => 2, 'role' => 'filter'],
+                ['key' => 'college', 'label' => 'College', 'index' => 3, 'role' => 'college'],
+                ['key' => 'online', 'label' => 'Online', 'index' => 4, 'role' => 'option'],
             ],
+            'groups' => [
+                ['id' => 'college', 'label' => 'College', 'control' => 'select', 'source' => 'college', 'key' => '', 'choices' => ['College of Nursing', 'College of Pharmacy']],
+                ['id' => 'f-programlevel', 'label' => 'Program Level', 'control' => 'checkbox', 'source' => 'values', 'key' => 'programlevel', 'choices' => ['Undergraduate', 'Professional']],
+            ],
+            'options_label' => 'Format',
             'accents' => ['College of Nursing' => 1, 'College of Pharmacy' => 2],
             'heading' => 'Our programs',
             'heading_level' => 3,
@@ -261,6 +373,33 @@ it('hands the template the programs, filters and settings', function (): void {
         ],
     ]);
 });
+
+it('applies the column roles an editor chose', function (): void {
+    uamswp_dp_fixture_styles();
+
+    $view = uamswp_dp_render_view(['tableId' => '7', 'columns' => ['programlevel' => 'fact', 'college' => 'hidden']])['view'];
+
+    expect($view['groups'])->toBe([])
+        ->and(array_column($view['columns'], 'role', 'key'))->toBe(['programname' => 'name', 'credential' => 'credential', 'programlevel' => 'fact', 'college' => 'hidden', 'online' => 'option']);
+});
+
+it('ignores column roles that are not a list', function (): void {
+    uamswp_dp_fixture_styles();
+
+    expect(array_column(uamswp_dp_render_view(['tableId' => '7', 'columns' => 'college=hidden'])['view']['columns'], 'role', 'key')['college'])->toBe('college');
+});
+
+it('names the yes/no options group as the editor chose, or Format', function (mixed $label, string $expected): void {
+    uamswp_dp_fixture_styles();
+    $attributes = $label === null ? ['tableId' => '7'] : ['tableId' => '7', 'optionsLabel' => $label];
+
+    expect(uamswp_dp_render_view($attributes)['view']['options_label'])->toBe($expected);
+})->with([
+    'missing' => [null, 'Format'],
+    'blank' => ['   ', 'Format'],
+    'not text' => [['Delivery'], 'Format'],
+    'chosen' => ['  Delivery  ', 'Delivery'],
+]);
 
 it('reads a numeric table ID', function (): void {
     uamswp_dp_fixture_styles();
@@ -315,3 +454,6 @@ it('shows filters unless they are turned off', function (mixed $setting, bool $e
     'a truthy value' => ['yes', true],
     'a falsy value' => [0, false],
 ]);
+
+// Normalized column headers used as keys.
+// cspell:ignore programname programlevel oncampus

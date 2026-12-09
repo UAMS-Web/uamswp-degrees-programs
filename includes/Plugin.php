@@ -20,6 +20,7 @@ final class Plugin
         add_action('init', [self::class, 'load_textdomain']);
         add_action('init', [Block::class, 'register']);
         add_action('enqueue_block_editor_assets', [Block::class, 'editor_data']);
+        add_action('rest_api_init', [Rest::class, 'routes']);
     }
 
     /**

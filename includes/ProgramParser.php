@@ -1,14 +1,17 @@
 <?php
 
 /**
- * Turns a TablePress table's cells into Program objects.
+ * Turns a TablePress table's cells into columns with roles, and Program objects.
  *
  * Pure PHP with no WordPress calls, so the Unit suite covers it whole. The
- * first row is the header, and each column is found by its header text, so a
- * table whose columns were reordered still reads correctly. TablePress turns
- * bold, color and hyperlinks in an imported spreadsheet into HTML, so headers
- * and plain fields are read with their tags stripped, and a hyperlinked URL
- * cell gives up its href.
+ * first row is the header. Every column gets a role: the role an editor chose
+ * for it in the block settings, or a default worked out from its header text
+ * and its values. So a table laid out like the Excel template works with no
+ * setup, and a table laid out any other way still shows all of its columns.
+ *
+ * TablePress turns bold, color and hyperlinks in an imported spreadsheet into
+ * HTML, so headers and values are read with their tags stripped, and a
+ * hyperlinked URL cell gives up its href.
  */
 
 declare(strict_types=1);
@@ -20,8 +23,9 @@ defined('ABSPATH') || exit;
 final class ProgramParser
 {
     /**
-     * Header spellings accepted for each field, already normalized (lowercase letters and digits only).
+     * Header spellings with a fixed default role, already normalized (lowercase letters and digits only).
      *
+     * They are the Excel template's columns and the spellings people commonly use for them.
      * A method rather than a constant so that the list is code a test can cover.
      *
      * @return array<string, list<string>>
@@ -29,23 +33,41 @@ final class ProgramParser
     public static function headers(): array
     {
         return [
-            'name' => ['programname', 'program', 'name'],
-            'credential' => ['credential', 'degree', 'degreetype', 'abbreviation'],
-            'levels' => ['programlevel', 'level', 'levels', 'programtype', 'type'],
-            'college' => ['college', 'school'],
-            'department' => ['department', 'dept'],
-            'on-campus' => ['oncampus'],
-            'online' => ['online'],
-            'hybrid' => ['hybrid'],
-            'locations' => ['location', 'locations', 'campuslocation'],
-            'description' => ['description', 'summary'],
-            'url' => ['programpageurl', 'programpage', 'programurl', 'url', 'link'],
-            'keywords' => ['searchkeywords', 'keywords', 'tags'],
+            Column::NAME => ['programname', 'program', 'name'],
+            Column::CREDENTIAL => ['credential', 'degree', 'degreetype', 'abbreviation'],
+            Column::COLLEGE => ['college', 'school'],
+            Column::DEPARTMENT => ['department', 'dept'],
+            Column::FILTER => ['programlevel', 'level', 'levels', 'programtype', 'type', 'format'],
+            Column::FACT => ['location', 'locations', 'campuslocation'],
+            Column::OPTION => ['oncampus', 'online', 'hybrid', 'inperson'],
+            Column::DESCRIPTION => ['description', 'summary'],
+            Column::URL => ['programpageurl', 'programpage', 'programurl', 'url', 'link'],
+            Column::KEYWORDS => ['searchkeywords', 'keywords', 'tags'],
         ];
     }
 
     /**
-     * Cell values, lowercased, that mean "yes" in a format column.
+     * A column whose values are this long or longer is shown on the card, not offered as a filter.
+     *
+     * A method rather than a constant so that the limit is code a test can cover.
+     */
+    public static function filter_max_length(): int
+    {
+        return 40;
+    }
+
+    /**
+     * A column with more distinct values than this is shown on the card, not offered as a filter.
+     *
+     * A method rather than a constant so that the limit is code a test can cover.
+     */
+    public static function filter_max_choices(): int
+    {
+        return 12;
+    }
+
+    /**
+     * Cell values, lowercased, that mean "yes" in a yes/no column.
      *
      * @return list<string>
      */
@@ -55,68 +77,91 @@ final class ProgramParser
     }
 
     /**
-     * Read the programs out of a table.
+     * Cell values, lowercased, that mean "no" in a yes/no column.
+     *
+     * @return list<string>
+     */
+    public static function no_values(): array
+    {
+        return ['no', 'n', 'false', '0'];
+    }
+
+    /**
+     * Read the columns and programs out of a table.
      *
      * @param  array<int, array<int, mixed>>  $data  The table's cells, row by row, header first.
      * @param  array<int, int|string>  $row_visibility  TablePress' row visibility, 1 shown and 0 hidden, same order as $data.
-     * @return array{programs: list<Program>, missing: list<string>} The programs in alphabetical order, and the required fields with no column.
+     * @param  array<array-key, mixed>  $roles  Roles an editor chose, keyed by column key. Unknown keys and roles are ignored.
+     * @return array{programs: list<Program>, columns: list<Column>, missing: list<string>} The programs in alphabetical order, every column with its role, and the required roles no column holds.
      */
-    public static function parse(array $data, array $row_visibility = []): array
+    public static function parse(array $data, array $row_visibility = [], array $roles = []): array
     {
         $rows = array_values($data);
 
         if ($rows === []) {
-            return ['programs' => [], 'missing' => ['name']];
-        }
-
-        $columns = self::map_columns(array_values($rows[0]));
-
-        if (! isset($columns['name'])) {
-            return ['programs' => [], 'missing' => ['name']];
+            return ['programs' => [], 'columns' => [], 'missing' => [Column::NAME]];
         }
 
         $visibility = array_values($row_visibility);
+        $body = [];
+
+        foreach (array_slice($rows, 1, null, true) as $index => $row) {
+            if (! isset($visibility[$index]) || (int) $visibility[$index] !== 0) {
+                $body[] = array_values($row);
+            }
+        }
+
+        $columns = self::columns(array_values($rows[0]), $body, $roles);
+        $by_role = [];
+
+        // Each role in Column::single_roles(), the only roles read through this map, is held by one column at most.
+        foreach ($columns as $column) {
+            $by_role[$column->role] = $column;
+        }
+
+        if (! isset($by_role[Column::NAME])) {
+            return ['programs' => [], 'columns' => $columns, 'missing' => [Column::NAME]];
+        }
+
         $programs = [];
 
-        foreach ($rows as $index => $row) {
-            if ($index === 0 || (isset($visibility[$index]) && (int) $visibility[$index] === 0)) {
-                continue;
-            }
-
-            $row = array_values($row);
-            $cell = static fn (string $field): string => isset($columns[$field]) ? self::to_string($row[$columns[$field]] ?? '') : '';
-
-            $name = self::plain($cell('name'));
+        foreach ($body as $row) {
+            $cell = static fn (string $role): string => isset($by_role[$role]) ? self::to_string($row[$by_role[$role]->index] ?? '') : '';
+            $name = self::plain($cell(Column::NAME));
 
             if ($name === '') {
                 continue;
             }
 
-            $formats = [];
+            $values = [];
+            $options = [];
 
-            foreach (array_keys(Program::formats()) as $format) {
-                if (in_array(mb_strtolower(self::plain($cell($format))), self::yes_values(), true)) {
-                    $formats[] = $format;
+            foreach ($columns as $column) {
+                $text = self::plain(self::to_string($row[$column->index] ?? ''));
+
+                if ($column->role === Column::OPTION && self::is_yes($text)) {
+                    $options[] = $column->label;
+                } elseif (in_array($column->role, [Column::FILTER, Column::FACT], true) && $text !== '') {
+                    $values[$column->key] = self::split($text);
                 }
             }
 
             $programs[] = new Program(
                 name: $name,
-                credential: self::plain($cell('credential')),
-                levels: self::split(self::plain($cell('levels'))),
-                college: self::plain($cell('college')),
-                department: self::plain($cell('department')),
-                formats: $formats,
-                locations: self::split(self::plain($cell('locations'))),
-                description: trim($cell('description')),
-                url: self::url($cell('url')),
-                keywords: self::plain($cell('keywords')),
+                credential: self::plain($cell(Column::CREDENTIAL)),
+                college: self::plain($cell(Column::COLLEGE)),
+                department: self::plain($cell(Column::DEPARTMENT)),
+                values: $values,
+                options: $options,
+                description: trim($cell(Column::DESCRIPTION)),
+                url: self::url($cell(Column::URL)),
+                keywords: self::plain($cell(Column::KEYWORDS)),
             );
         }
 
         usort($programs, static fn (Program $a, Program $b): int => strnatcasecmp($a->display_name(), $b->display_name()));
 
-        return ['programs' => $programs, 'missing' => []];
+        return ['programs' => $programs, 'columns' => $columns, 'missing' => []];
     }
 
     /**
@@ -132,32 +177,100 @@ final class ProgramParser
     }
 
     /**
-     * Map each known field to its column index. The first column that matches a field wins.
+     * The role a column gets when no editor has chosen one.
      *
-     * @param  list<mixed>  $header
-     * @return array<string, int>
+     * A header the template uses keeps its meaning. Otherwise the values decide:
+     * a column of only yes/no values is a yes/no option; a column whose values are
+     * short, hold no digits and repeat (some value appears twice) is a filter; anything else
+     * is shown on the card.
+     *
+     * @param  list<string>  $cells  The column's plain-text cells, one per visible row.
      */
-    private static function map_columns(array $header): array
+    public static function default_role(string $key, array $cells): string
     {
-        $fields = [];
-
-        foreach (self::headers() as $field => $spellings) {
-            foreach ($spellings as $spelling) {
-                $fields[$spelling] = $field;
+        foreach (self::headers() as $role => $spellings) {
+            if (in_array($key, $spellings, true)) {
+                return $role;
             }
         }
 
+        $filled = array_filter($cells, static fn (string $cell): bool => $cell !== '');
+
+        if ($filled === []) {
+            return Column::FACT;
+        }
+
+        $yes_no = array_merge(self::yes_values(), self::no_values());
+
+        if (array_diff(array_map(mb_strtolower(...), $filled), $yes_no) === []) {
+            return Column::OPTION;
+        }
+
+        $items = array_merge(...array_map(self::split(...), $filled));
+        $distinct = array_unique($items);
+
+        foreach ($distinct as $item) {
+            if (mb_strlen($item) >= self::filter_max_length() || preg_match('/\d/', $item) === 1) {
+                return Column::FACT;
+            }
+        }
+
+        return count($distinct) <= self::filter_max_choices() && count($distinct) < count($items) ? Column::FILTER : Column::FACT;
+    }
+
+    /**
+     * Every column with its key, label and role.
+     *
+     * Keys are unique: a repeated header gets "-2", "-3" after the first. A blank
+     * header gets "column-N". A role only one column may hold goes to the first
+     * column given it, and any later one is shown as a fact.
+     *
+     * @param  list<mixed>  $header
+     * @param  list<list<mixed>>  $body
+     * @param  array<array-key, mixed>  $roles
+     * @return list<Column>
+     */
+    private static function columns(array $header, array $body, array $roles): array
+    {
         $columns = [];
+        $seen_keys = [];
+        $taken = [];
 
         foreach ($header as $index => $text) {
-            $field = $fields[self::normalize_header(self::to_string($text))] ?? null;
+            $label = self::plain(self::to_string($text));
+            $base = self::normalize_header($label);
 
-            if ($field !== null && ! isset($columns[$field])) {
-                $columns[$field] = $index;
+            if ($base === '') {
+                $base = 'column-'.($index + 1);
+                $label = 'Column '.($index + 1);
             }
+
+            $seen_keys[$base] = ($seen_keys[$base] ?? 0) + 1;
+            $key = $seen_keys[$base] === 1 ? $base : $base.'-'.$seen_keys[$base];
+
+            $chosen = $roles[$key] ?? null;
+            $role = is_string($chosen) && in_array($chosen, Column::roles(), true)
+                ? $chosen
+                : self::default_role($key, array_map(static fn (array $row): string => self::plain(self::to_string($row[$index] ?? '')), $body));
+
+            if (in_array($role, Column::single_roles(), true) && in_array($role, $taken, true)) {
+                $role = Column::FACT;
+            }
+
+            $taken[] = $role;
+
+            $columns[] = new Column($key, $label, $index, $role);
         }
 
         return $columns;
+    }
+
+    /**
+     * Whether a yes/no cell says yes.
+     */
+    private static function is_yes(string $text): bool
+    {
+        return in_array(mb_strtolower($text), self::yes_values(), true);
     }
 
     /**
@@ -212,4 +325,4 @@ final class ProgramParser
 }
 
 // The normalized header spellings: column names from the Excel template with case, spaces and punctuation removed.
-// cspell:ignore programname degreetype programlevel programtype oncampus campuslocation programpageurl programpage programurl searchkeywords
+// cspell:ignore programname degreetype programlevel programtype oncampus inperson campuslocation programpageurl programpage programurl searchkeywords
