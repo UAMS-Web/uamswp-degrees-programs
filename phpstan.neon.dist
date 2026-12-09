@@ -25,6 +25,12 @@ parameters:
     excludePaths:
         analyse:
             - tests/Integration/vendor
+            - tests/stubs
+
+    # TablePress is a required plugin, not a Composer dependency: a stub of the
+    # part of its API the plugin calls.
+    scanFiles:
+        - tests/stubs/tablepress.php
 
     # WordPress' test classes ship with wp-phpunit, not with WordPress.
     # Needs `composer setup:integration` to have run.

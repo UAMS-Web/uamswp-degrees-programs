@@ -72,8 +72,5 @@ require_once __DIR__.'/includes/autoload.php';
 // Register the activation hook, which stores the installed version when the plugin is activated
 register_activation_hook(__FILE__, [Plugin::class, 'activate']);
 
-// Register the deactivation hook, which clears scheduled work and deletes no data
-register_deactivation_hook(__FILE__, [Plugin::class, 'deactivate']);
-
 // Boot the plugin, which registers every hook it uses with WordPress
 Plugin::boot();

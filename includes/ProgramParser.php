@@ -158,7 +158,7 @@ final class ProgramParser
     {
         $parts = preg_split('/\s*[,;\n]\s*/', $value) ?: [];
 
-        return array_values(array_unique(array_filter(array_map('trim', $parts), static fn (string $part): bool => $part !== '')));
+        return array_values(array_unique(array_filter(array_map(trim(...), $parts), static fn (string $part): bool => $part !== '')));
     }
 
     /**

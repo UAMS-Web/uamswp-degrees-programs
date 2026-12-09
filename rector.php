@@ -19,6 +19,8 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         __DIR__.'/tests/Integration/vendor',
+        // A stub of a third-party API for static analysis, kept in that API's shape.
+        __DIR__.'/tests/stubs',
         // The floor guard in the main file is deliberate: it protects a site
         // downgraded underneath an active plugin.
         UnwrapFutureCompatibleIfPhpVersionRector::class => [__DIR__.'/uamswp-degrees-programs.php'],

@@ -8,6 +8,7 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\DegreesPrograms\Program;
 use UAMSWeb\DegreesPrograms\ProgramParser;
 
 /**
@@ -86,7 +87,7 @@ it('skips rows TablePress hides and rows with no program name', function (): voi
         [1, 1, 0, 1, 1]
     );
 
-    expect(array_map(static fn ($program): string => $program->name, $result['programs']))->toBe(['Shown']);
+    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))->toBe(['Shown']);
 });
 
 it('reads the header row even when it is hidden in TablePress', function (): void {
@@ -98,7 +99,7 @@ it('reads the header row even when it is hidden in TablePress', function (): voi
 it('sorts programs by name, naturally and without regard to case', function (): void {
     $result = ProgramParser::parse([['Program Name'], ['nursing'], ['Medicine'], ['Physician Assistant Studies'], ['Biostatistics']]);
 
-    expect(array_map(static fn ($program): string => $program->name, $result['programs']))
+    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))
         ->toBe(['Biostatistics', 'Medicine', 'nursing', 'Physician Assistant Studies']);
 });
 

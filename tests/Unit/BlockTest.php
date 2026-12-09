@@ -14,6 +14,12 @@ use Brain\Monkey\Functions;
 use UAMSWeb\DegreesPrograms\Block;
 use UAMSWeb\DegreesPrograms\Program;
 
+/**
+ * A program with only the fields the facet tests read.
+ *
+ * @param  list<string>  $levels
+ * @param  list<string>  $formats
+ */
 function uamswp_dp_program(string $name, array $levels = [], string $college = '', array $formats = []): Program
 {
     return new Program($name, '', $levels, $college, '', $formats, [], '', '', '');

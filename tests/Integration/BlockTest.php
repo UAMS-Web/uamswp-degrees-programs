@@ -22,6 +22,7 @@ final class BlockTest extends IntegrationTestCase
         $block = WP_Block_Type_Registry::get_instance()->get_registered(Block::NAME);
 
         $this->assertNotNull($block);
+        $this->assertIsArray($block->attributes);
         $this->assertSame('cards', $block->attributes['displayStyle']['default']);
         $this->assertContains(Block::EDITOR_HANDLE, $block->editor_script_handles);
         $this->assertTrue(wp_script_is(Block::EDITOR_HANDLE, 'registered'));
@@ -29,7 +30,9 @@ final class BlockTest extends IntegrationTestCase
 
     public function test_an_editor_sees_why_the_block_is_empty_when_tablepress_is_missing(): void
     {
-        wp_set_current_user(self::factory()->user->create(['role' => 'editor']));
+        $editor = self::factory()->user->create(['role' => 'editor']);
+        $this->assertIsInt($editor);
+        wp_set_current_user($editor);
 
         $this->assertStringContainsString('needs the TablePress plugin', render_block(['blockName' => Block::NAME, 'attrs' => ['tableId' => '1'], 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => []]));
     }

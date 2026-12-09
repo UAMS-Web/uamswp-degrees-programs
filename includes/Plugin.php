@@ -47,9 +47,4 @@ final class Plugin
     {
         add_option('uamswp_degrees_programs_version', UAMSWP_DEGREES_PROGRAMS_VERSION, '', false);
     }
-
-    /**
-     * Run on deactivation. The plugin schedules nothing and keeps its one option, so there is nothing to do.
-     */
-    public static function deactivate(): void {}
 }

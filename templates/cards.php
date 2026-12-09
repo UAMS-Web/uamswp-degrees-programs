@@ -36,9 +36,7 @@ $uamswp_dp_icons = [
     'online' => '<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',
     'hybrid' => '<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
 ];
-$uamswp_dp_icon = static function (string $format) use ($uamswp_dp_icons): string {
-    return '<svg class="uamswp-dp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.($uamswp_dp_icons[$format] ?? '').'</svg>';
-};
+$uamswp_dp_icon = static fn (string $format): string => '<svg class="uamswp-dp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.($uamswp_dp_icons[$format] ?? '').'</svg>';
 
 /* translators: %d: number of programs. */
 $uamswp_dp_count = sprintf(_n('%d program', '%d programs', $uamswp_dp_total, 'uamswp-degrees-programs'), $uamswp_dp_total);
@@ -110,7 +108,7 @@ $uamswp_dp_strings = [
     <ul class="uamswp-dp__list" <?php echo $view['heading'] !== '' ? 'aria-labelledby="'.esc_attr($uamswp_dp_id.'-heading').'"' : 'aria-label="'.esc_attr__('Programs', 'uamswp-degrees-programs').'"'; ?> data-dp-list>
         <?php foreach ($view['programs'] as $uamswp_dp_program) { ?>
             <?php
-            $uamswp_dp_levels = array_map('sanitize_title', $uamswp_dp_program->levels);
+            $uamswp_dp_levels = array_map(sanitize_title(...), $uamswp_dp_program->levels);
             $uamswp_dp_accent = $view['accents'][$uamswp_dp_program->college] ?? 1;
             ?>
             <li class="uamswp-dp__card uamswp-dp-accent-<?php echo esc_attr((string) $uamswp_dp_accent); ?>"

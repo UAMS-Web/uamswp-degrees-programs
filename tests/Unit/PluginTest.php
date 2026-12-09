@@ -44,9 +44,3 @@ it('records the version on activation and deletes nothing', function (): void {
 
     Plugin::activate();
 });
-
-it('deletes nothing on deactivation', function (): void {
-    Functions\expect('delete_option')->never();
-
-    Plugin::deactivate();
-});

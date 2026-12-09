@@ -10,7 +10,7 @@ namespace UAMSWeb\DegreesPrograms;
 
 defined('ABSPATH') || exit;
 
-final class Program
+final readonly class Program
 {
     /** The delivery formats the template has a column for, keyed by slug. */
     public const FORMATS = [
@@ -25,16 +25,16 @@ final class Program
      * @param  list<string>  $locations  Campuses or cities.
      */
     public function __construct(
-        public readonly string $name,
-        public readonly string $credential,
-        public readonly array $levels,
-        public readonly string $college,
-        public readonly string $department,
-        public readonly array $formats,
-        public readonly array $locations,
-        public readonly string $description,
-        public readonly string $url,
-        public readonly string $keywords,
+        public string $name,
+        public string $credential,
+        public array $levels,
+        public string $college,
+        public string $department,
+        public array $formats,
+        public array $locations,
+        public string $description,
+        public string $url,
+        public string $keywords,
     ) {}
 
     /**
