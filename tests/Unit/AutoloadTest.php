@@ -29,8 +29,9 @@ it('maps no file for a class outside the plugin namespace', function (string $cl
 ]);
 
 it('maps plugin classes into the includes folder by default', function (): void {
+    // realpath() gives the folder with the platform's own separators, as __DIR__ does in the code under test.
     expect(uamswp_degrees_programs_class_file(Block::class))
-        ->toBe(dirname(__DIR__, 2).'/includes/Block.php');
+        ->toBe(realpath(__DIR__.'/../../includes').'/Block.php');
 });
 
 it('loads a plugin class from its file', function (): void {
