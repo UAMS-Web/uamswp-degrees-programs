@@ -23,6 +23,11 @@
 	margin-block: 2rem;
 }
 
+/* A full-width block would otherwise run to the window's edges. */
+.uamswp-dp.alignfull {
+	padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
 .uamswp-dp [hidden] {
 	display: none !important;
 }

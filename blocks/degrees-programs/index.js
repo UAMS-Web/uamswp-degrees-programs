@@ -56,6 +56,10 @@
 			} ),
 			el( components.SelectControl, {
 				label: __( 'Display style', 'uamswp-degrees-programs' ),
+				help:
+					attributes.displayStyle === 'table'
+						? __( 'In a narrow content column the table shows as stacked rows. Set the block to Wide or Full width for a side-by-side table.', 'uamswp-degrees-programs' )
+						: undefined,
 				value: attributes.displayStyle,
 				options: styles,
 				onChange: function ( value ) {
