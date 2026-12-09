@@ -6,7 +6,12 @@
 	"category": "widgets",
 	"icon": "welcome-learn-more",
 	"description": "A searchable, filterable list of degrees and programs, read from a TablePress table.",
-	"keywords": [ "programs", "degrees", "academics", "tablepress" ],
+	"keywords": [
+		"programs",
+		"degrees",
+		"academics",
+		"tablepress"
+	],
 	"textdomain": "uamswp-degrees-programs",
 	"attributes": {
 		"tableId": {
@@ -28,11 +33,22 @@
 		"showFilters": {
 			"type": "boolean",
 			"default": true
+		},
+		"columns": {
+			"type": "object",
+			"default": {}
+		},
+		"optionsLabel": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {
 		"html": false,
-		"align": [ "wide", "full" ]
+		"align": [
+			"wide",
+			"full"
+		]
 	},
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",

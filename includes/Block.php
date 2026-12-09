@@ -24,13 +24,23 @@ final class Block
     public const EDITOR_HANDLE = 'uamswp-degrees-programs-editor-script';
 
     /**
-     * The order program levels are listed in the filter; any other level follows, alphabetically.
+     * A filter group with more choices than this is a dropdown instead of a list of checkboxes.
+     *
+     * A method rather than a constant so that the limit is code a test can cover.
+     */
+    public static function max_checkboxes(): int
+    {
+        return 8;
+    }
+
+    /**
+     * Choices that are listed first, in this order, in any filter that has them; any other choice follows, alphabetically.
      *
      * A method rather than a constant so that the list is code a test can cover.
      *
      * @return list<string>
      */
-    public static function level_order(): array
+    public static function choice_order(): array
     {
         return ['Undergraduate', 'Graduate', 'Professional', 'Certificate'];
     }
@@ -73,6 +83,7 @@ final class Block
             'tables' => TablePressSource::list_tables(),
             'styles' => $styles,
             'importUrl' => admin_url('admin.php?page=tablepress_import'),
+            'roles' => self::role_labels(),
         ];
 
         wp_add_inline_script(
@@ -82,6 +93,30 @@ final class Block
         );
 
         wp_set_script_translations(self::EDITOR_HANDLE, 'uamswp-degrees-programs', dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/languages');
+    }
+
+    /**
+     * Each column role and its name in the editor's Columns panel, in Column::roles() order.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    public static function role_labels(): array
+    {
+        $labels = [
+            Column::NAME => __('Program name', 'uamswp-degrees-programs'),
+            Column::CREDENTIAL => __('Credential, after the name', 'uamswp-degrees-programs'),
+            Column::COLLEGE => __('College (dropdown filter)', 'uamswp-degrees-programs'),
+            Column::DEPARTMENT => __('Department, after the college', 'uamswp-degrees-programs'),
+            Column::FILTER => __('Filter, and show on the card', 'uamswp-degrees-programs'),
+            Column::FACT => __('Show on the card only', 'uamswp-degrees-programs'),
+            Column::OPTION => __('Yes/no option in the shared group', 'uamswp-degrees-programs'),
+            Column::DESCRIPTION => __('Description', 'uamswp-degrees-programs'),
+            Column::URL => __('Program page link', 'uamswp-degrees-programs'),
+            Column::KEYWORDS => __('Search keywords, not shown', 'uamswp-degrees-programs'),
+            Column::HIDDEN => __('Do not use', 'uamswp-degrees-programs'),
+        ];
+
+        return array_map(static fn (string $role): array => ['value' => $role, 'label' => $labels[$role]], Column::roles());
     }
 
     /**
@@ -112,10 +147,11 @@ final class Block
             return self::notice(sprintf(__('TablePress table %s could not be loaded. It may have been deleted.', 'uamswp-degrees-programs'), $table_id));
         }
 
-        $parsed = ProgramParser::parse($table['data'], $table['rows']);
+        $roles = is_array($attributes['columns'] ?? null) ? $attributes['columns'] : [];
+        $parsed = ProgramParser::parse($table['data'], $table['rows'], $roles);
 
         if ($parsed['missing'] !== []) {
-            return self::notice(__('This table has no "Program Name" column. Import the Degrees and Programs Excel template, keeping its header row.', 'uamswp-degrees-programs'));
+            return self::notice(__('This table has no program name column. Choose the column that holds the program names under Columns in the block settings.', 'uamswp-degrees-programs'));
         }
 
         $style = Styles::get(is_string($attributes['displayStyle'] ?? null) ? $attributes['displayStyle'] : Styles::DEFAULT);
@@ -125,14 +161,18 @@ final class Block
         }
 
         $programs = $parsed['programs'];
-        $facets = self::facets($programs);
+        $options_label = is_string($attributes['optionsLabel'] ?? null) ? trim($attributes['optionsLabel']) : '';
+        $options_label = $options_label === '' ? __('Format', 'uamswp-degrees-programs') : $options_label;
+        $groups = self::groups($programs, $parsed['columns'], $options_label);
         $level = is_numeric($attributes['headingLevel'] ?? null) ? (int) $attributes['headingLevel'] : null;
 
         $view = [
             'id' => wp_unique_id('uamswp-dp-'),
             'programs' => $programs,
-            'facets' => $facets,
-            'accents' => self::accents($facets['colleges']),
+            'columns' => $parsed['columns'],
+            'groups' => $groups,
+            'options_label' => $options_label,
+            'accents' => self::accents(self::colleges($programs)),
             'heading' => is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '',
             'heading_level' => $level === null ? 2 : max(2, min(5, $level)),
             'show_filters' => ! isset($attributes['showFilters']) || $attributes['showFilters'],
@@ -143,43 +183,104 @@ final class Block
     }
 
     /**
-     * The values the filters offer, each list in display order.
+     * The filter groups, in display order: the college dropdown first, then one group per filter
+     * column in column order, then the yes/no options as one group where the first
+     * yes/no column stands. A group with fewer than two choices is left out.
      *
      * @param  list<Program>  $programs
-     * @return array{levels: list<string>, colleges: list<string>, formats: list<string>}
+     * @param  list<Column>  $columns
+     * @return list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>
      */
-    public static function facets(array $programs): array
+    public static function groups(array $programs, array $columns, string $options_label): array
     {
-        $levels = [];
-        $colleges = [];
-        $formats = [];
+        $groups = [];
+        $options_done = false;
 
-        foreach ($programs as $program) {
-            $levels = array_merge($levels, $program->levels);
-            $formats = array_merge($formats, $program->formats);
+        foreach ($columns as $column) {
+            if ($column->role === Column::COLLEGE) {
+                array_unshift($groups, self::group('college', $column->label, 'select', 'college', '', self::colleges($programs)));
+            } elseif ($column->role === Column::FILTER) {
+                $choices = [];
 
-            if ($program->college !== '') {
-                $colleges[] = $program->college;
+                foreach ($programs as $program) {
+                    $choices = array_merge($choices, $program->values_for($column->key));
+                }
+
+                $choices = self::sort_choices(array_unique($choices));
+                $groups[] = self::group('f-'.$column->key, $column->label, count($choices) > self::max_checkboxes() ? 'select' : 'checkbox', 'values', $column->key, $choices);
+            } elseif ($column->role === Column::OPTION && ! $options_done) {
+                $options_done = true;
+                $offered = array_merge([], ...array_map(static fn (Program $program): array => $program->options, $programs));
+                $choices = [];
+
+                foreach ($columns as $option) {
+                    if ($option->role === Column::OPTION && in_array($option->label, $offered, true)) {
+                        $choices[] = $option->label;
+                    }
+                }
+
+                $groups[] = self::group('options', $options_label, 'checkbox', 'options', '', $choices);
             }
         }
 
-        // usort() and sort() renumber the keys array_unique() leaves gaps in.
-        $levels = array_unique($levels);
-        $order = self::level_order();
-        usort($levels, static function (string $a, string $b) use ($order): int {
-            $rank_a = array_search($a, $order, true);
-            $rank_b = array_search($b, $order, true);
+        return array_values(array_filter($groups, static fn (array $group): bool => count($group['choices']) > 1));
+    }
 
-            return [$rank_a === false ? PHP_INT_MAX : $rank_a, $a] <=> [$rank_b === false ? PHP_INT_MAX : $rank_b, $b];
-        });
+    /**
+     * The values a program has in one filter group.
+     *
+     * @param  array{source: string, key: string, ...}  $group
+     * @return list<string>
+     */
+    public static function program_choices(Program $program, array $group): array
+    {
+        return match ($group['source']) {
+            'college' => $program->college === '' ? [] : [$program->college],
+            'options' => $program->options,
+            default => $program->values_for($group['key']),
+        };
+    }
 
-        $colleges = array_unique($colleges);
+    /**
+     * What a card shows under the program's name, in column order: each filter and
+     * fact column the program has a value in, and its yes/no options as one fact
+     * where the first yes/no column stands.
+     *
+     * @param  list<Column>  $columns
+     * @return list<array{label: string, values: list<string>}>
+     */
+    public static function facts(Program $program, array $columns, string $options_label): array
+    {
+        $facts = [];
+        $options_done = false;
+
+        foreach ($columns as $column) {
+            if (in_array($column->role, [Column::FILTER, Column::FACT], true) && $program->values_for($column->key) !== []) {
+                $facts[] = ['label' => $column->label, 'values' => $program->values_for($column->key)];
+            } elseif ($column->role === Column::OPTION && ! $options_done) {
+                $options_done = true;
+
+                if ($program->options !== []) {
+                    $facts[] = ['label' => $options_label, 'values' => $program->options];
+                }
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The colleges, in alphabetical order.
+     *
+     * @param  list<Program>  $programs
+     * @return list<string>
+     */
+    public static function colleges(array $programs): array
+    {
+        $colleges = array_unique(array_filter(array_map(static fn (Program $program): string => $program->college, $programs), static fn (string $college): bool => $college !== ''));
         sort($colleges, SORT_NATURAL | SORT_FLAG_CASE);
 
-        // Formats keep the template's column order.
-        $formats = array_values(array_intersect(array_keys(Program::formats()), $formats));
-
-        return ['levels' => $levels, 'colleges' => $colleges, 'formats' => $formats];
+        return $colleges;
     }
 
     /**
@@ -198,6 +299,36 @@ final class Block
         }
 
         return $accents;
+    }
+
+    /**
+     * Sort filter choices: those in choice_order() first, in that order, then the rest alphabetically.
+     *
+     * @param  array<array-key, string>  $choices
+     * @return list<string>
+     */
+    private static function sort_choices(array $choices): array
+    {
+        $order = self::choice_order();
+        usort($choices, static function (string $a, string $b) use ($order): int {
+            $rank_a = array_search($a, $order, true);
+            $rank_b = array_search($b, $order, true);
+
+            return [$rank_a === false ? PHP_INT_MAX : $rank_a, mb_strtolower($a)] <=> [$rank_b === false ? PHP_INT_MAX : $rank_b, mb_strtolower($b)];
+        });
+
+        return $choices;
+    }
+
+    /**
+     * One filter group's description.
+     *
+     * @param  list<string>  $choices
+     * @return array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}
+     */
+    private static function group(string $id, string $label, string $control, string $source, string $key, array $choices): array
+    {
+        return ['id' => $id, 'label' => $label, 'control' => $control, 'source' => $source, 'key' => $key, 'choices' => $choices];
     }
 
     /**

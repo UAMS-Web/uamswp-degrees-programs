@@ -16,10 +16,13 @@
 	var blockEditor = wp.blockEditor;
 	var components = wp.components;
 	var ServerSideRender = wp.serverSideRender;
+	var useState = wp.element.useState;
+	var useEffect = wp.element.useEffect;
 
 	var settings = window.uamswpDegreesPrograms || {};
 	var tables = settings.tables || [];
 	var styles = settings.styles || [ { value: 'cards', label: __( 'Cards with filters', 'uamswp-degrees-programs' ) } ];
+	var roles = settings.roles || [];
 
 	function tableOptions() {
 		var options = [ { value: '', label: __( 'Choose a table', 'uamswp-degrees-programs' ) } ];
@@ -42,7 +45,7 @@
 			null,
 			el( components.SelectControl, {
 				label: __( 'TablePress table', 'uamswp-degrees-programs' ),
-				help: __( 'A table imported from the Degrees and Programs Excel template.', 'uamswp-degrees-programs' ),
+				help: __( 'Any TablePress table with a header row. Set what each column does under Columns.', 'uamswp-degrees-programs' ),
 				value: attributes.tableId,
 				options: tableOptions(),
 				onChange: function ( value ) {
@@ -64,6 +67,97 @@
 		);
 	}
 
+
+	/*
+	 * The Columns panel: every column of the chosen table, read from the plugin's
+	 * REST route, with a role picker for each one. A column keeps its default role
+	 * until it is changed here; only changed roles are saved in the block.
+	 */
+	function ColumnsPanel( props ) {
+		var attributes = props.attributes;
+		var setAttributes = props.setAttributes;
+		var state = useState( { tableId: null, columns: [], error: '' } );
+		var loaded = state[ 0 ];
+		var setLoaded = state[ 1 ];
+
+		useEffect(
+			function () {
+				var current = true;
+				if ( ! attributes.tableId ) {
+					return undefined;
+				}
+				wp.apiFetch( { path: '/uamswp-degrees-programs/v1/tables/' + encodeURIComponent( attributes.tableId ) + '/columns' } ).then(
+					function ( response ) {
+						if ( current ) {
+							setLoaded( { tableId: attributes.tableId, columns: response.columns || [], error: '' } );
+						}
+					},
+					function ( error ) {
+						if ( current ) {
+							setLoaded( { tableId: attributes.tableId, columns: [], error: ( error && error.message ) || __( 'The columns could not be loaded.', 'uamswp-degrees-programs' ) } );
+						}
+					}
+				);
+				return function () {
+					current = false;
+				};
+			},
+			[ attributes.tableId ]
+		);
+
+		if ( loaded.tableId !== attributes.tableId ) {
+			return el( components.Spinner );
+		}
+		if ( loaded.error ) {
+			return el( components.Notice, { status: 'error', isDismissible: false }, loaded.error );
+		}
+
+		var chosen = attributes.columns || {};
+		var hasOption = false;
+		var fields = loaded.columns.map( function ( column ) {
+			var role = chosen[ column.key ] || column.role;
+			if ( role === 'option' ) {
+				hasOption = true;
+			}
+			return el( components.SelectControl, {
+				key: column.key,
+				label: column.label,
+				value: role,
+				options: roles,
+				onChange: function ( value ) {
+					var next = Object.assign( {}, chosen );
+					if ( value === column.role ) {
+						delete next[ column.key ];
+					} else {
+						next[ column.key ] = value;
+					}
+					setAttributes( { columns: next } );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} );
+		} );
+
+		return el(
+			Fragment,
+			null,
+			el( 'p', null, __( 'Choose what each column of the table does. Filters build their choices from the values in the column.', 'uamswp-degrees-programs' ) ),
+			el( 'div', { className: 'uamswp-dp-editor-columns' }, fields ),
+			hasOption
+				? el( components.TextControl, {
+						label: __( 'Yes/no options group name', 'uamswp-degrees-programs' ),
+						help: __( 'The filter heading and card label for the yes/no columns. Leave blank for "Format".', 'uamswp-degrees-programs' ),
+						value: attributes.optionsLabel,
+						onChange: function ( value ) {
+							setAttributes( { optionsLabel: value } );
+						},
+						__next40pxDefaultSize: true,
+						__nextHasNoMarginBottom: true,
+				  } )
+				: null
+		);
+	}
+
 	function Edit( props ) {
 		var attributes = props.attributes;
 		var setAttributes = props.setAttributes;
@@ -77,6 +171,13 @@
 				{ title: __( 'Source and style', 'uamswp-degrees-programs' ) },
 				el( TableAndStyle, props )
 			),
+			attributes.tableId
+				? el(
+						components.PanelBody,
+						{ title: __( 'Columns', 'uamswp-degrees-programs' ), initialOpen: false },
+						el( ColumnsPanel, props )
+				  )
+				: null,
 			el(
 				components.PanelBody,
 				{ title: __( 'Heading and filters', 'uamswp-degrees-programs' ) },
@@ -138,7 +239,7 @@
 						label: __( 'Degrees and Programs', 'uamswp-degrees-programs' ),
 						instructions: tables.length
 							? __( 'Choose the TablePress table that holds the programs, and a display style.', 'uamswp-degrees-programs' )
-							: __( 'No TablePress tables yet. Import the Degrees and Programs Excel template into TablePress first.', 'uamswp-degrees-programs' ),
+							: __( 'No TablePress tables yet. Import a spreadsheet of programs into TablePress first.', 'uamswp-degrees-programs' ),
 					},
 					tables.length
 						? el( 'div', { className: 'uamswp-dp-editor-setup' }, el( TableAndStyle, props ) )

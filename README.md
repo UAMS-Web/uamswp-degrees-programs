@@ -1,6 +1,6 @@
 # UAMSWP Degrees and Programs
 
-A WordPress block that shows a Degrees and Programs list from a TablePress table, in UAMS branding. Editors fill in an Excel template, import it into TablePress, add the **Degrees and Programs** block to a page, and choose the table and a display style. Visitors get program cards they can search and filter by college, program level and format, and each card opens a details window with a description and a link to the program's page.
+A WordPress block that shows a Degrees and Programs list from a TablePress table, in UAMS branding. Editors fill in an Excel template (or use their own spreadsheet), import it into TablePress, add the **Degrees and Programs** block to a page, and choose the table and a display style. Every column shows, and the block settings set which columns are filters. Visitors get program cards they can search and filter by college, program level, format or any other column, and each card opens a details window with a description and a link to the program's page.
 
 The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com/UAMS-Web/wordpress-plugin-template) and targets WCAG 2.1 AA. Long-form documentation is in the wiki, published from [`docs/wiki/`](docs/wiki/Home.md).
 

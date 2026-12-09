@@ -7,6 +7,12 @@ use Rector\DeadCode\Rector\If_\UnwrapFutureCompatibleIfPhpVersionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\ValueObject\PhpVersion;
 
+// Rector loads a plugin class when it needs one of its constants (ProgramParser
+// reads Column's role constants), and every plugin file starts with
+// `defined('ABSPATH') || exit;`. Without ABSPATH that guard ends the process
+// mid-run with status 0, so each parallel worker dies and no file is checked.
+defined('ABSPATH') || define('ABSPATH', __DIR__.'/');
+
 return RectorConfig::configure()
     ->withPaths([
         __DIR__.'/blocks',

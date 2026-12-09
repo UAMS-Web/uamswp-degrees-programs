@@ -12,7 +12,7 @@ A searchable, filterable Degrees and Programs block that reads a TablePress tabl
 
 == Description ==
 
-Adds a Degrees and Programs block. Editors import the Degrees and Programs Excel template into TablePress, add the block, and choose the table and a display style. Visitors can search programs and filter them by college, program level and format; each program opens a details window with its description and a link to its page.
+Adds a Degrees and Programs block. Editors import the Degrees and Programs Excel template, or their own spreadsheet, into TablePress, add the block, and choose the table and a display style. The block settings set what each column does. Visitors can search programs and filter them by college, program level, format or any other column; each program opens a details window with its description and a link to its page.
 
 The block is built to meet WCAG 2.1 AA, and works without JavaScript.
 
