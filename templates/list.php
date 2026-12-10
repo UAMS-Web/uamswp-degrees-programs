@@ -3,13 +3,13 @@
 /**
  * Display style: compact list.
  *
- * One row per program: its name and a one-line summary of its college and
+ * One row per item: its name and a one-line summary of its group and
  * facts. Without JavaScript each row also shows its description and link; with
  * it, the name opens the details window, as in the cards style.
  *
  * Variables: $view, from Block::render().
  *
- * @var array{id: string, programs: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, items: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, noun: array{singular: string, plural: string}, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);

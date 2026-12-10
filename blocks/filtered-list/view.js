@@ -3,7 +3,7 @@
  *
  * Plain JavaScript with no dependencies and no build step. Progressive
  * enhancement: without this script every card already shows its description
- * and program page link. With it, the filter form appears, each card's name
+ * and page link. With it, the filter form appears, each card's name
  * becomes a button that opens a native <dialog>, and the list filters as the
  * visitor types or checks a box.
  *
@@ -86,7 +86,7 @@
 		if ( supportsDialog ) {
 			each( cards, function ( card ) {
 				var heading = card.querySelector( '[data-fl-name]' );
-				// A table row links to its program page and has no details window.
+				// A table row links to its page and has no details window.
 				if ( ! heading ) {
 					return;
 				}
@@ -124,13 +124,13 @@
 
 		function openDialog( card, button ) {
 			var name = card.querySelector( '[data-fl-name]' ).textContent;
-			var college = card.querySelector( '.uamswp-fl__group' );
+			var group = card.querySelector( '.uamswp-fl__item-group' );
 			var facts = card.querySelector( '[data-fl-facts]' );
 			var details = card.querySelector( '[data-fl-details]' );
 
 			dialogTitle.textContent = name;
 			dialogBody.innerHTML = '';
-			[ college, facts, details ].forEach( function ( part ) {
+			[ group, facts, details ].forEach( function ( part ) {
 				if ( part ) {
 					var copy = part.cloneNode( true );
 					copy.removeAttribute( 'data-fl-details' );
@@ -144,7 +144,7 @@
 			opener = button;
 			document.documentElement.classList.add( 'uamswp-fl-locked' );
 			dialog.showModal();
-			// Start at the program name, so a screen reader reads the window from the top.
+			// Start at the item's name, so a screen reader reads the window from the top.
 			dialogTitle.focus();
 		}
 
@@ -185,7 +185,7 @@
 				empty.hidden = shown !== 0;
 			}
 
-			// A section (`data-fl-section`) with no matching program hides, and so does its jump link.
+			// A section (`data-fl-section`) with no matching item hides, and so does its jump link.
 			each( sections, function ( section ) {
 				section.hidden = ! section.querySelector( '[data-fl-card]:not([hidden])' );
 				var jump = root.querySelector( '[data-fl-jump="' + section.id + '"]' );

@@ -1,12 +1,12 @@
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
-- [The Filtered List block needs the TablePress plugin to be active](#the-degrees-and-programs-block-needs-the-tablepress-plugin-to-be-active)
-- [Choose a TablePress table in the Filtered List block settings](#choose-a-tablepress-table-in-the-degrees-and-programs-block-settings)
+- [The Filtered List block needs the TablePress plugin to be active](#the-filtered-list-block-needs-the-tablepress-plugin-to-be-active)
+- [Choose a TablePress table in the Filtered List block settings](#choose-a-tablepress-table-in-the-filtered-list-block-settings)
 - [TablePress table N could not be loaded](#tablepress-table-n-could-not-be-loaded)
-- [This table has no program name column](#this-table-has-no-program-name-column)
+- [This table has no name column](#this-table-has-no-name-column)
 - [A column's role is not what its header suggests](#a-columns-role-is-not-what-its-header-suggests)
 - [A filter is missing from the page](#a-filter-is-missing-from-the-page)
-- [The sortable table shows each program as a stacked block](#the-sortable-table-shows-each-program-as-a-stacked-block)
+- [The sortable table shows each item as a stacked block](#the-sortable-table-shows-each-item-as-a-stacked-block)
 - [Refusing to run: the Integration suite's own Composer setup is not installed](#refusing-to-run-the-integration-suites-own-composer-setup-is-not-installed)
 - [Refusing to run: no WordPress at the path](#refusing-to-run-no-wordpress-at-the-path)
 - [Refusing to run: WP_TESTS_DB_NAME is the database the install uses](#refusing-to-run-wp_tests_db_name-is-the-database-the-install-uses)
@@ -38,21 +38,21 @@ People who can edit the page see `TablePress table <ID> could not be loaded. It 
 
 **Cause:** the table the block points to no longer exists. Usually it was deleted, or an updated spreadsheet was imported with **Add as new table**, which creates a table with a new ID, and the old table was then deleted.
 
-**Fix:** choose the current table under **Source and style**. To update a table later, import with **Replace existing table** and choose the same table, which keeps its ID; [Using the block](Using-the-block.md#update-the-programs) covers it.
+**Fix:** choose the current table under **Source and style**. To update a table later, import with **Replace existing table** and choose the same table, which keeps its ID; [Using the block](Using-the-block.md#update-the-list) covers it.
 
-## This table has no program name column
+## This table has no name column
 
-People who can edit the page see `This table has no program name column. Choose the column that holds the program names under Columns in the block settings.` Visitors see nothing.
+People who can edit the page see `This table has no name column. Choose the column that holds the names under Columns in the block settings.` Visitors see nothing.
 
-**Cause:** no column has the **Program name** role. The block gives that role to a column headed Program Name, Program or Name; a table whose name column has another header, such as Degree or Title, has none until an editor sets it.
+**Cause:** no column has the **Name** role. The block gives that role to a column headed Name, Title, Program Name or Program; a table whose name column has another header, such as Medication or Provider, has none until an editor sets it.
 
-**Fix:** under **Columns** in the block settings, set the column that holds the program names to **Program name**.
+**Fix:** under **Columns** in the block settings, set the column that holds the names to **Name**.
 
 ## A column's role is not what its header suggests
 
 A column shows on the cards when it should be a filter, becomes a filter when it should only show on the cards, or is treated as a yes/no option.
 
-**Cause:** only the template's headers keep a fixed meaning. For any other header, the block picks the role from the column's values: a column of only yes and no values is a yes/no option, and a column is a filter only when its values are short (under 40 characters), hold no digits, number 12 or fewer, and repeat across programs. So Length of the program (2 years, 18 months) shows on the card because its values hold digits. [Using the block](Using-the-block.md#columns) lists the rules.
+**Cause:** only the template's headers keep a fixed meaning. For any other header, the block picks the role from the column's values: a column of only yes and no values is a yes/no option, and a column is a filter only when its values are short (under 40 characters), hold no digits, number 12 or fewer, and repeat across rows. So Length of the program (2 years, 18 months) shows on the card because its values hold digits. [Using the block](Using-the-block.md#columns) lists the rules.
 
 **Fix:** under **Columns** in the block settings, choose the role you want. Only the roles you change are saved, so a column added to the table later gets the role the block picks until you change it.
 
@@ -60,13 +60,13 @@ A column shows on the cards when it should be a filter, becomes a filter when it
 
 A column that should be a filter has no checkboxes or dropdown on the page.
 
-**Cause:** either the column's role is not a filter (see the entry above), or every program in the table has the same value in that column. A filter with only one choice is left out, since it could not narrow the list.
+**Cause:** either the column's role is not a filter (see the entry above), or every item in the table has the same value in that column. A filter with only one choice is left out, since it could not narrow the list.
 
 **Fix:** check the column's role under **Columns**. If the role is **Filter, and show on the card**, the filter appears once the table has two or more different values in that column.
 
-## The sortable table shows each program as a stacked block
+## The sortable table shows each item as a stacked block
 
-In the sortable table, each program shows as a block of labeled lines instead of a row.
+In the sortable table, each item shows as a block of labeled lines instead of a row.
 
 **Cause:** the table stacks its rows when the block itself is narrower than 48em (768 pixels at the default text size), measured by the block's own width, not the window's. That happens on phones, which is intended. With the UAMS 2020 theme the block is always full width; with another theme, how wide a full-width block is depends on the theme.
 

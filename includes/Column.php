@@ -12,11 +12,12 @@ defined('ABSPATH') || exit;
 
 final readonly class Column
 {
-    /** The program's name. A table needs one column with this role. */
+    /** The item's name. A table needs one column with this role. */
     public const NAME = 'name';
 
     /** A short subtitle, shown after the name: "Nursing (BSN)". */
     public const SUBTITLE = 'subtitle';
+
     /** The group: shown under the name and offered as a dropdown filter. */
     public const GROUP = 'group';
 
@@ -35,7 +36,7 @@ final readonly class Column
     /** The description in the details window. */
     public const DESCRIPTION = 'description';
 
-    /** The program page address. */
+    /** The address of the item's page. */
     public const URL = 'url';
 
     /** Extra words the search box matches; never shown. */

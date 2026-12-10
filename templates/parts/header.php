@@ -6,7 +6,7 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, items: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, noun: array{singular: string, plural: string}, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ defined('ABSPATH') || exit;
  * @var array<string, string> $uamswp_fl_strings
  * @var Closure(string): string $uamswp_fl_icon
  * @var string $uamswp_fl_button
+ * @var string $uamswp_fl_plural
  */
 ?>
 <section <?php echo $view['wrapper_attributes']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes its output.?> data-uamswp-fl data-strings="<?php echo esc_attr((string) wp_json_encode($uamswp_fl_strings)); ?>">
@@ -40,9 +41,9 @@ defined('ABSPATH') || exit;
     <div class="col-12">
     <div class="uamswp-fl__panel uamswp-fl__surface">
     <?php if ($view['show_filters'] && $uamswp_fl_total > 1) { ?>
-        <form class="uamswp-fl__filters" role="search" aria-label="<?php esc_attr_e('Filter programs', 'uamswp-filtered-list'); ?>" data-fl-filters hidden>
+        <form class="uamswp-fl__filters" role="search" aria-label="<?php /* translators: %s: the block's plural noun, such as programs. */ echo esc_attr(sprintf(__('Filter %s', 'uamswp-filtered-list'), $uamswp_fl_plural)); ?>" data-fl-filters hidden>
             <div class="uamswp-fl__field uamswp-fl__field--search">
-                <label for="<?php echo esc_attr($uamswp_fl_id.'-search'); ?>"><?php esc_html_e('Search programs', 'uamswp-filtered-list'); ?></label>
+                <label for="<?php echo esc_attr($uamswp_fl_id.'-search'); ?>"><?php /* translators: %s: the block's plural noun, such as programs. */ echo esc_html(sprintf(__('Search %s', 'uamswp-filtered-list'), $uamswp_fl_plural)); ?></label>
                 <input type="search" id="<?php echo esc_attr($uamswp_fl_id.'-search'); ?>" name="search" autocomplete="off" spellcheck="false" data-fl-search>
             </div>
 
@@ -71,9 +72,12 @@ defined('ABSPATH') || exit;
                 <?php } ?>
             <?php } ?>
 
-            <div class="uamswp-fl__actions">
-                <button type="reset" class="uamswp-fl__reset<?php echo esc_attr($uamswp_fl_button); ?>"><?php esc_html_e('Reset filters', 'uamswp-filtered-list'); ?></button>
-            </div>
+            <?php if ($view['groups'] !== []) { ?>
+                <?php // With the search box alone there are no filters to reset; the empty state offers Clear search instead.?>
+                <div class="uamswp-fl__actions">
+                    <button type="reset" class="uamswp-fl__reset<?php echo esc_attr($uamswp_fl_button); ?>"><?php esc_html_e('Reset filters', 'uamswp-filtered-list'); ?></button>
+                </div>
+            <?php } ?>
         </form>
     <?php } ?>
 

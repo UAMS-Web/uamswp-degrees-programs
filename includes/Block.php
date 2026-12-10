@@ -383,7 +383,7 @@ final class Block
     }
 
     /**
-     * Sort filter choices alphabetically, without regard to case.
+     * Sort filter choices alphabetically, naturally and without regard to case.
      *
      * @param  array<array-key, string>  $choices
      * @return list<string>
@@ -391,7 +391,7 @@ final class Block
     private static function sort_choices(array $choices): array
     {
         $choices = array_values($choices);
-        usort($choices, static fn (string $a, string $b): int => strnatcasecmp($a, $b));
+        usort($choices, strnatcasecmp(...));
 
         return $choices;
     }

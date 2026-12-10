@@ -11,7 +11,7 @@ declare(strict_types=1);
 use UAMSWeb\FilteredList\Item;
 
 /**
- * A program with every field set, or with the named fields overridden.
+ * An item with every field set, or with the named fields overridden.
  *
  * @param  array<string, mixed>  $fields
  */
@@ -19,9 +19,9 @@ function item_test_item(array $fields = []): Item
 {
     $fields += [
         'name' => 'Public Health',
-        'credential' => 'MPH',
-        'college' => 'Fay W. Boozman College of Public Health',
-        'department' => 'Epidemiology',
+        'subtitle' => 'MPH',
+        'group' => 'Fay W. Boozman College of Public Health',
+        'subgroup' => 'Epidemiology',
         'values' => ['degreelevel' => ['Masters', 'Doctoral'], 'pace' => ['Part-time']],
         'options' => ['Online', 'Hybrid'],
         'description' => 'Not searched.',
@@ -39,12 +39,12 @@ it('needs only a name', function (): void {
         ->toBe(['', '', '', [], [], '', '', '']);
 });
 
-it('shows the credential in parentheses after the name', function (): void {
+it('shows the subtitle in parentheses after the name', function (): void {
     expect(item_test_item()->display_name())->toBe('Public Health (MPH)');
 });
 
-it('shows the name alone when there is no credential', function (): void {
-    expect(item_test_item(['credential' => ''])->display_name())->toBe('Public Health');
+it('shows the name alone when there is no subtitle', function (): void {
+    expect(item_test_item(['subtitle' => ''])->display_name())->toBe('Public Health');
 });
 
 it('returns a column\'s values, or none for a column it has no value in', function (): void {
@@ -60,7 +60,7 @@ it('builds the search text from every searchable field, lowercased, in order', f
 });
 
 it('leaves no doubled or edge spaces where fields are empty', function (): void {
-    $item = item_test_item(['credential' => '', 'college' => '', 'department' => '', 'keywords' => '', 'values' => [], 'options' => []]);
+    $item = item_test_item(['subtitle' => '', 'group' => '', 'subgroup' => '', 'keywords' => '', 'values' => [], 'options' => []]);
 
     expect($item->search_text())->toBe('public health');
 });

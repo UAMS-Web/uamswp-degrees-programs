@@ -1,10 +1,10 @@
-The block ships three display styles. A style is a PHP template that receives the parsed programs, so a new look needs no change to the parsing or the editor.
+The block ships three display styles. A style is a PHP template that receives the parsed items, so a new look needs no change to the parsing or the editor.
 
 | Style | Template | What it shows |
 | --- | --- | --- |
-| Cards with filters | `templates/cards.php` | A card per program with its facts; the name opens the details window. |
-| Compact list | `templates/list.php` | A row per program: its name and one line of its college and facts. The name opens the details window. |
-| Sortable table | `templates/table.php` | A row per program and a column per college, department, filter and fact column. Each header sorts its column. Below 48em of block width the rows stack, each cell labeled by its column. |
+| Cards with filters | `templates/cards.php` | A card per item with its facts; the name opens the details window. |
+| Compact list | `templates/list.php` | A row per item: its name and one line of its group and facts. The name opens the details window. |
+| Sortable table | `templates/table.php` | A row per item and a column per group, subgroup, filter and fact column. Each header sorts its column. Below 48em of block width the rows stack, each cell labeled by its column. |
 
 Every style uses the shared partials in `templates/parts/`: `setup.php`, `header.php` (heading, filters, result count), `facts.php`, `details.php`, `row.php` (the compact row) and `footer.php` (empty state and details window).
 
@@ -13,7 +13,7 @@ Every style uses the shared partials in `templates/parts/`: `setup.php`, `header
 1. Copy the closest template to a new file in `templates/` and change its markup. Keep the `parts/` includes, so the filters, result count and details window stay the same.
 2. Add the style to `Styles::all()` in `includes/Styles.php`, with a label and the template path.
 3. Add its CSS to `blocks/filtered-list/style.css`, scoped to a class the template puts on its wrapper.
-4. If it filters or opens a window, reuse the `data-fl-*` attributes; `view.js` works on any template that uses them. `Block::item_attributes()` writes a program's `data-fl-card`, search text and filter values. An element with `data-fl-section` hides when no program in it matches, and so does the jump link carrying `data-fl-jump` with that section's ID. A table with `data-fl-table` sorts by the `data-fl-sort` buttons in its header.
+4. If it filters or opens a window, reuse the `data-fl-*` attributes; `view.js` works on any template that uses them. `Block::item_attributes()` writes an item's `data-fl-card`, search text and filter values. An element with `data-fl-section` hides when no item in it matches, and so does the jump link carrying `data-fl-jump` with that section's ID. A table with `data-fl-table` sorts by the `data-fl-sort` buttons in its header.
 5. For what a card shows, `Block::facts()` returns each fact's label and values in column order.
 
 ## From a theme or another plugin
@@ -38,16 +38,16 @@ A single `$view` array:
 | Key | Contents |
 | --- | --- |
 | `id` | A unique ID for this block on the page, for `id` and `aria-*` attributes. |
-| `programs` | A list of `Program` objects, sorted by name. |
+| `items` | A list of `Item` objects, sorted by name. |
 | `columns` | A list of `Column` objects in table order, each with its `key`, `label` and `role`. |
-| `groups` | The filter groups, in display order. Each has an `id`, a `label`, a `control` (`select` or `checkbox`) and its `choices`. `Block::program_choices()` gives a program's values in a group. |
-| `options_label` | The name of the yes/no options group, such as Format. |
-| `accents` | Accent color number (1 to 7) for each college. |
+| `groups` | The filter groups, in display order. Each has an `id`, a `label`, a `control` (`select` or `checkbox`) and its `choices`. `Block::item_choices()` gives an item's values in a group. |
+| `options_label` | The name of the yes/no options group, Options unless the editor named it. |
+| `noun` | What one item and several items are called, `singular` and `plural`: program and programs, or item and items. Use the plural in any text that counts or names the list. |
 | `heading`, `heading_level` | The heading text (may be empty) and its level, 2 to 5. |
 | `show_filters` | Whether the editor turned filters on. |
 | `wrapper_attributes` | The block wrapper's attributes from `get_block_wrapper_attributes()`. |
 
-Escape everything a template prints: `esc_html()` for text, `esc_url()` for the program URL, and `wp_kses_post()` for the description.
+Escape everything a template prints: `esc_html()` for text, `esc_url()` for the item's URL, and `wp_kses_post()` for the description.
 
 ## Keep it accessible
 

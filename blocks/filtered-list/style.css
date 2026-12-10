@@ -1,11 +1,10 @@
 /*
  * Filtered List block, front end and editor.
  *
- * UAMS brand: Cardinal #9D2235, Base Gray #212121, secondary colors for the
- * college accents. Fonts are inherited from the theme (Fira Sans on UAMS
- * sites). Contrast on white: #9D2235 8.0:1, #212121 16.1:1, #5D5B5C 6.6:1,
- * #1A365C (focus ring) 12.4:1. Accent bars are decorative; every college is
- * also named in text.
+ * UAMS brand: Cardinal #9D2235 for the accent bars, Base Gray #212121 for
+ * text. Fonts are inherited from the theme (Fira Sans on UAMS sites).
+ * Contrast on white: #9D2235 8.0:1, #212121 16.1:1, #5D5B5C 6.6:1, #1A365C
+ * (focus ring) 12.4:1. Accent bars are decorative.
  */
 
 .uamswp-fl {
@@ -255,14 +254,6 @@
 	transition: box-shadow 0.15s ease;
 }
 
-.uamswp-fl-accent-1 { --uamswp-fl-accent: #9d2235; }
-.uamswp-fl-accent-2 { --uamswp-fl-accent: #1a365c; }
-.uamswp-fl-accent-3 { --uamswp-fl-accent: #01809f; }
-.uamswp-fl-accent-4 { --uamswp-fl-accent: #701d45; }
-.uamswp-fl-accent-5 { --uamswp-fl-accent: #427f81; }
-.uamswp-fl-accent-6 { --uamswp-fl-accent: #ca4c1d; }
-.uamswp-fl-accent-7 { --uamswp-fl-accent: #396079; }
-
 .uamswp-fl.has-dialog .uamswp-fl__card:hover {
 	box-shadow: 0 4px 14px rgba(33, 33, 33, 0.18);
 }
@@ -308,12 +299,12 @@
 	outline-offset: 2px;
 }
 
-.uamswp-fl__group {
+.uamswp-fl__item-group {
 	margin: 0;
 	font-weight: 700;
 }
 
-.uamswp-fl__subgroup {
+.uamswp-fl__item-subgroup {
 	display: block;
 	font-weight: 400;
 	color: var(--uamswp-fl-muted);

@@ -1,11 +1,11 @@
-UAMSWP Filtered List adds a **Filtered List** block to the editor. The block reads a TablePress table built from the Filtered List Excel template and shows it as a searchable, filterable set of program cards in UAMS branding. Each card opens a details window with the program's description and a link to its page.
+UAMSWP Filtered List adds a **Filtered List** block to the editor. The block reads any TablePress table (degree programs, $4 medications, providers) and shows it as a searchable, filterable list in UAMS branding, in the editor's own words: "Search medications", "Showing 4 of 37 medications". Each card opens a details window with the item's description and a link to its page.
 
 This wiki holds the long-form documentation. The [README](https://github.com/UAMS-Web/uamswp-filtered-list#readme) keeps the overview, what is in the repository, and the development commands.
 
 ## Getting started
 
 - [The Excel template](The-Excel-template.md): every column, what it accepts, and how TablePress reads the file.
-- [Using the block](Using-the-block.md): import the spreadsheet, add the block, choose the table and style, and update programs later.
+- [Using the block](Using-the-block.md): import the spreadsheet, add the block, choose the table and style, and update the list later.
 
 ## Guides
 

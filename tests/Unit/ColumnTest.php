@@ -11,9 +11,9 @@ declare(strict_types=1);
 use UAMSWeb\FilteredList\Column;
 
 it('lists every role in the order the editor shows them', function (): void {
-    expect(Column::roles())->toBe(['name', 'credential', 'college', 'department', 'filter', 'fact', 'option', 'description', 'url', 'keywords', 'hidden']);
+    expect(Column::roles())->toBe(['name', 'subtitle', 'group', 'subgroup', 'filter', 'fact', 'option', 'description', 'url', 'keywords', 'hidden']);
 });
 
 it('lists the roles only one column may hold', function (): void {
-    expect(Column::single_roles())->toBe(['name', 'credential', 'college', 'department', 'description', 'url', 'keywords']);
+    expect(Column::single_roles())->toBe(['name', 'subtitle', 'group', 'subgroup', 'description', 'url', 'keywords']);
 });

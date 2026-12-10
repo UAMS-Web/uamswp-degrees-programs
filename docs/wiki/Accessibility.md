@@ -1,16 +1,16 @@
-The block is built to meet WCAG 2.1 AA in its own markup and styles. A page can still fail through the theme or the table's content (a vague description, a missing program page), so the content matters as much as the code.
+The block is built to meet WCAG 2.1 AA in its own markup and styles. A page can still fail through the theme or the table's content (a vague description, a missing page link), so the content matters as much as the code.
 
 ## How it meets the criteria
 
 | Area | What the block does |
 | --- | --- |
-| Structure (1.3.1) | The block is a `<section>` labeled by its heading, which is a Heading 2, as for every UAMS block; a hidden heading still labels it. The program list is a `<ul>` labeled by the heading. Each card or row has a real heading one level below the block heading. Card facts are a `<dl>`. The table is a `<table>` with column headers and a row header per program, and keeps explicit table roles when it stacks on narrow screens. Checkbox groups are `<fieldset>` with a `<legend>`, and every control has a visible `<label>`. |
-| Not by color or icon alone (1.4.1) | Delivery formats show an icon and their name. The college accent bar is decorative; the college is always named in text. |
+| Structure (1.3.1) | The block is a `<section>` labeled by its heading, which is a Heading 2, as for every UAMS block; a hidden heading still labels it. The list is a `<ul>` labeled by the heading. Each card or row has a real heading one level below the block heading. Card facts are a `<dl>`. The table is a `<table>` with column headers and a row header per item, and keeps explicit table roles when it stacks on narrow screens. Checkbox groups are `<fieldset>` with a `<legend>`, and every control has a visible `<label>`. |
+| Not by color or icon alone (1.4.1) | Delivery formats show an icon and their name. The accent bar is decorative and the same on every card. |
 | Contrast (1.4.3, 1.4.11) | The backgrounds are white and the theme's gray, #FAF8F9. Text: Cardinal #9D2235 is 7.7:1 on white and 7.3:1 on the gray, #212121 is 16.1:1 and 15.2:1, gray #5D5B5C is 6.7:1 and 6.4:1. Form control borders are #5D5B5C. The focus ring is #1A365C, 12.2:1 and 11.5:1. The block keeps its own form controls rather than the theme's, whose #A9A7A8 border is 2.4:1 on white. |
 | Reflow and spacing (1.4.10, 1.4.12) | The grid drops to one column, with no horizontal scrolling at 320 CSS pixels. The table stacks when the block is narrower than 48em, whatever the window's width, each cell labeled by its column. Nothing clips when WCAG text spacing is applied. |
 | Keyboard (2.1.1, 2.1.2, 2.4.3) | Each card's or row's name is a `<button>`. Each table column header is a `<button>` that sorts the table, and `aria-sort` on its header cell reports the order; the stacked table has no header row, so no hidden button takes focus. The details window is a native `<dialog>` opened with `showModal()`: focus moves to its title, Tab stays inside it, Escape closes it, and focus returns to the card that opened it. |
 | Focus visible (2.4.7) | A 3px navy outline on the button and its card. |
-| Link purpose (2.4.4), label in name (2.5.3) | Each program link names its program: "Visit the Nursing (BSN) program page". The link to more keeps its button text as its accessible name, and its link description is attached with `aria-describedby`, so speech input users can say the words they see. |
+| Link purpose (2.4.4), label in name (2.5.3) | Each page link names its item: "Visit the page for Nursing (BSN)". The link to more keeps its button text as its accessible name, and its link description is attached with `aria-describedby`, so speech input users can say the words they see. |
 | Status messages (4.1.3) | The result count is a `role="status"` region, updated half a second after the visitor stops typing, so a screen reader is not flooded. Filtering never moves focus. |
 | Motion | Nothing animates except a hover shadow, which `prefers-reduced-motion` turns off. |
 | Without JavaScript | Every description and link is on its card, and the filter form stays hidden rather than showing controls that do nothing. |

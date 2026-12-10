@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Shared setup for every style: IDs, heading levels, the format icons and the status strings.
+ * Shared setup for every style: IDs, heading levels, the format icons, the noun and the status strings.
  *
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, items: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, noun: array{singular: string, plural: string}, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -39,13 +39,16 @@ $uamswp_fl_icon = static fn (string $value): string => isset($uamswp_fl_icons[sa
     ? '<svg class="uamswp-fl__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.$uamswp_fl_icons[sanitize_title($value)].'</svg>'
     : '';
 
-/* translators: %d: number of programs. */
-$uamswp_fl_count = sprintf(_n('%d program', '%d programs', $uamswp_fl_total, 'uamswp-filtered-list'), $uamswp_fl_total);
+// The block's own noun, singular and plural, set in its settings: "program" and "programs", "item" and "items" by default.
+$uamswp_fl_singular = $view['noun']['singular'];
+$uamswp_fl_plural = $view['noun']['plural'];
+$uamswp_fl_count = $uamswp_fl_total.' '.($uamswp_fl_total === 1 ? $uamswp_fl_singular : $uamswp_fl_plural);
 
+// The noun is filled in here and the counts in view.js, so `%1$d` and `%2$d` reach the script intact.
 $uamswp_fl_strings = [
-    /* translators: 1: number of programs shown, 2: total number of programs. */
-    'showing' => __('Showing %1$d of %2$d programs', 'uamswp-filtered-list'),
-    /* translators: %d: total number of programs. */
-    'all' => __('Showing all %d programs', 'uamswp-filtered-list'),
+    /* translators: 1: number of items shown, 2: total number of items, 3: the block's plural noun, such as programs. Keep %1$d and %2$d as written. */
+    'showing' => str_replace('%3$s', $uamswp_fl_plural, __('Showing %1$d of %2$d %3$s', 'uamswp-filtered-list')),
+    /* translators: 1: total number of items, 2: the block's plural noun, such as programs. Keep %1$d as written. */
+    'all' => str_replace('%2$s', $uamswp_fl_plural, __('Showing all %1$d %2$s', 'uamswp-filtered-list')),
     'details' => __('details', 'uamswp-filtered-list'),
 ];

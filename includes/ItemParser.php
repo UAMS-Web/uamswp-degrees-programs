@@ -33,15 +33,15 @@ final class ItemParser
     public static function headers(): array
     {
         return [
-            Column::NAME => ['programname', 'program', 'name'],
-            Column::SUBTITLE => ['credential', 'degree', 'degreetype', 'abbreviation'],
-            Column::GROUP => ['college', 'school'],
-            Column::SUBGROUP => ['department', 'dept'],
+            Column::NAME => ['name', 'title', 'programname', 'program'],
+            Column::SUBTITLE => ['subtitle', 'credential', 'degree', 'degreetype', 'abbreviation'],
+            Column::GROUP => ['group', 'category', 'college', 'school'],
+            Column::SUBGROUP => ['subgroup', 'subcategory', 'department', 'dept'],
             Column::FILTER => ['programlevel', 'level', 'levels', 'programtype', 'type', 'format'],
             Column::FACT => ['location', 'locations', 'campuslocation'],
             Column::OPTION => ['oncampus', 'online', 'hybrid', 'inperson'],
             Column::DESCRIPTION => ['description', 'summary'],
-            Column::URL => ['programpageurl', 'programpage', 'programurl', 'url', 'link'],
+            Column::URL => ['pageurl', 'page', 'url', 'link', 'programpageurl', 'programpage', 'programurl'],
             Column::KEYWORDS => ['searchkeywords', 'keywords', 'tags'],
         ];
     }
@@ -87,12 +87,12 @@ final class ItemParser
     }
 
     /**
-     * Read the columns and programs out of a table.
+     * Read the columns and items out of a table.
      *
      * @param  array<int, array<int, mixed>>  $data  The table's cells, row by row, header first.
      * @param  array<int, int|string>  $row_visibility  TablePress' row visibility, 1 shown and 0 hidden, same order as $data.
      * @param  array<array-key, mixed>  $roles  Roles an editor chose, keyed by column key. Unknown keys and roles are ignored.
-     * @return array{programs: list<Item>, columns: list<Column>, missing: list<string>} The programs in alphabetical order, every column with its role, and the required roles no column holds.
+     * @return array{items: list<Item>, columns: list<Column>, missing: list<string>} The items in alphabetical order, every column with its role, and the required roles no column holds.
      */
     public static function parse(array $data, array $row_visibility = [], array $roles = []): array
     {
@@ -325,4 +325,4 @@ final class ItemParser
 }
 
 // The normalized header spellings: column names from the Excel template with case, spaces and punctuation removed.
-// cspell:ignore programname degreetype programlevel programtype oncampus inperson campuslocation programpageurl programpage programurl searchkeywords
+// cspell:ignore programname degreetype programlevel programtype oncampus inperson campuslocation programpageurl programpage programurl searchkeywords pageurl subcategory

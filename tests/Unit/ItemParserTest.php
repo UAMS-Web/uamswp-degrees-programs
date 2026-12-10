@@ -20,7 +20,7 @@ use UAMSWeb\FilteredList\ItemParser;
  */
 function uamswp_fl_template_header(): array
 {
-    return ['Program Name', 'Credential', 'Program Level', 'College', 'Department', 'On Campus', 'Online', 'Hybrid', 'Location', 'Description', 'Item Page URL', 'Search Keywords'];
+    return ['Program Name', 'Credential', 'Program Level', 'College', 'Department', 'On Campus', 'Online', 'Hybrid', 'Location', 'Description', 'Program Page URL', 'Search Keywords'];
 }
 
 /**
@@ -49,8 +49,8 @@ it('reads every template column', function (): void {
     expect($result['missing'])->toBe([])
         ->and($result['items'])->toHaveCount(1)
         ->and(uamswp_fl_roles($result['columns']))->toBe([
-            'programname' => 'name', 'credential' => 'credential', 'programlevel' => 'filter', 'college' => 'college',
-            'department' => 'department', 'oncampus' => 'option', 'online' => 'option', 'hybrid' => 'option',
+            'programname' => 'name', 'credential' => 'subtitle', 'programlevel' => 'filter', 'college' => 'group',
+            'department' => 'subgroup', 'oncampus' => 'option', 'online' => 'option', 'hybrid' => 'option',
             'location' => 'fact', 'description' => 'description', 'programpageurl' => 'url', 'searchkeywords' => 'keywords',
         ]);
 
@@ -68,17 +68,32 @@ it('reads every template column', function (): void {
         ->and($item->keywords)->toBe('epidemiology');
 });
 
-it('reads the current template, with one Format column', function (): void {
+it('reads the 0.3 template, with one Format column', function (): void {
     $result = ItemParser::parse([
-        ['Program Name', 'Credential', 'Program Level', 'College', 'Department', 'Format', 'Location', 'Description', 'Item Page URL', 'Search Keywords'],
+        ['Program Name', 'Credential', 'Program Level', 'College', 'Department', 'Format', 'Location', 'Description', 'Program Page URL', 'Search Keywords'],
         ['Public Health', 'MPH', 'Graduate', 'Fay W. Boozman College of Public Health', '', 'On Campus, Hybrid', 'Little Rock', 'About it.', 'https://publichealth.uams.edu/', 'epidemiology'],
     ]);
 
     expect(uamswp_fl_roles($result['columns']))->toBe([
-        'programname' => 'name', 'credential' => 'credential', 'programlevel' => 'filter', 'college' => 'college', 'department' => 'department',
+        'programname' => 'name', 'credential' => 'subtitle', 'programlevel' => 'filter', 'college' => 'group', 'department' => 'subgroup',
         'format' => 'filter', 'location' => 'fact', 'description' => 'description', 'programpageurl' => 'url', 'searchkeywords' => 'keywords',
     ])
         ->and($result['items'][0]->values)->toBe(['programlevel' => ['Graduate'], 'format' => ['On Campus', 'Hybrid'], 'location' => ['Little Rock']]);
+});
+
+it('reads the current template, with general column names', function (): void {
+    $result = ItemParser::parse([
+        ['Name', 'Subtitle', 'Level', 'Group', 'Subgroup', 'Format', 'Location', 'Description', 'Page URL', 'Search Keywords'],
+        ['Public Health', 'MPH', 'Graduate', 'Fay W. Boozman College of Public Health', 'Epidemiology', 'On Campus, Hybrid', 'Little Rock', 'About it.', 'https://publichealth.uams.edu/', 'epidemiology'],
+    ]);
+    $item = $result['items'][0];
+
+    expect(uamswp_fl_roles($result['columns']))->toBe([
+        'name' => 'name', 'subtitle' => 'subtitle', 'level' => 'filter', 'group' => 'group', 'subgroup' => 'subgroup',
+        'format' => 'filter', 'location' => 'fact', 'description' => 'description', 'pageurl' => 'url', 'searchkeywords' => 'keywords',
+    ])
+        ->and([$item->display_name(), $item->group, $item->subgroup, $item->url])
+        ->toBe(['Public Health (MPH)', 'Fay W. Boozman College of Public Health', 'Epidemiology', 'https://publichealth.uams.edu/']);
 });
 
 it('gives each column its key, header text and position', function (): void {
@@ -135,7 +150,7 @@ it('shows a second column given a one-column role as a fact', function (string $
 
     expect(uamswp_fl_roles($result['columns']))->toBe(['programname' => 'name', 'a' => $role, 'b' => 'fact'])
         ->and($result['items'][0]->values)->toBe(['b' => ['second']]);
-})->with(['credential', 'college', 'department', 'description', 'url', 'keywords']);
+})->with(['subtitle', 'group', 'subgroup', 'description', 'url', 'keywords']);
 
 it('lets any number of columns be filters, facts, options or hidden', function (string $role): void {
     $result = ItemParser::parse([['Program Name', 'A', 'B'], ['Nursing', 'yes', 'yes']], [], ['a' => $role, 'b' => $role]);
@@ -179,15 +194,15 @@ it('gives a header the template uses its fixed role, whatever the values', funct
 
     expect(ItemParser::default_role(ItemParser::normalize_header($header), $cells))->toBe($role);
 })->with([
-    ['Program Name', 'name'], ['Item', 'name'], ['Name', 'name'],
-    ['Credential', 'credential'], ['Degree', 'credential'], ['Degree Type', 'credential'], ['Abbreviation', 'credential'],
-    ['College', 'college'], ['School', 'college'],
-    ['Department', 'department'], ['Dept', 'department'],
+    ['Program Name', 'name'], ['Program', 'name'], ['Title', 'name'], ['Name', 'name'],
+    ['Subtitle', 'subtitle'], ['Credential', 'subtitle'], ['Degree', 'subtitle'], ['Degree Type', 'subtitle'], ['Abbreviation', 'subtitle'],
+    ['Group', 'group'], ['Category', 'group'], ['College', 'group'], ['School', 'group'],
+    ['Subgroup', 'subgroup'], ['Subcategory', 'subgroup'], ['Department', 'subgroup'], ['Dept', 'subgroup'],
     ['Program Level', 'filter'], ['Level', 'filter'], ['Levels', 'filter'], ['Program Type', 'filter'], ['Type', 'filter'], ['Format', 'filter'],
     ['Location', 'fact'], ['Locations', 'fact'], ['Campus Location', 'fact'],
     ['On Campus', 'option'], ['Online', 'option'], ['Hybrid', 'option'], ['In person', 'option'],
     ['Description', 'description'], ['Summary', 'description'],
-    ['Item Page URL', 'url'], ['Item Page', 'url'], ['Item URL', 'url'], ['URL', 'url'], ['Link', 'url'],
+    ['Program Page URL', 'url'], ['Program Page', 'url'], ['Program URL', 'url'], ['Page URL', 'url'], ['Page', 'url'], ['URL', 'url'], ['Link', 'url'],
     ['Search Keywords', 'keywords'], ['Keywords', 'keywords'], ['Tags', 'keywords'],
 ]);
 
@@ -223,7 +238,7 @@ it('works out a role from visible rows only', function (): void {
 
 it('takes the address from a hyperlink TablePress made out of an Excel link', function (): void {
     $result = ItemParser::parse([
-        ['Program Name', 'Item Page URL'],
+        ['Program Name', 'Program Page URL'],
         ['Pharmacy', '<a href="https://pharmacy.uams.edu/pharmd/" title="tip">Pharmacy page</a>'],
     ]);
 
@@ -307,7 +322,7 @@ it('ignores cells that are not text or numbers', function (): void {
 });
 
 it('normalizes header text', function (): void {
-    expect(ItemParser::normalize_header(' <b>Item&nbsp;Page URL</b> '))->toBe('programpageurl');
+    expect(ItemParser::normalize_header(' <b>Program&nbsp;Page URL</b> '))->toBe('programpageurl');
 });
 
 it('reads tables whose rows and cells are not keyed from zero', function (): void {
@@ -385,4 +400,4 @@ it('reads a numeric cell as text', function (): void {
 });
 
 // Boozman: Fay W. Boozman College of Public Health. The rest: normalized headers.
-// cspell:ignore Boozman programpageurl programname programlevel oncampus searchkeywords degreelevel subjectarea lengthoftheprogram nosuchcolumn
+// cspell:ignore Boozman programpageurl pageurl subcategory programname programlevel oncampus searchkeywords degreelevel subjectarea lengthoftheprogram nosuchcolumn

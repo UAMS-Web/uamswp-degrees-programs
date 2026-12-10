@@ -1,6 +1,6 @@
 # UAMSWP Filtered List
 
-A WordPress block that shows a Filtered List list from a TablePress table, in UAMS branding. Editors fill in an Excel template (or use their own spreadsheet), import it into TablePress, add the **Filtered List** block to a page, and choose the table and a display style. Every column shows, and the block settings set which columns are filters. Visitors get program cards they can search and filter by college, program level, format or any other column, and each card opens a details window with a description and a link to the program's page.
+A WordPress block that shows any TablePress table as a searchable, filterable list, in UAMS branding: degree programs, $4 medications, providers, events. Editors fill in an Excel template (or use their own spreadsheet), import it into TablePress, add the **Filtered List** block to a page, and choose the table, a display style and what one row is called. Every column shows, and the block settings set which columns are filters. Visitors search and filter the list in the block's own words ("Search medications", "Showing 4 of 37 medications"), and each card opens a details window with a description and a link to the item's page.
 
 The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com/UAMS-Web/wordpress-plugin-template) and targets WCAG 2.1 AA. Long-form documentation is in the wiki, published from [`docs/wiki/`](docs/wiki/Home.md).
 
@@ -11,9 +11,9 @@ The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com
 
 ## Use it
 
-1. Fill in `UAMS Filtered List Template.xlsx` ([The Excel template](docs/wiki/The-Excel-template.md)) and save it with the Programs sheet selected.
+1. Fill in `UAMS Filtered List Template.xlsx` ([The Excel template](docs/wiki/The-Excel-template.md)) and save it with the List sheet selected.
 2. Import it in **TablePress > Import a Table**.
-3. Add the **Filtered List** block to a page and choose the table. [Using the block](docs/wiki/Using-the-block.md) covers the settings and updating programs later.
+3. Add the **Filtered List** block to a page and choose the table. [Using the block](docs/wiki/Using-the-block.md) covers the settings and updating the list later.
 
 ## What is in it
 
@@ -21,7 +21,7 @@ The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com
 | --- | --- |
 | `uamswp-filtered-list.php` | The main file: plugin header (with `Requires Plugins: tablepress`), guards, boot. |
 | `includes/Block.php` | Registers the block, hands the editor the table list, and renders the block on the server. |
-| `includes/ItemParser.php` | Turns a table's cells into `Program` objects by header name. Pure PHP, fully unit tested. |
+| `includes/ItemParser.php` | Turns a table's cells into `Item` objects by header name. Pure PHP, fully unit tested. |
 | `includes/TablePressSource.php` | Reads tables through `TablePress::$model_table`. |
 | `includes/Styles.php` | The display styles, extendable through the `uamswp_filtered_list_styles` filter. |
 | `templates/cards.php` | The one display style so far: cards with filters and a details window. |

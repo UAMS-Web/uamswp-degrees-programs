@@ -1,7 +1,7 @@
 <?php
 
 /**
- * One program row, read from a TablePress table.
+ * One item: a row of a TablePress table.
  */
 
 declare(strict_types=1);
@@ -13,8 +13,8 @@ defined('ABSPATH') || exit;
 final readonly class Item
 {
     /**
-     * @param  array<string, list<string>>  $values  The program's values in each filter and fact column, keyed by column key. A column with no value for this program is absent.
-     * @param  list<string>  $options  The labels of the yes/no columns this program has a yes in, in column order.
+     * @param  array<string, list<string>>  $values  The item's values in each filter and fact column, keyed by column key. A column with no value for this item is absent.
+     * @param  list<string>  $options  The labels of the yes/no columns this item has a yes in, in column order.
      */
     public function __construct(
         public string $name,
@@ -37,7 +37,7 @@ final readonly class Item
     }
 
     /**
-     * The program's values in one column, or none.
+     * The item's values in one column, or none.
      *
      * @return list<string>
      */

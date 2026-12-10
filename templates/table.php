@@ -3,15 +3,15 @@
 /**
  * Display style: sortable table.
  *
- * A row per program and a column per college, department, filter and fact
+ * A row per item and a column per group, subgroup, filter and fact
  * column. Each column header holds a sort button; view.js sorts the rows and
- * sets `aria-sort`. The program name links to its page. Below 48em of block
+ * sets `aria-sort`. The item's name links to its page. Below 48em of block
  * width each row stacks, its cells labeled by their column; the explicit ARIA roles keep the
  * table's semantics when CSS changes its display.
  *
  * Variables: $view, from Block::render().
  *
- * @var array{id: string, programs: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, items: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, noun: array{singular: string, plural: string}, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);

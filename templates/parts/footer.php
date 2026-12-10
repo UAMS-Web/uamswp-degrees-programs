@@ -6,7 +6,7 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, items: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, noun: array{singular: string, plural: string}, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -20,11 +20,17 @@ defined('ABSPATH') || exit;
 /**
  * @var string $uamswp_fl_id
  * @var string $uamswp_fl_button
+ * @var string $uamswp_fl_plural
  */
 ?>
     <div class="uamswp-fl__empty" data-fl-empty hidden>
-        <p><?php esc_html_e('No programs match your search and filters.', 'uamswp-filtered-list'); ?></p>
-        <button type="button" class="uamswp-fl__reset<?php echo esc_attr($uamswp_fl_button); ?>" data-fl-reset><?php esc_html_e('Reset filters', 'uamswp-filtered-list'); ?></button>
+        <?php if ($view['groups'] === []) { ?>
+            <p><?php /* translators: %s: the block's plural noun, such as programs. */ echo esc_html(sprintf(__('No %s match your search.', 'uamswp-filtered-list'), $uamswp_fl_plural)); ?></p>
+            <button type="button" class="uamswp-fl__reset<?php echo esc_attr($uamswp_fl_button); ?>" data-fl-reset><?php esc_html_e('Clear search', 'uamswp-filtered-list'); ?></button>
+        <?php } else { ?>
+            <p><?php /* translators: %s: the block's plural noun, such as programs. */ echo esc_html(sprintf(__('No %s match your search and filters.', 'uamswp-filtered-list'), $uamswp_fl_plural)); ?></p>
+            <button type="button" class="uamswp-fl__reset<?php echo esc_attr($uamswp_fl_button); ?>" data-fl-reset><?php esc_html_e('Reset filters', 'uamswp-filtered-list'); ?></button>
+        <?php } ?>
     </div>
     </div>
     </div>
