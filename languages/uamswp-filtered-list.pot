@@ -2,8 +2,8 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: UAMSWP Degrees and Programs 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/UAMS-Web/uamswp-degrees-programs/issues\n"
+"Project-Id-Version: UAMSWP Filtered List 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/UAMS-Web/uamswp-filtered-list/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -12,39 +12,39 @@ msgstr ""
 "POT-Creation-Date: 2026-12-09T17:29:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: uamswp-degrees-programs\n"
+"X-Domain: uamswp-filtered-list\n"
 
 #. Plugin Name of the plugin
-#: uamswp-degrees-programs.php
-msgid "UAMSWP Degrees and Programs"
+#: uamswp-filtered-list.php
+msgid "UAMSWP Filtered List"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: uamswp-degrees-programs.php
-msgid "https://github.com/UAMS-Web/uamswp-degrees-programs"
+#: uamswp-filtered-list.php
+msgid "https://github.com/UAMS-Web/uamswp-filtered-list"
 msgstr ""
 
 #. Description of the plugin
-#: uamswp-degrees-programs.php
-msgid "A block that shows a searchable, filterable Degrees and Programs list from a TablePress table, in UAMS branding."
+#: uamswp-filtered-list.php
+msgid "A block that shows a searchable, filterable Filtered List list from a TablePress table, in UAMS branding."
 msgstr ""
 
 #. Author of the plugin
-#: uamswp-degrees-programs.php
+#: uamswp-filtered-list.php
 msgid "UAMS Web Services"
 msgstr ""
 
 #. Author URI of the plugin
-#: uamswp-degrees-programs.php
+#: uamswp-filtered-list.php
 msgid "https://communications.uams.edu/web/"
 msgstr ""
 
 #: includes/Block.php:95
-msgid "The Degrees and Programs block needs the TablePress plugin to be active."
+msgid "The Filtered List block needs the TablePress plugin to be active."
 msgstr ""
 
 #: includes/Block.php:99
-msgid "Choose a TablePress table in the Degrees and Programs block settings."
+msgid "Choose a TablePress table in the Filtered List block settings."
 msgstr ""
 
 #. translators: %s: TablePress table ID.
@@ -54,7 +54,7 @@ msgid "TablePress table %s could not be loaded. It may have been deleted."
 msgstr ""
 
 #: includes/Block.php:112
-msgid "This table has no \"Program Name\" column. Import the Degrees and Programs Excel template, keeping its header row."
+msgid "This table has no \"Program Name\" column. Import the Filtered List Excel template, keeping its header row."
 msgstr ""
 
 #: includes/Block.php:118
@@ -62,7 +62,7 @@ msgid "The chosen display style's template is missing."
 msgstr ""
 
 #: includes/Styles.php:66
-#: blocks/degrees-programs/index.js:22
+#: blocks/filtered-list/index.js:22
 msgid "Cards with filters"
 msgstr ""
 
@@ -150,107 +150,107 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: uamswp-degrees-programs.php:55
-msgid "UAMSWP Degrees and Programs requires PHP 8.2 or newer and has not loaded."
+#: uamswp-filtered-list.php:55
+msgid "UAMSWP Filtered List requires PHP 8.2 or newer and has not loaded."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:25
+#: blocks/filtered-list/index.js:25
 msgid "Choose a table"
 msgstr ""
 
 #. translators: 1: table name, 2: table ID.
-#: blocks/degrees-programs/index.js:30
+#: blocks/filtered-list/index.js:30
 #, js-format
 msgid "%1$s (ID %2$s)"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:44
+#: blocks/filtered-list/index.js:44
 msgid "TablePress table"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:45
-msgid "A table imported from the Degrees and Programs Excel template."
+#: blocks/filtered-list/index.js:45
+msgid "A table imported from the Filtered List Excel template."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:55
+#: blocks/filtered-list/index.js:55
 msgid "Display style"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:77
+#: blocks/filtered-list/index.js:77
 msgid "Source and style"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:82
+#: blocks/filtered-list/index.js:82
 msgid "Heading and filters"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:84
+#: blocks/filtered-list/index.js:84
 msgid "Heading"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:85
+#: blocks/filtered-list/index.js:85
 msgid "Shown above the list. Leave blank for no heading."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:94
+#: blocks/filtered-list/index.js:94
 msgid "Heading level"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:95
+#: blocks/filtered-list/index.js:95
 msgid "Pick the level that fits the page outline. Program names use the next level down."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:107
+#: blocks/filtered-list/index.js:107
 msgid "Show search and filters"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:123
-#: blocks/degrees-programs/index.js:138
-msgid "Degrees and Programs"
+#: blocks/filtered-list/index.js:123
+#: blocks/filtered-list/index.js:138
+msgid "Filtered List"
 msgstr ""
 
-#: blocks/degrees-programs/index.js:124
+#: blocks/filtered-list/index.js:124
 msgid "This block reads its programs from TablePress. Activate the TablePress plugin to use it."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:140
+#: blocks/filtered-list/index.js:140
 msgid "Choose the TablePress table that holds the programs, and a display style."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:141
-msgid "No TablePress tables yet. Import the Degrees and Programs Excel template into TablePress first."
+#: blocks/filtered-list/index.js:141
+msgid "No TablePress tables yet. Import the Filtered List Excel template into TablePress first."
 msgstr ""
 
-#: blocks/degrees-programs/index.js:148
+#: blocks/filtered-list/index.js:148
 msgid "Import a table in TablePress"
 msgstr ""
 
-#: blocks/degrees-programs/block.json
+#: blocks/filtered-list/block.json
 msgctxt "block title"
-msgid "Degrees and Programs"
+msgid "Filtered List"
 msgstr ""
 
-#: blocks/degrees-programs/block.json
+#: blocks/filtered-list/block.json
 msgctxt "block description"
 msgid "A searchable, filterable list of degrees and programs, read from a TablePress table."
 msgstr ""
 
-#: blocks/degrees-programs/block.json
+#: blocks/filtered-list/block.json
 msgctxt "block keyword"
 msgid "programs"
 msgstr ""
 
-#: blocks/degrees-programs/block.json
+#: blocks/filtered-list/block.json
 msgctxt "block keyword"
 msgid "degrees"
 msgstr ""
 
-#: blocks/degrees-programs/block.json
+#: blocks/filtered-list/block.json
 msgctxt "block keyword"
 msgid "academics"
 msgstr ""
 
-#: blocks/degrees-programs/block.json
+#: blocks/filtered-list/block.json
 msgctxt "block keyword"
 msgid "tablepress"
 msgstr ""

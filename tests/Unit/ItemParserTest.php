@@ -1,16 +1,16 @@
 <?php
 
 /**
- * UAMSWeb\DegreesPrograms\ProgramParser: pure PHP, no WordPress.
+ * UAMSWeb\FilteredList\ItemParser: pure PHP, no WordPress.
  *
- * @see includes/ProgramParser.php
+ * @see includes/ItemParser.php
  */
 
 declare(strict_types=1);
 
-use UAMSWeb\DegreesPrograms\Column;
-use UAMSWeb\DegreesPrograms\Program;
-use UAMSWeb\DegreesPrograms\ProgramParser;
+use UAMSWeb\FilteredList\Column;
+use UAMSWeb\FilteredList\Item;
+use UAMSWeb\FilteredList\ItemParser;
 
 /**
  * The header row exactly as version 0.1.0 of the Excel template had it, with three yes/no format columns.
@@ -18,7 +18,7 @@ use UAMSWeb\DegreesPrograms\ProgramParser;
  *
  * @return list<string>
  */
-function uamswp_dp_template_header(): array
+function uamswp_fl_template_header(): array
 {
     return ['Program Name', 'Credential', 'Program Level', 'College', 'Department', 'On Campus', 'Online', 'Hybrid', 'Location', 'Description', 'Program Page URL', 'Search Keywords'];
 }
@@ -29,7 +29,7 @@ function uamswp_dp_template_header(): array
  * @param  list<Column>  $columns
  * @return array<string, string>
  */
-function uamswp_dp_roles(array $columns): array
+function uamswp_fl_roles(array $columns): array
 {
     $roles = [];
 
@@ -41,54 +41,69 @@ function uamswp_dp_roles(array $columns): array
 }
 
 it('reads every template column', function (): void {
-    $result = ProgramParser::parse([
-        uamswp_dp_template_header(),
+    $result = ItemParser::parse([
+        uamswp_fl_template_header(),
         ['Public Health', 'MPH', 'Graduate, Certificate', 'Fay W. Boozman College of Public Health', 'Epidemiology', 'Yes', '', 'yes', 'Little Rock; Northwest', "First.\nSecond.", 'https://publichealth.uams.edu/', 'epidemiology'],
     ]);
 
     expect($result['missing'])->toBe([])
-        ->and($result['programs'])->toHaveCount(1)
-        ->and(uamswp_dp_roles($result['columns']))->toBe([
-            'programname' => 'name', 'credential' => 'credential', 'programlevel' => 'filter', 'college' => 'college',
-            'department' => 'department', 'oncampus' => 'option', 'online' => 'option', 'hybrid' => 'option',
+        ->and($result['items'])->toHaveCount(1)
+        ->and(uamswp_fl_roles($result['columns']))->toBe([
+            'programname' => 'name', 'credential' => 'subtitle', 'programlevel' => 'filter', 'college' => 'group',
+            'department' => 'subgroup', 'oncampus' => 'option', 'online' => 'option', 'hybrid' => 'option',
             'location' => 'fact', 'description' => 'description', 'programpageurl' => 'url', 'searchkeywords' => 'keywords',
         ]);
 
-    $program = $result['programs'][0];
+    $item = $result['items'][0];
 
-    expect($program->name)->toBe('Public Health')
-        ->and($program->credential)->toBe('MPH')
-        ->and($program->display_name())->toBe('Public Health (MPH)')
-        ->and($program->college)->toBe('Fay W. Boozman College of Public Health')
-        ->and($program->department)->toBe('Epidemiology')
-        ->and($program->values)->toBe(['programlevel' => ['Graduate', 'Certificate'], 'location' => ['Little Rock', 'Northwest']])
-        ->and($program->options)->toBe(['On Campus', 'Hybrid'])
-        ->and($program->description)->toBe("First.\nSecond.")
-        ->and($program->url)->toBe('https://publichealth.uams.edu/')
-        ->and($program->keywords)->toBe('epidemiology');
+    expect($item->name)->toBe('Public Health')
+        ->and($item->subtitle)->toBe('MPH')
+        ->and($item->display_name())->toBe('Public Health (MPH)')
+        ->and($item->group)->toBe('Fay W. Boozman College of Public Health')
+        ->and($item->subgroup)->toBe('Epidemiology')
+        ->and($item->values)->toBe(['programlevel' => ['Graduate', 'Certificate'], 'location' => ['Little Rock', 'Northwest']])
+        ->and($item->options)->toBe(['On Campus', 'Hybrid'])
+        ->and($item->description)->toBe("First.\nSecond.")
+        ->and($item->url)->toBe('https://publichealth.uams.edu/')
+        ->and($item->keywords)->toBe('epidemiology');
 });
 
-it('reads the current template, with one Format column', function (): void {
-    $result = ProgramParser::parse([
+it('reads the 0.3 template, with one Format column', function (): void {
+    $result = ItemParser::parse([
         ['Program Name', 'Credential', 'Program Level', 'College', 'Department', 'Format', 'Location', 'Description', 'Program Page URL', 'Search Keywords'],
         ['Public Health', 'MPH', 'Graduate', 'Fay W. Boozman College of Public Health', '', 'On Campus, Hybrid', 'Little Rock', 'About it.', 'https://publichealth.uams.edu/', 'epidemiology'],
     ]);
 
-    expect(uamswp_dp_roles($result['columns']))->toBe([
-        'programname' => 'name', 'credential' => 'credential', 'programlevel' => 'filter', 'college' => 'college', 'department' => 'department',
+    expect(uamswp_fl_roles($result['columns']))->toBe([
+        'programname' => 'name', 'credential' => 'subtitle', 'programlevel' => 'filter', 'college' => 'group', 'department' => 'subgroup',
         'format' => 'filter', 'location' => 'fact', 'description' => 'description', 'programpageurl' => 'url', 'searchkeywords' => 'keywords',
     ])
-        ->and($result['programs'][0]->values)->toBe(['programlevel' => ['Graduate'], 'format' => ['On Campus', 'Hybrid'], 'location' => ['Little Rock']]);
+        ->and($result['items'][0]->values)->toBe(['programlevel' => ['Graduate'], 'format' => ['On Campus', 'Hybrid'], 'location' => ['Little Rock']]);
+});
+
+it('reads the current template, with general column names', function (): void {
+    $result = ItemParser::parse([
+        ['Name', 'Subtitle', 'Level', 'Group', 'Subgroup', 'Format', 'Location', 'Description', 'Page URL', 'Search Keywords'],
+        ['Public Health', 'MPH', 'Graduate', 'Fay W. Boozman College of Public Health', 'Epidemiology', 'On Campus, Hybrid', 'Little Rock', 'About it.', 'https://publichealth.uams.edu/', 'epidemiology'],
+    ]);
+    $item = $result['items'][0];
+
+    expect(uamswp_fl_roles($result['columns']))->toBe([
+        'name' => 'name', 'subtitle' => 'subtitle', 'level' => 'filter', 'group' => 'group', 'subgroup' => 'subgroup',
+        'format' => 'filter', 'location' => 'fact', 'description' => 'description', 'pageurl' => 'url', 'searchkeywords' => 'keywords',
+    ])
+        ->and([$item->display_name(), $item->group, $item->subgroup, $item->url])
+        ->toBe(['Public Health (MPH)', 'Fay W. Boozman College of Public Health', 'Epidemiology', 'https://publichealth.uams.edu/']);
 });
 
 it('gives each column its key, header text and position', function (): void {
-    $columns = ProgramParser::parse([['Program Name', '<strong>Pace</strong>'], ['Nursing', 'Full-time']])['columns'];
+    $columns = ItemParser::parse([['Program Name', '<strong>Pace</strong>'], ['Nursing', 'Full-time']])['columns'];
 
     expect($columns)->toEqual([new Column('programname', 'Program Name', 0, 'name'), new Column('pace', 'Pace', 1, 'fact')]);
 });
 
 it('reads a spreadsheet laid out unlike the template, with no settings', function (): void {
-    $result = ProgramParser::parse([
+    $result = ItemParser::parse([
         ['Program Name', 'Degree level', 'Subject Area', 'Format', 'Pace', 'Length of the program'],
         ['Biostatistics', 'Masters', 'Biostatistics', 'Online, Hybrid', 'Full-time', '2 years'],
         ['Epidemiology', 'Doctoral', 'Epidemiology', 'In-person', 'Full-time, Part-time', '4 years'],
@@ -98,11 +113,11 @@ it('reads a spreadsheet laid out unlike the template, with no settings', functio
         ['Public Health Practice', 'Masters', 'Health Policy and Management', 'Online', 'Part-time', '3 years'],
     ]);
 
-    expect(uamswp_dp_roles($result['columns']))->toBe([
+    expect(uamswp_fl_roles($result['columns']))->toBe([
         'programname' => 'name', 'degreelevel' => 'filter', 'subjectarea' => 'filter', 'format' => 'filter', 'pace' => 'filter', 'lengthoftheprogram' => 'fact',
     ])
-        ->and($result['programs'][0]->name)->toBe('Biostatistics')
-        ->and($result['programs'][0]->values)->toBe([
+        ->and($result['items'][0]->name)->toBe('Biostatistics')
+        ->and($result['items'][0]->values)->toBe([
             'degreelevel' => ['Masters'], 'subjectarea' => ['Biostatistics'], 'format' => ['Online', 'Hybrid'], 'pace' => ['Full-time'], 'lengthoftheprogram' => ['2 years'],
         ]);
 });
@@ -110,41 +125,41 @@ it('reads a spreadsheet laid out unlike the template, with no settings', functio
 it('uses the role an editor chose, and ignores unknown roles and columns', function (): void {
     $data = [['Program Name', 'Pace', 'Notes', 'Campus'], ['Nursing', 'Full-time', 'Evening', 'Little Rock']];
 
-    $result = ProgramParser::parse($data, [], ['pace' => 'fact', 'notes' => 'not-a-role', 'campus' => 7, 'nosuchcolumn' => 'filter', 0 => 'hidden']);
+    $result = ItemParser::parse($data, [], ['pace' => 'fact', 'notes' => 'not-a-role', 'campus' => 7, 'nosuchcolumn' => 'filter', 0 => 'hidden']);
 
-    expect(uamswp_dp_roles($result['columns']))->toBe(['programname' => 'name', 'pace' => 'fact', 'notes' => 'fact', 'campus' => 'fact']);
+    expect(uamswp_fl_roles($result['columns']))->toBe(['programname' => 'name', 'pace' => 'fact', 'notes' => 'fact', 'campus' => 'fact']);
 });
 
 it('reads a column an editor made the name column', function (): void {
-    $result = ProgramParser::parse([['Title', 'Program Name'], ['Nursing (title)', 'Nursing']], [], ['title' => 'name', 'programname' => 'hidden']);
+    $result = ItemParser::parse([['Title', 'Program Name'], ['Nursing (title)', 'Nursing']], [], ['title' => 'name', 'programname' => 'hidden']);
 
     expect($result['missing'])->toBe([])
-        ->and($result['programs'][0]->name)->toBe('Nursing (title)');
+        ->and($result['items'][0]->name)->toBe('Nursing (title)');
 });
 
 it('reports a missing name column and still lists the columns', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Pace'], ['Nursing', 'Full-time']], [], ['programname' => 'hidden']);
+    $result = ItemParser::parse([['Program Name', 'Pace'], ['Nursing', 'Full-time']], [], ['programname' => 'hidden']);
 
-    expect($result['programs'])->toBe([])
+    expect($result['items'])->toBe([])
         ->and($result['missing'])->toBe(['name'])
-        ->and(uamswp_dp_roles($result['columns']))->toBe(['programname' => 'hidden', 'pace' => 'fact']);
+        ->and(uamswp_fl_roles($result['columns']))->toBe(['programname' => 'hidden', 'pace' => 'fact']);
 });
 
 it('shows a second column given a one-column role as a fact', function (string $role): void {
-    $result = ProgramParser::parse([['Program Name', 'A', 'B'], ['Nursing', 'first', 'second']], [], ['a' => $role, 'b' => $role]);
+    $result = ItemParser::parse([['Program Name', 'A', 'B'], ['Nursing', 'first', 'second']], [], ['a' => $role, 'b' => $role]);
 
-    expect(uamswp_dp_roles($result['columns']))->toBe(['programname' => 'name', 'a' => $role, 'b' => 'fact'])
-        ->and($result['programs'][0]->values)->toBe(['b' => ['second']]);
-})->with(['credential', 'college', 'department', 'description', 'url', 'keywords']);
+    expect(uamswp_fl_roles($result['columns']))->toBe(['programname' => 'name', 'a' => $role, 'b' => 'fact'])
+        ->and($result['items'][0]->values)->toBe(['b' => ['second']]);
+})->with(['subtitle', 'group', 'subgroup', 'description', 'url', 'keywords']);
 
 it('lets any number of columns be filters, facts, options or hidden', function (string $role): void {
-    $result = ProgramParser::parse([['Program Name', 'A', 'B'], ['Nursing', 'yes', 'yes']], [], ['a' => $role, 'b' => $role]);
+    $result = ItemParser::parse([['Program Name', 'A', 'B'], ['Nursing', 'yes', 'yes']], [], ['a' => $role, 'b' => $role]);
 
-    expect(uamswp_dp_roles($result['columns']))->toBe(['programname' => 'name', 'a' => $role, 'b' => $role]);
+    expect(uamswp_fl_roles($result['columns']))->toBe(['programname' => 'name', 'a' => $role, 'b' => $role]);
 })->with(['filter', 'fact', 'option', 'hidden']);
 
 it('names blank headers by position and numbers repeated ones', function (): void {
-    $columns = ProgramParser::parse([['Program Name', '', 'Pace', 'pace', ' PACE ', '<br>'], ['Nursing', 'a', 'b', 'c', 'd', 'e']])['columns'];
+    $columns = ItemParser::parse([['Program Name', '', 'Pace', 'pace', ' PACE ', '<br>'], ['Nursing', 'a', 'b', 'c', 'd', 'e']])['columns'];
 
     expect(array_map(static fn (Column $column): array => [$column->key, $column->label], $columns))->toBe([
         ['programname', 'Program Name'], ['column-2', 'Column 2'], ['pace', 'Pace'], ['pace-2', 'pace'], ['pace-3', 'PACE'], ['column-6', 'Column 6'],
@@ -152,49 +167,49 @@ it('names blank headers by position and numbers repeated ones', function (): voi
 });
 
 it('treats only yes-like values in a yes/no column as yes', function (): void {
-    $result = ProgramParser::parse([
+    $result = ItemParser::parse([
         ['Program Name', 'On Campus', 'Online', 'Hybrid'],
         ['A', 'No', 'n/a', ''],
         ['B', 'YES', 'y', '1'],
     ]);
 
-    expect($result['programs'][0]->options)->toBe([])
-        ->and($result['programs'][1]->options)->toBe(['On Campus', 'Online', 'Hybrid']);
+    expect($result['items'][0]->options)->toBe([])
+        ->and($result['items'][1]->options)->toBe(['On Campus', 'Online', 'Hybrid']);
 });
 
 it('accepts every yes-like value in a yes/no column, in any case', function (string $value): void {
-    $result = ProgramParser::parse([['Program Name', 'On Campus'], ['Nursing', $value]]);
+    $result = ItemParser::parse([['Program Name', 'On Campus'], ['Nursing', $value]]);
 
-    expect($result['programs'][0]->options)->toBe(['On Campus']);
+    expect($result['items'][0]->options)->toBe(['On Campus']);
 })->with(['yes', 'Y', 'x', 'TRUE', '1']);
 
 it('lists the yes-like and no-like values', function (): void {
-    expect(ProgramParser::yes_values())->toBe(['yes', 'y', 'x', 'true', '1'])
-        ->and(ProgramParser::no_values())->toBe(['no', 'n', 'false', '0']);
+    expect(ItemParser::yes_values())->toBe(['yes', 'y', 'x', 'true', '1'])
+        ->and(ItemParser::no_values())->toBe(['no', 'n', 'false', '0']);
 });
 
 it('gives a header the template uses its fixed role, whatever the values', function (string $header, string $role): void {
     // Values that on their own would make the column a fact for a filter header, and a filter for any other.
     $cells = $role === 'filter' ? ['1 year', '1 year'] : ['Little Rock', 'Little Rock'];
 
-    expect(ProgramParser::default_role(ProgramParser::normalize_header($header), $cells))->toBe($role);
+    expect(ItemParser::default_role(ItemParser::normalize_header($header), $cells))->toBe($role);
 })->with([
-    ['Program Name', 'name'], ['Program', 'name'], ['Name', 'name'],
-    ['Credential', 'credential'], ['Degree', 'credential'], ['Degree Type', 'credential'], ['Abbreviation', 'credential'],
-    ['College', 'college'], ['School', 'college'],
-    ['Department', 'department'], ['Dept', 'department'],
+    ['Program Name', 'name'], ['Program', 'name'], ['Title', 'name'], ['Name', 'name'],
+    ['Subtitle', 'subtitle'], ['Credential', 'subtitle'], ['Degree', 'subtitle'], ['Degree Type', 'subtitle'], ['Abbreviation', 'subtitle'],
+    ['Group', 'group'], ['Category', 'group'], ['College', 'group'], ['School', 'group'],
+    ['Subgroup', 'subgroup'], ['Subcategory', 'subgroup'], ['Department', 'subgroup'], ['Dept', 'subgroup'],
     ['Program Level', 'filter'], ['Level', 'filter'], ['Levels', 'filter'], ['Program Type', 'filter'], ['Type', 'filter'], ['Format', 'filter'],
     ['Location', 'fact'], ['Locations', 'fact'], ['Campus Location', 'fact'],
     ['On Campus', 'option'], ['Online', 'option'], ['Hybrid', 'option'], ['In person', 'option'],
     ['Description', 'description'], ['Summary', 'description'],
-    ['Program Page URL', 'url'], ['Program Page', 'url'], ['Program URL', 'url'], ['URL', 'url'], ['Link', 'url'],
+    ['Program Page URL', 'url'], ['Program Page', 'url'], ['Program URL', 'url'], ['Page URL', 'url'], ['Page', 'url'], ['URL', 'url'], ['Link', 'url'],
     ['Search Keywords', 'keywords'], ['Keywords', 'keywords'], ['Tags', 'keywords'],
 ]);
 
 it('works out any other column\'s role from its values', function (array $cells, string $role): void {
     // A dataset's rows are untyped to PHPStan; each one here is a list of cell strings.
     /** @var list<string> $cells */
-    expect(ProgramParser::default_role('other', $cells))->toBe($role);
+    expect(ItemParser::default_role('other', $cells))->toBe($role);
 })->with([
     'no values' => [['', ''], 'fact'],
     'only yes and no, in any case' => [['Yes', '', 'NO', 'x', 'n', 'TRUE', 'false', '1', '0', 'y'], 'option'],
@@ -211,29 +226,29 @@ it('works out any other column\'s role from its values', function (array $cells,
 ]);
 
 it('sets the filter limits', function (): void {
-    expect(ProgramParser::filter_max_length())->toBe(40)
-        ->and(ProgramParser::filter_max_choices())->toBe(12);
+    expect(ItemParser::filter_max_length())->toBe(40)
+        ->and(ItemParser::filter_max_choices())->toBe(12);
 });
 
 it('works out a role from visible rows only', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Pace'], ['A', 'Full-time'], ['B', 'Full-time'], ['C', 'Part-time']], [1, 1, 0, 1]);
+    $result = ItemParser::parse([['Program Name', 'Pace'], ['A', 'Full-time'], ['B', 'Full-time'], ['C', 'Part-time']], [1, 1, 0, 1]);
 
-    expect(uamswp_dp_roles($result['columns'])['pace'])->toBe('fact');
+    expect(uamswp_fl_roles($result['columns'])['pace'])->toBe('fact');
 });
 
 it('takes the address from a hyperlink TablePress made out of an Excel link', function (): void {
-    $result = ProgramParser::parse([
+    $result = ItemParser::parse([
         ['Program Name', 'Program Page URL'],
         ['Pharmacy', '<a href="https://pharmacy.uams.edu/pharmd/" title="tip">Pharmacy page</a>'],
     ]);
 
-    expect($result['programs'][0]->url)->toBe('https://pharmacy.uams.edu/pharmd/');
+    expect($result['items'][0]->url)->toBe('https://pharmacy.uams.edu/pharmd/');
 });
 
 it('keeps only http, https and site-relative addresses', function (string $cell, string $expected): void {
-    $result = ProgramParser::parse([['Program Name', 'URL'], ['A', $cell]]);
+    $result = ItemParser::parse([['Program Name', 'URL'], ['A', $cell]]);
 
-    expect($result['programs'][0]->url)->toBe($expected);
+    expect($result['items'][0]->url)->toBe($expected);
 })->with([
     'https' => ['https://uams.edu/', 'https://uams.edu/'],
     'http' => ['http://uams.edu/', 'http://uams.edu/'],
@@ -244,145 +259,145 @@ it('keeps only http, https and site-relative addresses', function (string $cell,
 ]);
 
 it('skips rows TablePress hides and rows with no program name', function (): void {
-    $result = ProgramParser::parse(
+    $result = ItemParser::parse(
         [['Program Name'], ['Shown'], ['Hidden'], [''], ['   ']],
         [1, 1, 0, 1, 1]
     );
 
-    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))->toBe(['Shown']);
+    expect(array_map(static fn (Item $item): string => $item->name, $result['items']))->toBe(['Shown']);
 });
 
 it('reads the header row even when it is hidden in TablePress', function (): void {
-    $result = ProgramParser::parse([['Program Name'], ['Nursing']], [0, 1]);
+    $result = ItemParser::parse([['Program Name'], ['Nursing']], [0, 1]);
 
-    expect($result['programs'])->toHaveCount(1);
+    expect($result['items'])->toHaveCount(1);
 });
 
 it('sorts programs by name, naturally and without regard to case', function (): void {
-    $result = ProgramParser::parse([['Program Name'], ['nursing'], ['Medicine'], ['Physician Assistant Studies'], ['Biostatistics']]);
+    $result = ItemParser::parse([['Program Name'], ['nursing'], ['Medicine'], ['Physician Assistant Studies'], ['Biostatistics']]);
 
-    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))
+    expect(array_map(static fn (Item $item): string => $item->name, $result['items']))
         ->toBe(['Biostatistics', 'Medicine', 'nursing', 'Physician Assistant Studies']);
 });
 
 it('reports a missing program name column', function (array $data): void {
-    expect(ProgramParser::parse($data)['missing'])->toBe(['name']);
+    expect(ItemParser::parse($data)['missing'])->toBe(['name']);
 })->with([
     'empty table' => [[]],
     'no name column' => [[['College', 'Credential'], ['College of Nursing', 'BSN']]],
 ]);
 
 it('returns no columns for an empty table', function (): void {
-    expect(ProgramParser::parse([]))->toBe(['programs' => [], 'columns' => [], 'missing' => ['name']]);
+    expect(ItemParser::parse([]))->toBe(['items' => [], 'columns' => [], 'missing' => ['name']]);
 });
 
 it('decodes entities and strips markup from plain fields but keeps the description as written', function (): void {
-    $result = ProgramParser::parse([
+    $result = ItemParser::parse([
         ['Program Name', 'College', 'Description', 'Subject'],
         ['<strong>Health &amp; Science</strong>', 'College of Health Professions', 'Text with <em>emphasis</em>.', '<em>Health</em> &amp; Behavior'],
     ], [], ['subject' => 'fact']);
 
-    $program = $result['programs'][0];
+    $item = $result['items'][0];
 
-    expect($program->name)->toBe('Health & Science')
-        ->and($program->description)->toBe('Text with <em>emphasis</em>.')
-        ->and($program->values)->toBe(['subject' => ['Health & Behavior']]);
+    expect($item->name)->toBe('Health & Science')
+        ->and($item->description)->toBe('Text with <em>emphasis</em>.')
+        ->and($item->values)->toBe(['subject' => ['Health & Behavior']]);
 });
 
 it('builds the search text from every searchable field, lowercased', function (): void {
-    $result = ProgramParser::parse([
-        uamswp_dp_template_header(),
+    $result = ItemParser::parse([
+        uamswp_fl_template_header(),
         ['Nursing', 'BSN', 'Undergraduate', 'College of Nursing', '', 'Yes', '', '', 'Little Rock', 'Not searched.', '', 'RN, registered nurse'],
     ]);
 
-    expect($result['programs'][0]->search_text())
+    expect($result['items'][0]->search_text())
         ->toBe('nursing (bsn) college of nursing rn, registered nurse undergraduate little rock on campus');
 });
 
 it('ignores cells that are not text or numbers', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Credential', 'Pace'], ['Nursing', ['not', 'a', 'string'], ['x']]], [], ['pace' => 'fact']);
+    $result = ItemParser::parse([['Program Name', 'Credential', 'Pace'], ['Nursing', ['not', 'a', 'string'], ['x']]], [], ['pace' => 'fact']);
 
-    expect($result['programs'][0]->credential)->toBe('')
-        ->and($result['programs'][0]->values)->toBe([]);
+    expect($result['items'][0]->subtitle)->toBe('')
+        ->and($result['items'][0]->values)->toBe([]);
 });
 
 it('normalizes header text', function (): void {
-    expect(ProgramParser::normalize_header(' <b>Program&nbsp;Page URL</b> '))->toBe('programpageurl');
+    expect(ItemParser::normalize_header(' <b>Program&nbsp;Page URL</b> '))->toBe('programpageurl');
 });
 
 it('reads tables whose rows and cells are not keyed from zero', function (): void {
-    $result = ProgramParser::parse(
+    $result = ItemParser::parse(
         [5 => [3 => 'Program Name', 4 => 'Credential'], 6 => [3 => 'Nursing', 4 => 'BSN'], 7 => [3 => 'Hidden', 4 => 'X']],
         [10 => 1, 11 => 1, 12 => 0]
     );
 
-    expect(array_map(static fn (Program $program): string => $program->display_name(), $result['programs']))->toBe(['Nursing (BSN)']);
+    expect(array_map(static fn (Item $item): string => $item->display_name(), $result['items']))->toBe(['Nursing (BSN)']);
 });
 
 it('reads row visibility given as strings', function (): void {
-    $result = ProgramParser::parse([['Program Name'], ['Shown'], ['Hidden']], ['1', '1', '0']);
+    $result = ItemParser::parse([['Program Name'], ['Shown'], ['Hidden']], ['1', '1', '0']);
 
-    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))->toBe(['Shown']);
+    expect(array_map(static fn (Item $item): string => $item->name, $result['items']))->toBe(['Shown']);
 });
 
 it('leaves a field empty when the table has no column for it', function (): void {
-    $program = ProgramParser::parse([['Program Name'], ['Nursing']])['programs'][0];
+    $item = ItemParser::parse([['Program Name'], ['Nursing']])['items'][0];
 
-    expect([$program->credential, $program->college, $program->department, $program->description, $program->keywords])->toBe(['', '', '', '', '']);
+    expect([$item->subtitle, $item->group, $item->subgroup, $item->description, $item->keywords])->toBe(['', '', '', '', '']);
 });
 
 it('reads a short row\'s missing cells as empty when working out a role', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Evening'], ['A', 'Yes'], ['B']]);
+    $result = ItemParser::parse([['Program Name', 'Evening'], ['A', 'Yes'], ['B']]);
 
-    expect(uamswp_dp_roles($result['columns'])['evening'])->toBe('option');
+    expect(uamswp_fl_roles($result['columns'])['evening'])->toBe('option');
 });
 
 it('reads a missing column and a short row as empty', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Credential', 'Program Level', 'Online', 'URL'], ['Nursing']]);
-    $program = $result['programs'][0];
+    $result = ItemParser::parse([['Program Name', 'Credential', 'Program Level', 'Online', 'URL'], ['Nursing']]);
+    $item = $result['items'][0];
 
-    expect($program->credential)->toBe('')
-        ->and($program->values)->toBe([])
-        ->and($program->options)->toBe([])
-        ->and($program->url)->toBe('');
+    expect($item->subtitle)->toBe('')
+        ->and($item->values)->toBe([])
+        ->and($item->options)->toBe([])
+        ->and($item->url)->toBe('');
 });
 
 it('keeps reading after a row with no program name', function (): void {
-    $result = ProgramParser::parse([['Program Name'], ['First'], [''], ['Second']]);
+    $result = ItemParser::parse([['Program Name'], ['First'], [''], ['Second']]);
 
-    expect(array_map(static fn (Program $program): string => $program->name, $result['programs']))->toBe(['First', 'Second']);
+    expect(array_map(static fn (Item $item): string => $item->name, $result['items']))->toBe(['First', 'Second']);
 });
 
 it('uses the first of two name columns, and shows the second as a fact', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Name'], ['First', 'Second']]);
+    $result = ItemParser::parse([['Program Name', 'Name'], ['First', 'Second']]);
 
-    expect($result['programs'][0]->name)->toBe('First')
-        ->and($result['programs'][0]->values)->toBe(['name' => ['Second']]);
+    expect($result['items'][0]->name)->toBe('First')
+        ->and($result['items'][0]->values)->toBe(['name' => ['Second']]);
 });
 
 it('trims the description', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Description'], ['Nursing', "  About it.\n "]]);
+    $result = ItemParser::parse([['Program Name', 'Description'], ['Nursing', "  About it.\n "]]);
 
-    expect($result['programs'][0]->description)->toBe('About it.');
+    expect($result['items'][0]->description)->toBe('About it.');
 });
 
 it('decodes quote entities in plain fields', function (): void {
-    $result = ProgramParser::parse([['Program Name'], ['&quot;Quoted&quot; &#039;single&#039; &apos;html5&apos;']]);
+    $result = ItemParser::parse([['Program Name'], ['&quot;Quoted&quot; &#039;single&#039; &apos;html5&apos;']]);
 
-    expect($result['programs'][0]->name)->toBe('"Quoted" \'single\' \'html5\'');
+    expect($result['items'][0]->name)->toBe('"Quoted" \'single\' \'html5\'');
 });
 
 it('drops empty and repeated items from a list cell', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Program Level'], ['Nursing', 'Graduate,, Certificate; Graduate']]);
+    $result = ItemParser::parse([['Program Name', 'Program Level'], ['Nursing', 'Graduate,, Certificate; Graduate']]);
 
-    expect($result['programs'][0]->values)->toBe(['programlevel' => ['Graduate', 'Certificate']]);
+    expect($result['items'][0]->values)->toBe(['programlevel' => ['Graduate', 'Certificate']]);
 });
 
 it('reads a numeric cell as text', function (): void {
-    $result = ProgramParser::parse([['Program Name', 'Credential'], ['Nursing', 2024]]);
+    $result = ItemParser::parse([['Program Name', 'Credential'], ['Nursing', 2024]]);
 
-    expect($result['programs'][0]->credential)->toBe('2024');
+    expect($result['items'][0]->subtitle)->toBe('2024');
 });
 
 // Boozman: Fay W. Boozman College of Public Health. The rest: normalized headers.
-// cspell:ignore Boozman programpageurl programname programlevel oncampus searchkeywords degreelevel subjectarea lengthoftheprogram nosuchcolumn
+// cspell:ignore Boozman programpageurl pageurl subcategory programname programlevel oncampus searchkeywords degreelevel subjectarea lengthoftheprogram nosuchcolumn

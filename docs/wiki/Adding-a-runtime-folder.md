@@ -7,7 +7,7 @@ Sites install a branch download through WP Pusher, and a server may serve the pl
 ```gitattributes
 /* export-ignore
 /.* export-ignore
-/uamswp-degrees-programs.php -export-ignore
+/uamswp-filtered-list.php -export-ignore
 /uninstall.php -export-ignore
 /readme.txt -export-ignore
 /LICENSE -export-ignore

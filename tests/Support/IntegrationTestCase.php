@@ -6,7 +6,7 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms\Tests\Support;
+namespace UAMSWeb\FilteredList\Tests\Support;
 
 use WP_UnitTest_Factory;
 use WP_UnitTestCase;

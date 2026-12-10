@@ -1,26 +1,26 @@
 <?php
 
 /**
- * One program row, read from a TablePress table.
+ * One item: a row of a TablePress table.
  */
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
-final readonly class Program
+final readonly class Item
 {
     /**
-     * @param  array<string, list<string>>  $values  The program's values in each filter and fact column, keyed by column key. A column with no value for this program is absent.
-     * @param  list<string>  $options  The labels of the yes/no columns this program has a yes in, in column order.
+     * @param  array<string, list<string>>  $values  The item's values in each filter and fact column, keyed by column key. A column with no value for this item is absent.
+     * @param  list<string>  $options  The labels of the yes/no columns this item has a yes in, in column order.
      */
     public function __construct(
         public string $name,
-        public string $credential = '',
-        public string $college = '',
-        public string $department = '',
+        public string $subtitle = '',
+        public string $group = '',
+        public string $subgroup = '',
         public array $values = [],
         public array $options = [],
         public string $description = '',
@@ -33,11 +33,11 @@ final readonly class Program
      */
     public function display_name(): string
     {
-        return $this->credential === '' ? $this->name : $this->name.' ('.$this->credential.')';
+        return $this->subtitle === '' ? $this->name : $this->name.' ('.$this->subtitle.')';
     }
 
     /**
-     * The program's values in one column, or none.
+     * The item's values in one column, or none.
      *
      * @return list<string>
      */
@@ -49,12 +49,12 @@ final readonly class Program
     /**
      * Everything the search box matches against, lowercased, one space between fields.
      *
-     * Each field is already trimmed plain text (ProgramParser), so joining the
+     * Each field is already trimmed plain text (ItemParser), so joining the
      * non-empty ones with single spaces leaves no doubled or edge whitespace.
      */
     public function search_text(): string
     {
-        $parts = [$this->display_name(), $this->college, $this->department, $this->keywords];
+        $parts = [$this->display_name(), $this->group, $this->subgroup, $this->keywords];
 
         foreach ($this->values as $values) {
             $parts[] = implode(' ', $values);

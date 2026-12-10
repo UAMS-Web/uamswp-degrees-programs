@@ -6,12 +6,12 @@
  * Each style is a template in `templates/` that receives the same variables.
  * The plugin ships three. Another style is a new template plus an entry here,
  * or a theme or plugin can add one through the
- * `uamswp_degrees_programs_styles` filter.
+ * `uamswp_filtered_list_styles` filter.
  */
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
@@ -30,7 +30,7 @@ final class Styles
         $builtin = self::builtin();
 
         /**
-         * Filters the display styles the Degrees and Programs block offers.
+         * Filters the display styles the Filtered List block offers.
          *
          * Each entry needs a `label` and the absolute path of its `template`.
          * Entries without both are dropped, and the built-in cards style is
@@ -38,7 +38,7 @@ final class Styles
          *
          * @param  array<string, array{label: string, template: string}>  $styles  Styles keyed by slug.
          */
-        $filtered = apply_filters('uamswp_degrees_programs_styles', $builtin);
+        $filtered = apply_filters('uamswp_filtered_list_styles', $builtin);
 
         return self::valid($filtered) + [self::DEFAULT => $builtin[self::DEFAULT]];
     }
@@ -62,12 +62,12 @@ final class Styles
      */
     private static function builtin(): array
     {
-        $templates = dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/templates/';
+        $templates = dirname(UAMSWP_FILTERED_LIST_FILE).'/templates/';
 
         return [
-            self::DEFAULT => ['label' => __('Cards with filters', 'uamswp-degrees-programs'), 'template' => $templates.'cards.php'],
-            'list' => ['label' => __('Compact list', 'uamswp-degrees-programs'), 'template' => $templates.'list.php'],
-            'table' => ['label' => __('Sortable table', 'uamswp-degrees-programs'), 'template' => $templates.'table.php'],
+            self::DEFAULT => ['label' => __('Cards with filters', 'uamswp-filtered-list'), 'template' => $templates.'cards.php'],
+            'list' => ['label' => __('Compact list', 'uamswp-filtered-list'), 'template' => $templates.'list.php'],
+            'table' => ['label' => __('Sortable table', 'uamswp-filtered-list'), 'template' => $templates.'table.php'],
         ];
     }
 

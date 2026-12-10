@@ -1,7 +1,7 @@
 <?php
 
 /**
- * UAMSWeb\DegreesPrograms\TablePressSource, against the TablePress double.
+ * UAMSWeb\FilteredList\TablePressSource, against the TablePress double.
  *
  * @see includes/TablePressSource.php
  * @see tests/Unit/Doubles/TablePress.php
@@ -10,24 +10,24 @@
 declare(strict_types=1);
 
 use Brain\Monkey\Functions;
-use UAMSWeb\DegreesPrograms\TablePressSource;
+use UAMSWeb\FilteredList\TablePressSource;
 
 require_once __DIR__.'/Doubles/tablepress-helpers.php';
 
 beforeEach(function (): void {
-    uamswp_dp_tablepress_remove();
+    uamswp_fl_tablepress_remove();
     Functions\when('is_wp_error')->alias(static fn (mixed $value): bool => $value instanceof WP_Error);
     Functions\when('__')->returnArg();
 });
 
 afterEach(function (): void {
-    uamswp_dp_tablepress_remove();
+    uamswp_fl_tablepress_remove();
 });
 
 it('reports TablePress unavailable until its table model is loaded', function (): void {
     expect(TablePressSource::is_available())->toBeFalse();
 
-    uamswp_dp_tablepress_install();
+    uamswp_fl_tablepress_install();
 
     expect(TablePressSource::is_available())->toBeTrue();
 });
@@ -37,7 +37,7 @@ it('lists no tables when TablePress is unavailable', function (): void {
 });
 
 it('lists each table by ID and name, loading neither data nor options', function (): void {
-    uamswp_dp_tablepress_install([
+    uamswp_fl_tablepress_install([
         '1' => ['name' => 'Nursing programs', 'data' => [['Program Name']]],
         '2' => ['name' => '   '],
         '3' => new WP_Error,
@@ -50,7 +50,7 @@ it('lists each table by ID and name, loading neither data nor options', function
         ['id' => '2', 'name' => '(no name)'],
         ['id' => '4', 'name' => '(no name)'],
         ['id' => '5', 'name' => '(no name)'],
-    ])->and(uamswp_dp_tablepress_calls())->toBe([
+    ])->and(uamswp_fl_tablepress_calls())->toBe([
         ['load_all', [true, false]],
         ['load', ['1', false, false]],
         ['load', ['2', false, false]],
@@ -61,7 +61,7 @@ it('lists each table by ID and name, loading neither data nor options', function
 });
 
 it('loads a table with its data and row visibility', function (): void {
-    uamswp_dp_tablepress_install([
+    uamswp_fl_tablepress_install([
         '7' => ['name' => 'Programs', 'data' => [['Program Name'], ['Nursing']], 'visibility' => ['rows' => [1, 0], 'columns' => [1]]],
     ]);
 
@@ -69,14 +69,14 @@ it('loads a table with its data and row visibility', function (): void {
         'name' => 'Programs',
         'data' => [['Program Name'], ['Nursing']],
         'rows' => [1, 0],
-    ])->and(uamswp_dp_tablepress_calls())->toBe([
+    ])->and(uamswp_fl_tablepress_calls())->toBe([
         ['table_exists', ['7']],
         ['load', ['7', true, true]],
     ]);
 });
 
 it('fills in a missing name and row visibility', function (array $table): void {
-    uamswp_dp_tablepress_install(['7' => $table]);
+    uamswp_fl_tablepress_install(['7' => $table]);
 
     expect(TablePressSource::load('7'))->toBe(['name' => '', 'data' => [['Program Name']], 'rows' => []]);
 })->with([
@@ -87,10 +87,10 @@ it('fills in a missing name and row visibility', function (array $table): void {
 ]);
 
 it('loads nothing for an empty ID, without asking TablePress', function (): void {
-    uamswp_dp_tablepress_install(['' => ['data' => [['Program Name']]]]);
+    uamswp_fl_tablepress_install(['' => ['data' => [['Program Name']]]]);
 
     expect(TablePressSource::load(''))->toBeNull()
-        ->and(uamswp_dp_tablepress_calls())->toBe([]);
+        ->and(uamswp_fl_tablepress_calls())->toBe([]);
 });
 
 it('loads nothing when TablePress is unavailable', function (): void {
@@ -98,14 +98,14 @@ it('loads nothing when TablePress is unavailable', function (): void {
 });
 
 it('loads nothing for a table that does not exist', function (): void {
-    uamswp_dp_tablepress_install(['1' => ['data' => [['Program Name']]]]);
+    uamswp_fl_tablepress_install(['1' => ['data' => [['Program Name']]]]);
 
     expect(TablePressSource::load('7'))->toBeNull()
-        ->and(uamswp_dp_tablepress_calls())->toBe([['table_exists', ['7']]]);
+        ->and(uamswp_fl_tablepress_calls())->toBe([['table_exists', ['7']]]);
 });
 
 it('loads nothing for a table that fails to load or has no data', function (mixed $table): void {
-    uamswp_dp_tablepress_install(['7' => $table]);
+    uamswp_fl_tablepress_install(['7' => $table]);
 
     expect(TablePressSource::load('7'))->toBeNull();
 })->with([

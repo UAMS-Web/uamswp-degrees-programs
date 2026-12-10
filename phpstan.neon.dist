@@ -18,7 +18,7 @@ parameters:
         - includes
         - templates
         - tests
-        - uamswp-degrees-programs.php
+        - uamswp-filtered-list.php
         - uninstall.php
 
     # The Integration suite's own Composer setup is not this repository's code.
@@ -65,4 +65,4 @@ parameters:
         # downgraded underneath an already-active plugin.
         -
             identifier: if.alwaysFalse
-            path: uamswp-degrees-programs.php
+            path: uamswp-filtered-list.php

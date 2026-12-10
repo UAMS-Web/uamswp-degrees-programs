@@ -1,6 +1,6 @@
-=== UAMSWP Degrees and Programs ===
+=== UAMSWP Filtered List ===
 Contributors: uams
-Tags: degrees, programs, tablepress, block, accessibility
+Tags: tablepress, filter, search, block, accessibility
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -8,11 +8,11 @@ Stable tag: 0.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-A searchable, filterable Degrees and Programs block that reads a TablePress table, in UAMS branding.
+A block that shows any TablePress table as a searchable, filterable list, in UAMS branding.
 
 == Description ==
 
-Adds a Degrees and Programs block. Editors import the Degrees and Programs Excel template, or their own spreadsheet, into TablePress, add the block, and choose the table and a display style. The block settings set what each column does. Visitors can search programs and filter them by college, program level, format or any other column; each program opens a details window with its description and a link to its page.
+Adds a Filtered List block. Editors import a spreadsheet into TablePress (the Filtered List Excel template, or their own), add the block, and choose the table, a display style and what one row is called: program, medication, provider. The block settings set what each column does. Visitors can search the list and filter it by group, level, format or any other column; each item opens a details window with its description and a link to its page.
 
 The block is built to meet WCAG 2.1 AA, and works without JavaScript.
 

@@ -1,20 +1,29 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "uamswp/degrees-programs",
-	"title": "Degrees and Programs",
+	"name": "uamswp/filtered-list",
+	"title": "Filtered List",
 	"category": "widgets",
-	"icon": "welcome-learn-more",
-	"description": "A searchable, filterable list of degrees and programs, read from a TablePress table.",
+	"icon": "filter",
+	"description": "A searchable, filterable list read from a TablePress table: programs, medications, providers, events or anything else in rows.",
 	"keywords": [
-		"programs",
-		"degrees",
-		"academics",
+		"list",
+		"filter",
+		"search",
+		"directory",
 		"tablepress"
 	],
-	"textdomain": "uamswp-degrees-programs",
+	"textdomain": "uamswp-filtered-list",
 	"attributes": {
 		"tableId": {
+			"type": "string",
+			"default": ""
+		},
+		"itemSingular": {
+			"type": "string",
+			"default": ""
+		},
+		"itemPlural": {
 			"type": "string",
 			"default": ""
 		},
@@ -24,7 +33,7 @@
 		},
 		"heading": {
 			"type": "string",
-			"default": "All programs"
+			"default": ""
 		},
 		"headingLevel": {
 			"type": "integer",

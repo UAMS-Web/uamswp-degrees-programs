@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
@@ -46,9 +46,9 @@ final class Module
     public static function backgrounds(): array
     {
         return [
-            'bg-white' => __('White', 'uamswp-degrees-programs'),
-            'bg-gray' => __('Gray', 'uamswp-degrees-programs'),
-            'bg-auto' => __('Auto', 'uamswp-degrees-programs'),
+            'bg-white' => __('White', 'uamswp-filtered-list'),
+            'bg-gray' => __('Gray', 'uamswp-filtered-list'),
+            'bg-auto' => __('Auto', 'uamswp-filtered-list'),
         ];
     }
 
@@ -72,8 +72,8 @@ final class Module
     public static function widths(): array
     {
         return [
-            'wide' => __('Wide (1020px)', 'uamswp-degrees-programs'),
-            'content' => __('Content (630px)', 'uamswp-degrees-programs'),
+            'wide' => __('Wide (1020px)', 'uamswp-filtered-list'),
+            'content' => __('Content (630px)', 'uamswp-filtered-list'),
         ];
     }
 
@@ -86,6 +86,40 @@ final class Module
     }
 
     /**
+     * What the block lists, in the singular and the plural, as visitors read it.
+     *
+     * Set per block ("program" and "programs", "medication" and
+     * "medications"), so the search label reads "Search programs" and the
+     * count "Showing 4 of 37 programs". Either form left empty falls back to
+     * "item" or "items", so a block never shows half a pair.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{singular: string, plural: string}
+     */
+    public static function noun(array $attributes): array
+    {
+        $singular = self::text($attributes['itemSingular'] ?? null);
+        $plural = self::text($attributes['itemPlural'] ?? null);
+
+        if ($singular === '' || $plural === '') {
+            return [
+                'singular' => __('item', 'uamswp-filtered-list'),
+                'plural' => __('items', 'uamswp-filtered-list'),
+            ];
+        }
+
+        return ['singular' => $singular, 'plural' => $plural];
+    }
+
+    /**
+     * The text with its first letter in upper case, for a noun that starts a heading.
+     */
+    public static function capitalize(string $text): string
+    {
+        return mb_strtoupper(mb_substr($text, 0, 1)).mb_substr($text, 1);
+    }
+
+    /**
      * Whether buttons should carry the theme's Bootstrap `btn` classes.
      *
      * True when the UAMS 2020 theme is active, which its
@@ -95,7 +129,7 @@ final class Module
      */
     public static function theme_buttons(): bool
     {
-        return (bool) apply_filters('uamswp_degrees_programs_theme_buttons', function_exists('uams_register_blocks'));
+        return (bool) apply_filters('uamswp_filtered_list_theme_buttons', function_exists('uams_register_blocks'));
     }
 
     /**
@@ -148,7 +182,7 @@ final class Module
         }
 
         /** @var mixed $templates */
-        $templates = apply_filters('uamswp_degrees_programs_allowed_templates', [self::MARKETING_TEMPLATE]);
+        $templates = apply_filters('uamswp_filtered_list_allowed_templates', [self::MARKETING_TEMPLATE]);
 
         if (! is_array($templates) || ! in_array(get_page_template_slug($post), $templates, true)) {
             return $allowed;

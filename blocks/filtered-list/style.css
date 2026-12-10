@@ -1,0 +1,687 @@
+/*
+ * Filtered List block, front end and editor.
+ *
+ * UAMS brand: Cardinal #9D2235 for the accent bars, Base Gray #212121 for
+ * text. Fonts are inherited from the theme (Fira Sans on UAMS sites).
+ * Contrast on white: #9D2235 8.0:1, #212121 16.1:1, #5D5B5C 6.6:1, #1A365C
+ * (focus ring) 12.4:1. Accent bars are decorative.
+ */
+
+.uamswp-fl {
+	--uamswp-fl-cardinal: #9d2235;
+	--uamswp-fl-cardinal-dark: #6c0020;
+	--uamswp-fl-text: #212121;
+	--uamswp-fl-muted: #5d5b5c;
+	--uamswp-fl-border: #c3c1c2;
+	--uamswp-fl-control-border: #5d5b5c;
+	--uamswp-fl-surface: #f5f4f4;
+	--uamswp-fl-focus: #1a365c;
+	--uamswp-fl-accent: var(--uamswp-fl-cardinal);
+	--uamswp-fl-card: #fff;
+	--uamswp-fl-on-accent: #fff;
+	--uamswp-fl-head: var(--uamswp-fl-surface);
+
+	color: var(--uamswp-fl-text);
+}
+
+/*
+ * The block is a UAMS module: with the UAMS 2020 theme, its `uams-module`,
+ * `alignfull` and `bg-*` classes supply the padding, the spacing between
+ * adjacent modules and the background. These fallbacks have no specificity,
+ * so the theme's rules win wherever the theme is active.
+ */
+:where(.uamswp-fl.alignfull) {
+	padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+/*
+ * The background runs full width; the content stops at the theme's wide or
+ * content size, the two widths a Group block offers. WordPress sets both
+ * properties from the theme's theme.json layout; 1020px and 630px are the
+ * UAMS 2020 theme's values, for a theme that sets neither.
+ */
+.uamswp-fl > .container-fluid {
+	max-width: var(--wp--style--global--wide-size, 1020px);
+	margin-right: auto;
+	margin-left: auto;
+}
+
+.uamswp-fl.uamswp-fl--content > .container-fluid {
+	max-width: var(--wp--style--global--content-size, 630px);
+}
+
+.uamswp-fl__surface {
+	color: var(--uamswp-fl-text);
+}
+
+/* Links in the filters and results keep the block's cardinal, whatever the theme's module rules give them. */
+.uamswp-fl.uams-module .uamswp-fl__surface a:not(.btn),
+.uamswp-fl.uams-module .uamswp-fl__surface a:not(.btn):is(:hover, :focus) {
+	color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl.uams-module .uamswp-fl__surface .btn.btn-primary,
+.uamswp-fl.uams-module .uamswp-fl__surface .btn.btn-outline-primary:is(:hover, :focus) {
+	color: #fff;
+}
+
+.uamswp-fl.uams-module .uamswp-fl__surface .btn.btn-outline-primary {
+	color: var(--uamswp-fl-cardinal);
+}
+
+/* On gray, the light gray filter panel and empty state would not stand out. */
+.uamswp-fl.bg-gray .uamswp-fl__filters,
+.uamswp-fl.bg-gray .uamswp-fl__empty {
+	background: #fff;
+}
+
+.uamswp-fl [hidden] {
+	display: none !important;
+}
+
+.uamswp-fl *,
+.uamswp-fl *::before,
+.uamswp-fl *::after {
+	box-sizing: border-box;
+}
+
+.uamswp-fl :focus-visible {
+	outline: 3px solid var(--uamswp-fl-focus);
+	outline-offset: 2px;
+}
+
+.uamswp-fl__visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+:where(.uamswp-fl__heading) {
+	margin: 0 0 1rem;
+}
+
+:where(.uamswp-fl__lead) p {
+	margin: 0 0 1.5rem;
+	font-size: 1.125rem;
+}
+
+/* Filters */
+
+.uamswp-fl__filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: 1.25rem 1.5rem;
+	align-items: start;
+	margin: 0 0 1.5rem;
+	padding: 1.25rem;
+	background: var(--uamswp-fl-surface);
+	border-top: 4px solid var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl__field--search {
+	grid-column: 1 / -1;
+}
+
+.uamswp-fl__field label,
+.uamswp-fl__group legend {
+	display: block;
+	margin: 0 0 0.375rem;
+	padding: 0;
+	font-weight: 700;
+	font-size: 1rem;
+	color: var(--uamswp-fl-text);
+}
+
+.uamswp-fl__field input,
+.uamswp-fl__field select {
+	display: block;
+	width: 100%;
+	min-height: 2.75rem;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	font: inherit;
+	font-size: 1rem;
+	color: #212121;
+	background-color: #fff;
+	border: 1px solid var(--uamswp-fl-control-border);
+	border-radius: 4px;
+}
+
+.uamswp-fl__group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.uamswp-fl__check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.25rem;
+}
+
+.uamswp-fl .uamswp-fl__check input {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0;
+	accent-color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl .uamswp-fl__check label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	margin: 0;
+	font-weight: 400;
+	cursor: pointer;
+}
+
+.uamswp-fl__check .uamswp-fl__icon {
+	color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl__actions {
+	grid-column: 1 / -1;
+}
+
+.uamswp-fl button.uamswp-fl__reset:not(.btn),
+.uamswp-fl a.uamswp-fl__more-link:not(.btn) {
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem;
+	font: inherit;
+	font-weight: 700;
+	color: var(--uamswp-fl-cardinal);
+	background: #fff;
+	border: 2px solid var(--uamswp-fl-cardinal);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.uamswp-fl button.uamswp-fl__reset:not(.btn):hover,
+.uamswp-fl a.uamswp-fl__more-link:not(.btn):is(:hover, :focus) {
+	color: #fff;
+	background: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl__status {
+	margin: 0 0 1rem;
+	font-weight: 700;
+	color: var(--uamswp-fl-muted);
+}
+
+/* Link to more */
+
+:where(.uamswp-fl__more) {
+	margin-top: 2rem;
+	text-align: center;
+}
+
+.uamswp-fl a.uamswp-fl__more-link:not(.btn) {
+	display: inline-block;
+	text-decoration: none;
+}
+
+/* Cards */
+
+.uamswp-fl .uamswp-fl__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+	gap: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.uamswp-fl__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 1.25rem 1.25rem 1.5rem;
+	background: var(--uamswp-fl-card);
+	border: 1px solid var(--uamswp-fl-border);
+	border-top: 6px solid var(--uamswp-fl-accent);
+	transition: box-shadow 0.15s ease;
+}
+
+.uamswp-fl.has-dialog .uamswp-fl__card:hover {
+	box-shadow: 0 4px 14px rgba(33, 33, 33, 0.18);
+}
+
+.uamswp-fl__name {
+	margin: 0;
+	padding: 0 0 0.75rem;
+	font-size: 1.25rem;
+	line-height: 1.3;
+	color: var(--uamswp-fl-cardinal);
+	border-bottom: 1px solid var(--uamswp-fl-border);
+}
+
+.uamswp-fl button.uamswp-fl__open {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	font-weight: inherit;
+	line-height: inherit;
+	text-align: left;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+/* The whole card opens the details window; the button stays the one focusable element. */
+.uamswp-fl button.uamswp-fl__open::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.uamswp-fl__card:hover button.uamswp-fl__open,
+.uamswp-fl button.uamswp-fl__open:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.uamswp-fl__card:has(.uamswp-fl__open:focus-visible) {
+	outline: 3px solid var(--uamswp-fl-focus);
+	outline-offset: 2px;
+}
+
+.uamswp-fl__item-group {
+	margin: 0;
+	font-weight: 700;
+}
+
+.uamswp-fl__item-subgroup {
+	display: block;
+	font-weight: 400;
+	color: var(--uamswp-fl-muted);
+}
+
+.uamswp-fl__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	margin: auto 0 0;
+	padding: 0;
+}
+
+.uamswp-fl .uamswp-fl__fact dt {
+	padding: 0;
+	margin: 0 0 0.125rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--uamswp-fl-muted);
+}
+
+.uamswp-fl .uamswp-fl__fact dd {
+	margin: 0;
+	padding: 0;
+}
+
+.uamswp-fl .uamswp-fl__formats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.875rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.uamswp-fl .uamswp-fl__formats li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin: 0;
+}
+
+.uamswp-fl__icon {
+	flex: none;
+	color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl__description > :first-child {
+	margin-top: 0;
+}
+
+.uamswp-fl__description a {
+	color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl__cta-wrap {
+	margin: 1rem 0 0;
+}
+
+.uamswp-fl__cta:not(.btn) {
+	display: inline-block;
+	padding: 0.75rem 1.25rem;
+	font-weight: 700;
+	color: #fff;
+	text-decoration: none;
+	background: var(--uamswp-fl-cardinal);
+	border-radius: 4px;
+}
+
+.uamswp-fl__cta:not(.btn):hover,
+.uamswp-fl__cta:not(.btn):focus {
+	color: #fff;
+	text-decoration: underline;
+	background: var(--uamswp-fl-cardinal-dark);
+}
+
+/* With the script, details live in the dialog instead of on the card. */
+.uamswp-fl.has-dialog .uamswp-fl__list .uamswp-fl__details {
+	display: none;
+}
+
+.uamswp-fl__empty {
+	padding: 1.5rem;
+	background: var(--uamswp-fl-surface);
+}
+
+.uamswp-fl__empty p {
+	margin: 0 0 1rem;
+}
+
+/* Details window */
+
+.uamswp-fl__dialog {
+	width: min(48rem, calc(100% - 2rem));
+	max-height: calc(100dvh - 2rem);
+	margin: auto;
+	padding: 0;
+	color: var(--uamswp-fl-text);
+	background: #fff;
+	border: 0;
+	border-top: 6px solid var(--uamswp-fl-cardinal);
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.uamswp-fl__dialog::backdrop {
+	background: rgba(33, 33, 33, 0.75);
+}
+
+.uamswp-fl__dialog-inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding: 2rem 2rem 2.25rem;
+}
+
+.uamswp-fl__dialog-title {
+	margin: 0;
+	padding-right: 3rem;
+	font-size: 1.75rem;
+	line-height: 1.25;
+	color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl__dialog-title:focus {
+	outline: none;
+}
+
+.uamswp-fl__dialog-body {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.uamswp-fl__dialog-body .uamswp-fl__facts {
+	margin: 0;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid var(--uamswp-fl-border);
+}
+
+.uamswp-fl button.uamswp-fl__close {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	color: var(--uamswp-fl-text);
+	background: #fff;
+	border: 2px solid transparent;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.uamswp-fl button.uamswp-fl__close:hover {
+	color: var(--uamswp-fl-cardinal);
+	border-color: var(--uamswp-fl-cardinal);
+}
+
+html.uamswp-fl-locked {
+	overflow: hidden;
+}
+
+/* Editor-facing notice, never shown to visitors. */
+.uamswp-fl-notice {
+	padding: 1rem 1.25rem;
+	color: #212121;
+	background: #fff8e5;
+	border-left: 4px solid #a85500;
+}
+
+.uamswp-fl-notice p {
+	margin: 0;
+}
+
+/* Compact rows: the compact list */
+
+.uamswp-fl .uamswp-fl__list--rows {
+	display: block;
+}
+
+.uamswp-fl__row {
+	position: relative;
+	margin: 0;
+	padding: 0.875rem 1rem 0.875rem 1.25rem;
+	background: var(--uamswp-fl-card);
+	border-bottom: 1px solid var(--uamswp-fl-border);
+	border-left: 4px solid var(--uamswp-fl-accent);
+}
+
+.uamswp-fl__list--rows .uamswp-fl__row:first-child {
+	border-top: 1px solid var(--uamswp-fl-border);
+}
+
+.uamswp-fl__row .uamswp-fl__name {
+	padding: 0;
+	font-size: 1.125rem;
+	border-bottom: 0;
+}
+
+.uamswp-fl__summary {
+	margin: 0.25rem 0 0;
+	color: var(--uamswp-fl-muted);
+}
+
+.uamswp-fl__row .uamswp-fl__details {
+	margin-top: 0.75rem;
+}
+
+.uamswp-fl.has-dialog .uamswp-fl__row:hover {
+	background: var(--uamswp-fl-surface);
+}
+
+.uamswp-fl__row:hover button.uamswp-fl__open {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.uamswp-fl__row:has(.uamswp-fl__open:focus-visible) {
+	outline: 3px solid var(--uamswp-fl-focus);
+	outline-offset: 2px;
+}
+
+/* Sortable table */
+
+/* The table stacks by the width it has, not the window's: a theme's content column is often narrower than the screen. */
+.uamswp-fl__table-wrap {
+	container-type: inline-size;
+	overflow-x: auto;
+}
+
+.uamswp-fl__table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--uamswp-fl-card);
+}
+
+.uamswp-fl__table th,
+.uamswp-fl__table td {
+	padding: 0.75rem;
+	text-align: left;
+	vertical-align: top;
+	border-bottom: 1px solid var(--uamswp-fl-border);
+}
+
+.uamswp-fl__table thead th {
+	padding: 0;
+	background: var(--uamswp-fl-head);
+	border-bottom: 2px solid var(--uamswp-fl-control-border);
+}
+
+.uamswp-fl__table tbody th {
+	font-weight: 700;
+}
+
+.uamswp-fl__table tbody th a {
+	color: var(--uamswp-fl-cardinal);
+}
+
+.uamswp-fl button.uamswp-fl__sort {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	width: 100%;
+	min-height: 2.75rem;
+	margin: 0;
+	padding: 0.75rem;
+	font: inherit;
+	font-weight: 700;
+	text-align: left;
+	color: var(--uamswp-fl-text);
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+}
+
+.uamswp-fl button.uamswp-fl__sort:hover {
+	text-decoration: underline;
+}
+
+.uamswp-fl__sort-icon {
+	flex: none;
+	color: var(--uamswp-fl-muted);
+}
+
+/* One icon shows at a time: both arrows unsorted, then the arrow for the order. */
+.uamswp-fl__sort-icon--asc,
+.uamswp-fl__sort-icon--desc,
+.uamswp-fl__table th[aria-sort] .uamswp-fl__sort-icon--none {
+	display: none;
+}
+
+.uamswp-fl__table th[aria-sort="ascending"] .uamswp-fl__sort-icon--asc,
+.uamswp-fl__table th[aria-sort="descending"] .uamswp-fl__sort-icon--desc {
+	display: block;
+	color: var(--uamswp-fl-cardinal);
+}
+
+/* Below 48em of block width each row stacks, its cells labeled by their column. */
+@container (max-width: 48em) {
+	/* Every cell carries its column's label here, so the header row, and its sort buttons, go: a hidden button that takes focus would be invisible. */
+	.uamswp-fl__table thead {
+		display: none;
+	}
+
+	.uamswp-fl__table,
+	.uamswp-fl__table tbody,
+	.uamswp-fl__table tr,
+	.uamswp-fl__table th,
+	.uamswp-fl__table td {
+		display: block;
+	}
+
+	.uamswp-fl__table tbody tr {
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--uamswp-fl-border);
+		border-top: 4px solid var(--uamswp-fl-cardinal);
+		margin-bottom: 1rem;
+	}
+
+	.uamswp-fl__table tbody th,
+	.uamswp-fl__table tbody td {
+		padding: 0.25rem 0;
+		border: 0;
+	}
+
+	.uamswp-fl__table tbody td::before {
+		content: attr(data-label) ": ";
+		font-weight: 700;
+		color: var(--uamswp-fl-muted);
+	}
+
+	.uamswp-fl__table tbody td:empty {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.uamswp-fl__card {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.uamswp-fl__card,
+	.uamswp-fl__dialog {
+		border-top-color: CanvasText;
+	}
+
+	.uamswp-fl__row {
+		border-left-color: CanvasText;
+	}
+
+	.uamswp-fl__table th[aria-sort] .uamswp-fl__sort-icon {
+		color: CanvasText !important;
+	}
+
+	.uamswp-fl__icon {
+		color: CanvasText;
+	}
+}
+
+@media print {
+	.uamswp-fl__filters,
+	.uamswp-fl__dialog {
+		display: none !important;
+	}
+
+	.uamswp-fl.has-dialog .uamswp-fl__list .uamswp-fl__details {
+		display: block;
+	}
+}

@@ -1,9 +1,9 @@
 /**
- * Degrees and Programs block: filtering and the details window.
+ * Filtered List block: filtering and the details window.
  *
  * Plain JavaScript with no dependencies and no build step. Progressive
  * enhancement: without this script every card already shows its description
- * and program page link. With it, the filter form appears, each card's name
+ * and page link. With it, the filter form appears, each card's name
  * becomes a button that opens a native <dialog>, and the list filters as the
  * visitor types or checks a box.
  *
@@ -46,10 +46,10 @@
 	}
 
 	function init( root ) {
-		if ( root.dataset.dpReady ) {
+		if ( root.dataset.flReady ) {
 			return;
 		}
-		root.dataset.dpReady = '1';
+		root.dataset.flReady = '1';
 
 		var strings = {};
 		try {
@@ -58,17 +58,17 @@
 			strings = {};
 		}
 
-		var form = root.querySelector( '[data-dp-filters]' );
-		var search = root.querySelector( '[data-dp-search]' );
-		var groups = root.querySelectorAll( '[data-dp-group]' );
-		var status = root.querySelector( '[data-dp-status]' );
-		var empty = root.querySelector( '[data-dp-empty]' );
-		var cards = root.querySelectorAll( '[data-dp-card]' );
-		var sections = root.querySelectorAll( '[data-dp-section]' );
-		var table = root.querySelector( '[data-dp-table]' );
-		var dialog = root.querySelector( '[data-dp-dialog]' );
-		var dialogTitle = root.querySelector( '[data-dp-dialog-title]' );
-		var dialogBody = root.querySelector( '[data-dp-dialog-body]' );
+		var form = root.querySelector( '[data-fl-filters]' );
+		var search = root.querySelector( '[data-fl-search]' );
+		var groups = root.querySelectorAll( '[data-fl-group]' );
+		var status = root.querySelector( '[data-fl-status]' );
+		var empty = root.querySelector( '[data-fl-empty]' );
+		var cards = root.querySelectorAll( '[data-fl-card]' );
+		var sections = root.querySelectorAll( '[data-fl-section]' );
+		var table = root.querySelector( '[data-fl-table]' );
+		var dialog = root.querySelector( '[data-fl-dialog]' );
+		var dialogTitle = root.querySelector( '[data-fl-dialog-title]' );
+		var dialogBody = root.querySelector( '[data-fl-dialog-body]' );
 		var opener = null;
 		var statusTimer = null;
 		var supportsDialog = dialog && typeof dialog.showModal === 'function';
@@ -85,15 +85,15 @@
 		/* Cards: the name becomes the button that opens the details window. */
 		if ( supportsDialog ) {
 			each( cards, function ( card ) {
-				var heading = card.querySelector( '[data-dp-name]' );
-				// A table row links to its program page and has no details window.
+				var heading = card.querySelector( '[data-fl-name]' );
+				// A table row links to its page and has no details window.
 				if ( ! heading ) {
 					return;
 				}
 				var button = document.createElement( 'button' );
 				button.type = 'button';
 				// has-background and has-text-color tell WordPress themes not to restyle the button.
-				button.className = 'uamswp-dp__open has-background has-text-color';
+				button.className = 'uamswp-fl__open has-background has-text-color';
 				button.setAttribute( 'aria-haspopup', 'dialog' );
 				button.textContent = heading.textContent;
 				heading.textContent = '';
@@ -110,31 +110,31 @@
 				}
 			} );
 			dialog.addEventListener( 'close', function () {
-				document.documentElement.classList.remove( 'uamswp-dp-locked' );
+				document.documentElement.classList.remove( 'uamswp-fl-locked' );
 				dialogBody.innerHTML = '';
 				if ( opener && document.contains( opener ) ) {
 					opener.focus();
 				}
 				opener = null;
 			} );
-			root.querySelector( '[data-dp-close]' ).addEventListener( 'click', function () {
+			root.querySelector( '[data-fl-close]' ).addEventListener( 'click', function () {
 				dialog.close();
 			} );
 		}
 
 		function openDialog( card, button ) {
-			var name = card.querySelector( '[data-dp-name]' ).textContent;
-			var college = card.querySelector( '.uamswp-dp__college' );
-			var facts = card.querySelector( '[data-dp-facts]' );
-			var details = card.querySelector( '[data-dp-details]' );
+			var name = card.querySelector( '[data-fl-name]' ).textContent;
+			var group = card.querySelector( '.uamswp-fl__item-group' );
+			var facts = card.querySelector( '[data-fl-facts]' );
+			var details = card.querySelector( '[data-fl-details]' );
 
 			dialogTitle.textContent = name;
 			dialogBody.innerHTML = '';
-			[ college, facts, details ].forEach( function ( part ) {
+			[ group, facts, details ].forEach( function ( part ) {
 				if ( part ) {
 					var copy = part.cloneNode( true );
-					copy.removeAttribute( 'data-dp-details' );
-					copy.removeAttribute( 'data-dp-facts' );
+					copy.removeAttribute( 'data-fl-details' );
+					copy.removeAttribute( 'data-fl-facts' );
 					// The compact rows keep these parts hidden for the window to show.
 					copy.hidden = false;
 					dialogBody.appendChild( copy );
@@ -142,9 +142,9 @@
 			} );
 
 			opener = button;
-			document.documentElement.classList.add( 'uamswp-dp-locked' );
+			document.documentElement.classList.add( 'uamswp-fl-locked' );
 			dialog.showModal();
-			// Start at the program name, so a screen reader reads the window from the top.
+			// Start at the item's name, so a screen reader reads the window from the top.
 			dialogTitle.focus();
 		}
 
@@ -156,7 +156,7 @@
 			each( groups, function ( group ) {
 				var values = chosenValues( group );
 				if ( values.length ) {
-					chosen.push( { attribute: 'data-dp-g-' + group.dataset.dpGroup, values: values } );
+					chosen.push( { attribute: 'data-fl-g-' + group.dataset.flGroup, values: values } );
 				}
 			} );
 			var shown = 0;
@@ -185,10 +185,10 @@
 				empty.hidden = shown !== 0;
 			}
 
-			// A section (`data-dp-section`) with no matching program hides, and so does its jump link.
+			// A section (`data-fl-section`) with no matching item hides, and so does its jump link.
 			each( sections, function ( section ) {
-				section.hidden = ! section.querySelector( '[data-dp-card]:not([hidden])' );
-				var jump = root.querySelector( '[data-dp-jump="' + section.id + '"]' );
+				section.hidden = ! section.querySelector( '[data-fl-card]:not([hidden])' );
+				var jump = root.querySelector( '[data-fl-jump="' + section.id + '"]' );
 				if ( jump ) {
 					jump.hidden = section.hidden;
 				}
@@ -229,10 +229,10 @@
 		/* Table: each column header's button sorts the rows by that column. */
 		if ( table ) {
 			var body = table.tBodies[ 0 ];
-			each( table.querySelectorAll( '[data-dp-sort]' ), function ( button ) {
+			each( table.querySelectorAll( '[data-fl-sort]' ), function ( button ) {
 				button.addEventListener( 'click', function () {
 					var header = button.closest( 'th' );
-					var column = parseInt( button.dataset.dpSort, 10 );
+					var column = parseInt( button.dataset.flSort, 10 );
 					var ascending = header.getAttribute( 'aria-sort' ) !== 'ascending';
 					var rows = Array.prototype.slice.call( body.rows );
 					rows.sort( function ( a, b ) {
@@ -250,7 +250,7 @@
 			} );
 		}
 
-		var emptyReset = root.querySelector( '[data-dp-reset]' );
+		var emptyReset = root.querySelector( '[data-fl-reset]' );
 		if ( emptyReset && form ) {
 			emptyReset.addEventListener( 'click', function () {
 				form.reset();
@@ -262,7 +262,7 @@
 	}
 
 	function start() {
-		each( document.querySelectorAll( '[data-uamswp-dp]' ), init );
+		each( document.querySelectorAll( '[data-uamswp-fl]' ), init );
 	}
 
 	if ( document.readyState === 'loading' ) {

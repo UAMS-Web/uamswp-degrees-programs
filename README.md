@@ -1,6 +1,6 @@
-# UAMSWP Degrees and Programs
+# UAMSWP Filtered List
 
-A WordPress block that shows a Degrees and Programs list from a TablePress table, in UAMS branding. Editors fill in an Excel template (or use their own spreadsheet), import it into TablePress, add the **Degrees and Programs** block to a page, and choose the table and a display style. Every column shows, and the block settings set which columns are filters. Visitors get program cards they can search and filter by college, program level, format or any other column, and each card opens a details window with a description and a link to the program's page.
+A WordPress block that shows any TablePress table as a searchable, filterable list, in UAMS branding: degree programs, $4 medications, providers, events. Editors fill in an Excel template (or use their own spreadsheet), import it into TablePress, add the **Filtered List** block to a page, and choose the table, a display style and what one row is called. Every column shows, and the block settings set which columns are filters. Visitors search and filter the list in the block's own words ("Search medications", "Showing 4 of 37 medications"), and each card opens a details window with a description and a link to the item's page.
 
 The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com/UAMS-Web/wordpress-plugin-template) and targets WCAG 2.1 AA. Long-form documentation is in the wiki, published from [`docs/wiki/`](docs/wiki/Home.md).
 
@@ -11,21 +11,21 @@ The plugin is built from [UAMS-Web/wordpress-plugin-template](https://github.com
 
 ## Use it
 
-1. Fill in `UAMS Degrees and Programs Template.xlsx` ([The Excel template](docs/wiki/The-Excel-template.md)) and save it with the Programs sheet selected.
+1. Fill in `UAMS Filtered List Template.xlsx` ([The Excel template](docs/wiki/The-Excel-template.md)) and save it with the List sheet selected.
 2. Import it in **TablePress > Import a Table**.
-3. Add the **Degrees and Programs** block to a page and choose the table. [Using the block](docs/wiki/Using-the-block.md) covers the settings and updating programs later.
+3. Add the **Filtered List** block to a page and choose the table. [Using the block](docs/wiki/Using-the-block.md) covers the settings and updating the list later.
 
 ## What is in it
 
 | Path | Purpose |
 | --- | --- |
-| `uamswp-degrees-programs.php` | The main file: plugin header (with `Requires Plugins: tablepress`), guards, boot. |
+| `uamswp-filtered-list.php` | The main file: plugin header (with `Requires Plugins: tablepress`), guards, boot. |
 | `includes/Block.php` | Registers the block, hands the editor the table list, and renders the block on the server. |
-| `includes/ProgramParser.php` | Turns a table's cells into `Program` objects by header name. Pure PHP, fully unit tested. |
+| `includes/ItemParser.php` | Turns a table's cells into `Item` objects by header name. Pure PHP, fully unit tested. |
 | `includes/TablePressSource.php` | Reads tables through `TablePress::$model_table`. |
-| `includes/Styles.php` | The display styles, extendable through the `uamswp_degrees_programs_styles` filter. |
+| `includes/Styles.php` | The display styles, extendable through the `uamswp_filtered_list_styles` filter. |
 | `templates/cards.php` | The one display style so far: cards with filters and a details window. |
-| `blocks/degrees-programs/` | `block.json`, the editor script, the front-end script and the styles. Plain JavaScript with no build step, because sites deploy a branch. |
+| `blocks/filtered-list/` | `block.json`, the editor script, the front-end script and the styles. Plain JavaScript with no build step, because sites deploy a branch. |
 | `tests/Unit/` | Pest and Brain Monkey: no WordPress, no database. |
 
 The block is dynamic: the page saves only the block's settings, and the markup is built from the table on every request, so a table update shows without editing the page.
@@ -50,7 +50,7 @@ LINT_PHP=/path/to/php8.2 composer lint:floor   # parse shipped files on the floo
 
 It boots WordPress through `wp-phpunit` and **drops and rebuilds every table in its test database**.
 
-1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uamswp_degrees_programs_tests'`.
+1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uamswp_filtered_list_tests'`.
 2. Check the plugin out inside a WordPress install (`wp-content/plugins/<slug>`), or point `WP_TESTS_ABSPATH` at a core copy: `wp core download --path=/tmp/wordpress --version=7.0.8`.
 3. Run `composer test:integration`. Set `WP_MULTISITE=1` to run it as a multisite. `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`, `WP_TESTS_DB_PASSWORD` and `WP_TESTS_DB_HOST` override the defaults. The bootstrap refuses to run against the install's own database.
 

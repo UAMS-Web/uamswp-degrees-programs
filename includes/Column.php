@@ -6,23 +6,23 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
 final readonly class Column
 {
-    /** The program's name. A table needs one column with this role. */
+    /** The item's name. A table needs one column with this role. */
     public const NAME = 'name';
 
-    /** The degree or credential, shown after the name: "Nursing (BSN)". */
-    public const CREDENTIAL = 'credential';
+    /** A short subtitle, shown after the name: "Nursing (BSN)". */
+    public const SUBTITLE = 'subtitle';
 
-    /** The college: shown under the name, offered as a dropdown filter, and used for the card's accent color. */
-    public const COLLEGE = 'college';
+    /** The group: shown under the name and offered as a dropdown filter. */
+    public const GROUP = 'group';
 
-    /** The department, shown after the college. */
-    public const DEPARTMENT = 'department';
+    /** The subgroup, shown after the group. */
+    public const SUBGROUP = 'subgroup';
 
     /** A filter group built from the column's values, which the card also shows. */
     public const FILTER = 'filter';
@@ -36,7 +36,7 @@ final readonly class Column
     /** The description in the details window. */
     public const DESCRIPTION = 'description';
 
-    /** The program page address. */
+    /** The address of the item's page. */
     public const URL = 'url';
 
     /** Extra words the search box matches; never shown. */
@@ -67,7 +67,7 @@ final readonly class Column
      */
     public static function roles(): array
     {
-        return [self::NAME, self::CREDENTIAL, self::COLLEGE, self::DEPARTMENT, self::FILTER, self::FACT, self::OPTION, self::DESCRIPTION, self::URL, self::KEYWORDS, self::HIDDEN];
+        return [self::NAME, self::SUBTITLE, self::GROUP, self::SUBGROUP, self::FILTER, self::FACT, self::OPTION, self::DESCRIPTION, self::URL, self::KEYWORDS, self::HIDDEN];
     }
 
     /**
@@ -77,6 +77,6 @@ final readonly class Column
      */
     public static function single_roles(): array
     {
-        return [self::NAME, self::CREDENTIAL, self::COLLEGE, self::DEPARTMENT, self::DESCRIPTION, self::URL, self::KEYWORDS];
+        return [self::NAME, self::SUBTITLE, self::GROUP, self::SUBGROUP, self::DESCRIPTION, self::URL, self::KEYWORDS];
     }
 }

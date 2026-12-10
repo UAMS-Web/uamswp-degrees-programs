@@ -3,20 +3,20 @@
 /**
  * The REST route the editor's Columns panel reads a table's columns from.
  *
- * GET /wp-json/uamswp-degrees-programs/v1/tables/{id}/columns returns each
+ * GET /wp-json/uamswp-filtered-list/v1/tables/{id}/columns returns each
  * column's key, header text and default role, for people who can edit posts.
  */
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
 final class Rest
 {
     /** The route namespace. */
-    public const NAMESPACE = 'uamswp-degrees-programs/v1';
+    public const NAMESPACE = 'uamswp-filtered-list/v1';
 
     /**
      * Register the route.
@@ -50,10 +50,10 @@ final class Rest
         $table = is_string($id) ? TablePressSource::load($id) : null;
 
         if ($table === null) {
-            return new \WP_Error('uamswp_dp_no_table', __('That TablePress table could not be loaded.', 'uamswp-degrees-programs'), ['status' => 404]);
+            return new \WP_Error('uamswp_fl_no_table', __('That TablePress table could not be loaded.', 'uamswp-filtered-list'), ['status' => 404]);
         }
 
-        $columns = ProgramParser::parse($table['data'], $table['rows'])['columns'];
+        $columns = ItemParser::parse($table['data'], $table['rows'])['columns'];
 
         return [
             'columns' => array_map(static fn (Column $column): array => ['key' => $column->key, 'label' => $column->label, 'role' => $column->role], $columns),

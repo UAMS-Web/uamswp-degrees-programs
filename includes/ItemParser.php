@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Turns a TablePress table's cells into columns with roles, and Program objects.
+ * Turns a TablePress table's cells into columns with roles, and Item objects.
  *
  * Pure PHP with no WordPress calls, so the Unit suite covers it whole. The
  * first row is the header. Every column gets a role: the role an editor chose
@@ -16,11 +16,11 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
-final class ProgramParser
+final class ItemParser
 {
     /**
      * Header spellings with a fixed default role, already normalized (lowercase letters and digits only).
@@ -33,15 +33,15 @@ final class ProgramParser
     public static function headers(): array
     {
         return [
-            Column::NAME => ['programname', 'program', 'name'],
-            Column::CREDENTIAL => ['credential', 'degree', 'degreetype', 'abbreviation'],
-            Column::COLLEGE => ['college', 'school'],
-            Column::DEPARTMENT => ['department', 'dept'],
+            Column::NAME => ['name', 'title', 'programname', 'program'],
+            Column::SUBTITLE => ['subtitle', 'credential', 'degree', 'degreetype', 'abbreviation'],
+            Column::GROUP => ['group', 'category', 'college', 'school'],
+            Column::SUBGROUP => ['subgroup', 'subcategory', 'department', 'dept'],
             Column::FILTER => ['programlevel', 'level', 'levels', 'programtype', 'type', 'format'],
             Column::FACT => ['location', 'locations', 'campuslocation'],
             Column::OPTION => ['oncampus', 'online', 'hybrid', 'inperson'],
             Column::DESCRIPTION => ['description', 'summary'],
-            Column::URL => ['programpageurl', 'programpage', 'programurl', 'url', 'link'],
+            Column::URL => ['pageurl', 'page', 'url', 'link', 'programpageurl', 'programpage', 'programurl'],
             Column::KEYWORDS => ['searchkeywords', 'keywords', 'tags'],
         ];
     }
@@ -87,19 +87,19 @@ final class ProgramParser
     }
 
     /**
-     * Read the columns and programs out of a table.
+     * Read the columns and items out of a table.
      *
      * @param  array<int, array<int, mixed>>  $data  The table's cells, row by row, header first.
      * @param  array<int, int|string>  $row_visibility  TablePress' row visibility, 1 shown and 0 hidden, same order as $data.
      * @param  array<array-key, mixed>  $roles  Roles an editor chose, keyed by column key. Unknown keys and roles are ignored.
-     * @return array{programs: list<Program>, columns: list<Column>, missing: list<string>} The programs in alphabetical order, every column with its role, and the required roles no column holds.
+     * @return array{items: list<Item>, columns: list<Column>, missing: list<string>} The items in alphabetical order, every column with its role, and the required roles no column holds.
      */
     public static function parse(array $data, array $row_visibility = [], array $roles = []): array
     {
         $rows = array_values($data);
 
         if ($rows === []) {
-            return ['programs' => [], 'columns' => [], 'missing' => [Column::NAME]];
+            return ['items' => [], 'columns' => [], 'missing' => [Column::NAME]];
         }
 
         $visibility = array_values($row_visibility);
@@ -120,10 +120,10 @@ final class ProgramParser
         }
 
         if (! isset($by_role[Column::NAME])) {
-            return ['programs' => [], 'columns' => $columns, 'missing' => [Column::NAME]];
+            return ['items' => [], 'columns' => $columns, 'missing' => [Column::NAME]];
         }
 
-        $programs = [];
+        $items = [];
 
         foreach ($body as $row) {
             $cell = static fn (string $role): string => isset($by_role[$role]) ? self::to_string($row[$by_role[$role]->index] ?? '') : '';
@@ -146,11 +146,11 @@ final class ProgramParser
                 }
             }
 
-            $programs[] = new Program(
+            $items[] = new Item(
                 name: $name,
-                credential: self::plain($cell(Column::CREDENTIAL)),
-                college: self::plain($cell(Column::COLLEGE)),
-                department: self::plain($cell(Column::DEPARTMENT)),
+                subtitle: self::plain($cell(Column::SUBTITLE)),
+                group: self::plain($cell(Column::GROUP)),
+                subgroup: self::plain($cell(Column::SUBGROUP)),
                 values: $values,
                 options: $options,
                 description: trim($cell(Column::DESCRIPTION)),
@@ -159,9 +159,9 @@ final class ProgramParser
             );
         }
 
-        usort($programs, static fn (Program $a, Program $b): int => strnatcasecmp($a->display_name(), $b->display_name()));
+        usort($items, static fn (Item $a, Item $b): int => strnatcasecmp($a->display_name(), $b->display_name()));
 
-        return ['programs' => $programs, 'columns' => $columns, 'missing' => []];
+        return ['items' => $items, 'columns' => $columns, 'missing' => []];
     }
 
     /**
@@ -206,16 +206,16 @@ final class ProgramParser
             return Column::OPTION;
         }
 
-        $items = array_merge(...array_map(self::split(...), $filled));
-        $distinct = array_unique($items);
+        $values = array_merge(...array_map(self::split(...), $filled));
+        $distinct = array_unique($values);
 
-        foreach ($distinct as $item) {
-            if (mb_strlen($item) >= self::filter_max_length() || preg_match('/\d/', $item) === 1) {
+        foreach ($distinct as $value) {
+            if (mb_strlen($value) >= self::filter_max_length() || preg_match('/\d/', $value) === 1) {
                 return Column::FACT;
             }
         }
 
-        return count($distinct) <= self::filter_max_choices() && count($distinct) < count($items) ? Column::FILTER : Column::FACT;
+        return count($distinct) <= self::filter_max_choices() && count($distinct) < count($values) ? Column::FILTER : Column::FACT;
     }
 
     /**
@@ -325,4 +325,4 @@ final class ProgramParser
 }
 
 // The normalized header spellings: column names from the Excel template with case, spaces and punctuation removed.
-// cspell:ignore programname degreetype programlevel programtype oncampus inperson campuslocation programpageurl programpage programurl searchkeywords
+// cspell:ignore programname degreetype programlevel programtype oncampus inperson campuslocation programpageurl programpage programurl searchkeywords pageurl subcategory

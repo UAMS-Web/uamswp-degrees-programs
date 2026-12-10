@@ -22,9 +22,9 @@ defined('ABSPATH') || exit;
 /**
  * The file a plugin class lives in, under $base, or null for a class outside the plugin's namespace.
  */
-function uamswp_degrees_programs_class_file(string $class, string $base = __DIR__): ?string
+function uamswp_filtered_list_class_file(string $class, string $base = __DIR__): ?string
 {
-    $prefix = 'UAMSWeb\\DegreesPrograms\\';
+    $prefix = 'UAMSWeb\\FilteredList\\';
 
     if (! str_starts_with($class, $prefix)) {
         return null;
@@ -36,9 +36,9 @@ function uamswp_degrees_programs_class_file(string $class, string $base = __DIR_
 /**
  * Load a plugin class from under $base. Returns whether a file was loaded.
  */
-function uamswp_degrees_programs_load_class(string $class, string $base = __DIR__): bool
+function uamswp_filtered_list_load_class(string $class, string $base = __DIR__): bool
 {
-    $file = uamswp_degrees_programs_class_file($class, $base);
+    $file = uamswp_filtered_list_class_file($class, $base);
 
     if ($file === null || ! is_readable($file)) {
         return false;

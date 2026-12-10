@@ -1,5 +1,5 @@
 {
-    "name": "uams-web/uamswp-degrees-programs",
+    "name": "uams-web/uamswp-filtered-list",
     "description": "The starting point for a UAMS-Web WordPress plugin.",
     "type": "wordpress-plugin",
     "license": "GPL-3.0-or-later",
@@ -19,8 +19,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "UAMSWeb\\DegreesPrograms\\": "includes/",
-            "UAMSWeb\\DegreesPrograms\\Tests\\": "tests/"
+            "UAMSWeb\\FilteredList\\": "includes/",
+            "UAMSWeb\\FilteredList\\Tests\\": "tests/"
         }
     },
     "config": {

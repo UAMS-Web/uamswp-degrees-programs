@@ -14,17 +14,17 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
 /**
  * Delete the plugin's options from the current site.
  */
-function uamswp_degrees_programs_remove_site_data(): void
+function uamswp_filtered_list_remove_site_data(): void
 {
-    delete_option('uamswp_degrees_programs_version');
+    delete_option('uamswp_filtered_list_version');
 }
 
 if (is_multisite()) {
-    foreach (get_sites(['number' => 0]) as $uamswp_degrees_programs_site) {
-        switch_to_blog((int) $uamswp_degrees_programs_site->blog_id);
-        uamswp_degrees_programs_remove_site_data();
+    foreach (get_sites(['number' => 0]) as $uamswp_filtered_list_site) {
+        switch_to_blog((int) $uamswp_filtered_list_site->blog_id);
+        uamswp_filtered_list_remove_site_data();
         restore_current_blog();
     }
 } else {
-    uamswp_degrees_programs_remove_site_data();
+    uamswp_filtered_list_remove_site_data();
 }

@@ -6,6 +6,6 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms\Fixture;
+namespace UAMSWeb\FilteredList\Fixture;
 
 final class AutoloadProbe {}

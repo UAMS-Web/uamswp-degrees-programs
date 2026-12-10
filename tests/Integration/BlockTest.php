@@ -9,11 +9,11 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms\Tests\Integration;
+namespace UAMSWeb\FilteredList\Tests\Integration;
 
-use UAMSWeb\DegreesPrograms\Block;
-use UAMSWeb\DegreesPrograms\Module;
-use UAMSWeb\DegreesPrograms\Tests\Support\IntegrationTestCase;
+use UAMSWeb\FilteredList\Block;
+use UAMSWeb\FilteredList\Module;
+use UAMSWeb\FilteredList\Tests\Support\IntegrationTestCase;
 use WP_Block_Editor_Context;
 use WP_Block_Type_Registry;
 
@@ -32,7 +32,7 @@ final class BlockTest extends IntegrationTestCase
 
     public function test_the_main_file_registers_the_plugin_autoloader(): void
     {
-        $main = dirname(__DIR__, 2).'/uamswp-degrees-programs.php';
+        $main = dirname(__DIR__, 2).'/uamswp-filtered-list.php';
         $registered = array_filter(
             spl_autoload_functions(),
             static fn (mixed $loader): bool => $loader instanceof \Closure
@@ -40,7 +40,7 @@ final class BlockTest extends IntegrationTestCase
         );
 
         $this->assertCount(1, $registered);
-        $this->assertTrue(function_exists('uamswp_degrees_programs_load_class'));
+        $this->assertTrue(function_exists('uamswp_filtered_list_load_class'));
     }
 
     public function test_an_editor_sees_why_the_block_is_empty_when_tablepress_is_missing(): void

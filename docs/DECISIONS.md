@@ -213,3 +213,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Keeping the panel styles' code and CSS unused, so the vivid colors could return without a rebuild: the owner chose removal, and Darker shade is rebuilt if vivid colors come back. Keeping the removed values as hidden options for blocks already saved with them: the fallbacks render those blocks with an offered choice instead.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/21
+
+## 2026-12-10 The block becomes Filtered List, for any table, in the block's own words (#29)
+
+**Decision.** The plugin, block and repository are renamed from Degrees and Programs to Filtered List (`uamswp/filtered-list`, `uamswp-filtered-list`, `UAMSWeb\FilteredList`, the `uamswp_filtered_list_` hooks, the `uamswp-fl` CSS prefix and `data-fl-` attributes), and `Program` and `ProgramParser` become `Item` and `ItemParser`. Two block settings, `itemSingular` and `itemPlural`, name what one row is ("medication") and several are ("medications"); every count, label and message a visitor reads uses them, and the hidden fallback heading is the capitalized plural. With either one empty the block says "item" and "items". The column roles become Name, Subtitle, Group, Subgroup and Page link; the header spellings of the earlier templates keep their roles, and Title, Category, Subcategory and Page join them. The Options group's default name is Options. Every card takes the cardinal accent, filter choices sort alphabetically, and the Excel template's columns are named generally. The heading's default is empty, so a new block asks for one. No migration is written: the block was on no live page, only on test pages.
+
+**Why.** The block reads any TablePress table, and the first test outside programs (the $4 medications list on uamshealth.test) showed program wording to a visitor looking at medications. The project owner chose the name and the "Search TheThing" wording, and decided that per-college colors should go, keeping the colors already in use.
+
+**Rejected.** List Filter, which the owner weighed first. A migration for saved `uamswp/degrees-programs` blocks and the old option name: nothing live uses them. A fixed choice order for program levels: it only fits programs. Asking for one noun and adding an "s": plurals such as "faculty" or "classes" break.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-filtered-list/issues/29

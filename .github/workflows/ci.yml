@@ -108,7 +108,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
-          MYSQL_DATABASE: uamswp_degrees_programs_tests
+          MYSQL_DATABASE: uamswp_filtered_list_tests
         ports:
           - 3306:3306
         options: >-

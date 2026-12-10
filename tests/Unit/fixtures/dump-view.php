@@ -11,8 +11,8 @@
  */
 
 declare(strict_types=1);
-use UAMSWeb\DegreesPrograms\Program;
+use UAMSWeb\FilteredList\Item;
 
-$view['programs'] = array_map(static fn (Program $program): string => $program->display_name(), $view['programs']);
+$view['items'] = array_map(static fn (Item $item): string => $item->display_name(), $view['items']);
 
 echo json_encode(['template' => basename($__template), 'view' => $view]);
