@@ -175,7 +175,7 @@
 			hasOption
 				? el( components.TextControl, {
 						label: __( 'Yes/no options group name', 'uamswp-filtered-list' ),
-						help: __( 'The filter heading and card label for the yes/no columns. Leave blank for "Format".', 'uamswp-filtered-list' ),
+						help: __( 'The filter heading and card label for the yes/no columns. Leave blank for "Options".', 'uamswp-filtered-list' ),
 						value: attributes.optionsLabel,
 						onChange: function ( value ) {
 							setAttributes( { optionsLabel: value } );
