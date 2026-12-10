@@ -6,9 +6,24 @@ The plugin needs TablePress. WordPress lists it as a required plugin and will no
 2. In WordPress, go to **TablePress > Import a Table**. Choose the file, choose **Add to new table**, and import. TablePress names the table after the file; rename it to something clear, such as "College of Nursing programs", on the table's Edit screen.
 3. Edit the page, add the **Degrees and Programs** block, and choose the table and a display style in the placeholder: cards with filters, a grouped list, a compact list, a sortable table, or an A to Z index. For the grouped list, **Group by** picks the column (the college by default).
 4. In the block settings sidebar, open **Columns** to check what each column does (see below).
-5. Set the **Heading**, its **Heading level**, and whether to **Show search and filters**.
+5. Under **Heading and filters**, set the **Heading** and an optional **Description**, and choose whether to **Show search and filters**.
+6. Under **Background**, choose a **Background color**. Under **Link to more**, add a button under the programs if the page needs one.
 
-The heading level should fit the page outline: if the block sits under an H2, use H3. Program names on the cards use the next level down.
+## How the block fits with the UAMS blocks
+
+On a site running the UAMS 2020 theme, the block is a UAMS block like the others: a full-width band with a centered Heading 2, and room for a description under the heading and a button at the bottom. It uses the theme's own classes, so the theme sets its spacing and background, and the gap between it and the blocks next to it. It always shows at full width, so the block has no alignment setting.
+
+- **Heading:** required, and always a Heading 2, as the [block hierarchy](https://communications.uams.edu/web/kb/block-hierarchy/) article asks of every UAMS block. Capitalize it as a composition title in AP style. Program names use Heading 3. **Hide heading** keeps the heading for screen readers and search engines but removes it from view; this is strongly discouraged, because the visible heading is where people scanning the page start. A block left with no heading gets "Programs", hidden from view.
+- **Description:** optional, shown under the heading. Up to 518 characters, with 317 or fewer recommended, as for the Link List block.
+- **Background color:** the theme's colors. **Auto**, the default, alternates white and gray with the UAMS blocks next to it. Follow [Backgrounds of UAMS blocks](https://communications.uams.edu/web/kb/backgrounds-of-uams-blocks/): keep the vivid colors for blocks of particular importance, and do not use Red or Eggplant on the last block of a page. On a vivid color, **Panels on vivid colors** sets how the filters and programs look: **Band color** (the default) gives them the background color with white text, **Darker shade** a darker shade of it, and **White panel** a white panel with the colors used on a light background. All three meet WCAG 2.1 AA contrast on every color.
+- **Outlines:** on by default. Off removes the outlines around the filter panel, the cards and the list rows; the accent bar along each card's top and each row's left edge stays, and so do the table's row lines and the button outlines.
+- **Link to more:** a button under the programs, such as a link to the full catalog, with an optional sentence above it. The button text is two to four words that say what to do. The link description tells screen reader users where the link goes, in addition to the button text; make it unique on the page.
+- **HTML anchor:** under **Advanced**, gives the block an ID, so a link elsewhere can jump to it (`#programs`).
+- **Marketing Landing Page template:** the block is allowed there, alongside the theme's own blocks.
+
+Without the UAMS 2020 theme, the background colors do nothing, and the block keeps its own heading and button styles.
+
+A block added before these settings keeps its heading level until it is edited. When its heading is not a Heading 2, the settings show a notice with a button to switch it.
 
 ## Columns
 

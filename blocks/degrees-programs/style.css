@@ -18,14 +18,60 @@
 	--uamswp-dp-surface: #f5f4f4;
 	--uamswp-dp-focus: #1a365c;
 	--uamswp-dp-accent: var(--uamswp-dp-cardinal);
+	--uamswp-dp-card: #fff;
+	--uamswp-dp-on-accent: #fff;
+	--uamswp-dp-head: var(--uamswp-dp-surface);
 
 	color: var(--uamswp-dp-text);
-	margin-block: 2rem;
 }
 
-/* A full-width block would otherwise run to the window's edges. */
-.uamswp-dp.alignfull {
-	padding-inline: clamp(1rem, 4vw, 3rem);
+/*
+ * The block is a UAMS module: with the UAMS 2020 theme, its `uams-module`,
+ * `alignfull` and `bg-*` classes supply the padding, the spacing between
+ * adjacent modules and the background. These fallbacks have no specificity,
+ * so the theme's rules win wherever the theme is active.
+ */
+:where(.uamswp-dp.alignfull) {
+	padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+/*
+ * On a vivid background the theme turns text white. The filters and results
+ * sit on a white panel instead, so their colors and contrast stay as checked
+ * on white. The details window gets the same reset.
+ */
+.uamswp-dp.uams-module:not(.bg-auto, .bg-white, .bg-gray, .uamswp-dp--panels-band, .uamswp-dp--panels-shade) .uamswp-dp__panel {
+	padding: 1.25rem;
+	background: #fff;
+}
+
+.uamswp-dp__surface {
+	color: var(--uamswp-dp-text);
+}
+
+/* The theme's rules for vivid modules color every link white and every `.btn` in the module's color. */
+.uamswp-dp.uams-module .uamswp-dp__surface a:not(.btn),
+.uamswp-dp.uams-module .uamswp-dp__surface a:not(.btn):is(:hover, :focus) {
+	color: var(--uamswp-dp-cardinal);
+}
+
+.uamswp-dp.uams-module .uamswp-dp__surface .uamswp-dp__jump a:is(:hover, :focus) {
+	color: #fff;
+}
+
+.uamswp-dp.uams-module .uamswp-dp__surface .btn.btn-primary,
+.uamswp-dp.uams-module .uamswp-dp__surface .btn.btn-outline-primary:is(:hover, :focus) {
+	color: #fff;
+}
+
+.uamswp-dp.uams-module .uamswp-dp__surface .btn.btn-outline-primary {
+	color: var(--uamswp-dp-cardinal);
+}
+
+/* On gray, the light gray filter panel and empty state would not stand out. */
+.uamswp-dp.bg-gray .uamswp-dp__filters,
+.uamswp-dp.bg-gray .uamswp-dp__empty {
+	background: #fff;
 }
 
 .uamswp-dp [hidden] {
@@ -56,9 +102,13 @@
 	border: 0;
 }
 
-.uamswp-dp__heading {
-	color: var(--uamswp-dp-text);
+:where(.uamswp-dp__heading) {
 	margin: 0 0 1rem;
+}
+
+:where(.uamswp-dp__lead) p {
+	margin: 0 0 1.5rem;
+	font-size: 1.125rem;
 }
 
 /* Filters */
@@ -97,7 +147,7 @@
 	padding: 0.5rem 0.75rem;
 	font: inherit;
 	font-size: 1rem;
-	color: var(--uamswp-dp-text);
+	color: #212121;
 	background-color: #fff;
 	border: 1px solid var(--uamswp-dp-control-border);
 	border-radius: 4px;
@@ -142,7 +192,8 @@
 	grid-column: 1 / -1;
 }
 
-.uamswp-dp button.uamswp-dp__reset {
+.uamswp-dp button.uamswp-dp__reset:not(.btn),
+.uamswp-dp a.uamswp-dp__more-link:not(.btn) {
 	min-height: 2.75rem;
 	padding: 0.5rem 1.25rem;
 	font: inherit;
@@ -154,7 +205,8 @@
 	cursor: pointer;
 }
 
-.uamswp-dp button.uamswp-dp__reset:hover {
+.uamswp-dp button.uamswp-dp__reset:not(.btn):hover,
+.uamswp-dp a.uamswp-dp__more-link:not(.btn):is(:hover, :focus) {
 	color: #fff;
 	background: var(--uamswp-dp-cardinal);
 }
@@ -163,6 +215,122 @@
 	margin: 0 0 1rem;
 	font-weight: 700;
 	color: var(--uamswp-dp-muted);
+}
+
+/*
+ * Panels on a vivid background, with the Band color or Darker shade style.
+ *
+ * The filters and programs take the band's own color, or a darker shade of
+ * it, with white text. White on each band is at least 4.58:1 (Teal; Orange is
+ * 4.60:1), so text that sits on the band itself is always white; the gray
+ * secondary text of the Darker shade style appears only on the shade, where it
+ * is at least 4.5:1. The shades are the band mixed with 28% and 45% black.
+ */
+.uamswp-dp.bg-red { --uamswp-dp-band: #9D2235; --uamswp-dp-shade: #711826; --uamswp-dp-shade-deep: #56131d; --uamswp-dp-shade-muted: #eee3e5; }
+.uamswp-dp.bg-black { --uamswp-dp-band: #000000; --uamswp-dp-shade: #1f1f1f; --uamswp-dp-shade-deep: #333333; --uamswp-dp-shade-muted: #e4e4e4; }
+.uamswp-dp.bg-blue { --uamswp-dp-band: #23739D; --uamswp-dp-shade: #195371; --uamswp-dp-shade-deep: #133f56; --uamswp-dp-shade-muted: #e3eaee; }
+.uamswp-dp.bg-green { --uamswp-dp-band: #1B7D3D; --uamswp-dp-shade: #135a2c; --uamswp-dp-shade-deep: #0f4522; --uamswp-dp-shade-muted: #e3ebe6; }
+.uamswp-dp.bg-teal { --uamswp-dp-band: #427F81; --uamswp-dp-shade: #305b5d; --uamswp-dp-shade-deep: #244647; --uamswp-dp-shade-muted: #e6ebec; }
+.uamswp-dp.bg-eggplant { --uamswp-dp-band: #701D45; --uamswp-dp-shade: #511532; --uamswp-dp-shade-deep: #3e1026; --uamswp-dp-shade-muted: #eae3e6; }
+.uamswp-dp.bg-orange { --uamswp-dp-band: #CA4C1D; --uamswp-dp-shade: #913715; --uamswp-dp-shade-deep: #6f2a10; --uamswp-dp-shade-muted: #f2e7e3; }
+
+.uamswp-dp.uamswp-dp--panels-band,
+.uamswp-dp.uamswp-dp--panels-shade {
+	--uamswp-dp-text: #fff;
+	--uamswp-dp-muted: #fff;
+	--uamswp-dp-cardinal: #fff;
+	--uamswp-dp-cardinal-dark: #fff;
+	--uamswp-dp-control-border: #fff;
+	--uamswp-dp-focus: #fff;
+	--uamswp-dp-accent: #fff;
+}
+
+.uamswp-dp.uamswp-dp--panels-band {
+	--uamswp-dp-border: #fff;
+	--uamswp-dp-surface: var(--uamswp-dp-band);
+	--uamswp-dp-card: var(--uamswp-dp-band);
+	--uamswp-dp-head: var(--uamswp-dp-band);
+	--uamswp-dp-on-accent: var(--uamswp-dp-band);
+}
+
+.uamswp-dp.uamswp-dp--panels-shade {
+	--uamswp-dp-border: rgba(255, 255, 255, 0.55);
+	--uamswp-dp-surface: var(--uamswp-dp-shade);
+	--uamswp-dp-card: var(--uamswp-dp-shade);
+	--uamswp-dp-head: var(--uamswp-dp-shade-deep);
+	--uamswp-dp-on-accent: var(--uamswp-dp-shade);
+}
+
+/* Gray secondary text only where the shade is behind it. */
+.uamswp-dp.uamswp-dp--panels-shade :is(.uamswp-dp__filters, .uamswp-dp__card, .uamswp-dp__row, .uamswp-dp__table, .uamswp-dp__empty) {
+	--uamswp-dp-muted: var(--uamswp-dp-shade-muted);
+}
+
+/* Each college's accent color becomes white. */
+.uamswp-dp:is(.uamswp-dp--panels-band, .uamswp-dp--panels-shade) [class*="uamswp-dp-accent-"] {
+	--uamswp-dp-accent: #fff;
+}
+
+/* The theme turns every link white on hover in a vivid module; a hovered jump link is white, so its text takes the panel's color. */
+.uamswp-dp.uams-module:is(.uamswp-dp--panels-band, .uamswp-dp--panels-shade) .uamswp-dp__jump a:is(:hover, :focus) {
+	color: var(--uamswp-dp-on-accent);
+}
+
+/* On the band's own color, an outline sets the filter panel apart. */
+.uamswp-dp.uamswp-dp--panels-band .uamswp-dp__filters {
+	border: 1px solid var(--uamswp-dp-border);
+	border-top: 4px solid var(--uamswp-dp-cardinal);
+}
+
+/* The details window opens over the page, so it keeps the light colors. */
+.uamswp-dp:is(.uamswp-dp--panels-band, .uamswp-dp--panels-shade) .uamswp-dp__dialog {
+	--uamswp-dp-cardinal: #9d2235;
+	--uamswp-dp-cardinal-dark: #6c0020;
+	--uamswp-dp-text: #212121;
+	--uamswp-dp-muted: #5d5b5c;
+	--uamswp-dp-border: #c3c1c2;
+	--uamswp-dp-control-border: #5d5b5c;
+	--uamswp-dp-surface: #f5f4f4;
+	--uamswp-dp-focus: #1a365c;
+	--uamswp-dp-accent: var(--uamswp-dp-cardinal);
+	--uamswp-dp-card: #fff;
+	--uamswp-dp-on-accent: #fff;
+	--uamswp-dp-head: var(--uamswp-dp-surface);
+
+	color: var(--uamswp-dp-text);
+}
+
+/*
+ * Outlines off: the cards, rows and filter panel lose their outlines. The
+ * accent bar along each card's top and each row's left edge stays, and so do
+ * the table's row lines and the buttons' outlines.
+ */
+.uamswp-dp.uamswp-dp--no-outlines .uamswp-dp__card {
+	border-right-color: transparent;
+	border-bottom-color: transparent;
+	border-left-color: transparent;
+}
+
+.uamswp-dp.uamswp-dp--no-outlines .uamswp-dp__row {
+	border-bottom-color: transparent;
+}
+
+.uamswp-dp.uamswp-dp--no-outlines.uamswp-dp--panels-band .uamswp-dp__filters {
+	border-right-color: transparent;
+	border-bottom-color: transparent;
+	border-left-color: transparent;
+}
+
+/* Link to more */
+
+:where(.uamswp-dp__more) {
+	margin-top: 2rem;
+	text-align: center;
+}
+
+.uamswp-dp a.uamswp-dp__more-link:not(.btn) {
+	display: inline-block;
+	text-decoration: none;
 }
 
 /* Cards */
@@ -183,7 +351,7 @@
 	gap: 0.75rem;
 	margin: 0;
 	padding: 1.25rem 1.25rem 1.5rem;
-	background: #fff;
+	background: var(--uamswp-dp-card);
 	border: 1px solid var(--uamswp-dp-border);
 	border-top: 6px solid var(--uamswp-dp-accent);
 	transition: box-shadow 0.15s ease;
@@ -309,7 +477,7 @@
 	margin: 1rem 0 0;
 }
 
-.uamswp-dp__cta {
+.uamswp-dp__cta:not(.btn) {
 	display: inline-block;
 	padding: 0.75rem 1.25rem;
 	font-weight: 700;
@@ -319,8 +487,8 @@
 	border-radius: 4px;
 }
 
-.uamswp-dp__cta:hover,
-.uamswp-dp__cta:focus {
+.uamswp-dp__cta:not(.btn):hover,
+.uamswp-dp__cta:not(.btn):focus {
 	color: #fff;
 	text-decoration: underline;
 	background: var(--uamswp-dp-cardinal-dark);
@@ -440,7 +608,7 @@ html.uamswp-dp-locked {
 	position: relative;
 	margin: 0;
 	padding: 0.875rem 1rem 0.875rem 1.25rem;
-	background: #fff;
+	background: var(--uamswp-dp-card);
 	border-bottom: 1px solid var(--uamswp-dp-border);
 	border-left: 4px solid var(--uamswp-dp-accent);
 }
@@ -498,12 +666,12 @@ html.uamswp-dp-locked {
 	line-height: 1.75rem;
 	text-align: center;
 	color: var(--uamswp-dp-cardinal);
-	background: #fff;
+	background: var(--uamswp-dp-card);
 	border: 1px solid var(--uamswp-dp-control-border);
 }
 
 .uamswp-dp__jump a:hover {
-	color: #fff;
+	color: var(--uamswp-dp-on-accent);
 	background: var(--uamswp-dp-cardinal);
 }
 
@@ -531,7 +699,7 @@ html.uamswp-dp-locked {
 .uamswp-dp__table {
 	width: 100%;
 	border-collapse: collapse;
-	background: #fff;
+	background: var(--uamswp-dp-card);
 }
 
 .uamswp-dp__table th,
@@ -544,7 +712,7 @@ html.uamswp-dp-locked {
 
 .uamswp-dp__table thead th {
 	padding: 0;
-	background: var(--uamswp-dp-surface);
+	background: var(--uamswp-dp-head);
 	border-bottom: 2px solid var(--uamswp-dp-control-border);
 }
 

@@ -45,14 +45,52 @@
 		"groupBy": {
 			"type": "string",
 			"default": ""
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "bg-auto"
+		},
+		"panelStyle": {
+			"type": "string",
+			"default": "band"
+		},
+		"outlines": {
+			"type": "boolean",
+			"default": true
+		},
+		"hideHeading": {
+			"type": "boolean",
+			"default": false
+		},
+		"description": {
+			"type": "string",
+			"default": ""
+		},
+		"showMore": {
+			"type": "boolean",
+			"default": false
+		},
+		"moreIntro": {
+			"type": "string",
+			"default": ""
+		},
+		"moreText": {
+			"type": "string",
+			"default": ""
+		},
+		"moreUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"moreDescription": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {
 		"html": false,
-		"align": [
-			"wide",
-			"full"
-		]
+		"anchor": true,
+		"align": false
 	},
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",

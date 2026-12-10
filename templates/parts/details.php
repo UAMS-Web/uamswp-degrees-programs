@@ -6,7 +6,7 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, on_color: bool, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -19,6 +19,7 @@ defined('ABSPATH') || exit;
 
 /**
  * @var Program $uamswp_dp_program
+ * @var string $uamswp_dp_button_solid
  */
 ?>
                 <?php if ($uamswp_dp_program->description !== '' || $uamswp_dp_program->url !== '') { ?>
@@ -28,7 +29,7 @@ defined('ABSPATH') || exit;
                         <?php } ?>
                         <?php if ($uamswp_dp_program->url !== '') { ?>
                             <p class="uamswp-dp__cta-wrap">
-                                <a class="uamswp-dp__cta" href="<?php echo esc_url($uamswp_dp_program->url); ?>">
+                                <a class="uamswp-dp__cta<?php echo esc_attr($uamswp_dp_button_solid); ?>" href="<?php echo esc_url($uamswp_dp_program->url); ?>">
                                     <?php
                                     /* translators: %s: program name with its credential, such as Nursing (BSN). */
                                     echo esc_html(sprintf(__('Visit the %s program page', 'uamswp-degrees-programs'), $uamswp_dp_program->display_name()));
