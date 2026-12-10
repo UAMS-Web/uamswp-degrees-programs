@@ -4,7 +4,7 @@ The plugin needs TablePress. WordPress lists it as a required plugin and will no
 
 1. Fill in the [Excel template](The-Excel-template.md), or use a college's own spreadsheet with one row per program and a header row, and save it with the sheet of programs selected.
 2. In WordPress, go to **TablePress > Import a Table**. Choose the file, choose **Add to new table**, and import. TablePress names the table after the file; rename it to something clear, such as "College of Nursing programs", on the table's Edit screen.
-3. Edit the page, add the **Degrees and Programs** block, and choose the table and a display style in the placeholder: cards with filters, a grouped list, a compact list, a sortable table, or an A to Z index. For the grouped list, **Group by** picks the column (the college by default).
+3. Edit the page, add the **Degrees and Programs** block, and choose the table and a display style in the placeholder: cards with filters, a compact list, or a sortable table.
 4. In the block settings sidebar, open **Columns** to check what each column does (see below).
 5. Under **Heading and filters**, set the **Heading** and an optional **Description**, and choose whether to **Show search and filters**.
 6. Under **Background**, choose a **Background color**. Under **Link to more**, add a button under the programs if the page needs one.
@@ -15,8 +15,7 @@ On a site running the UAMS 2020 theme, the block is a UAMS block like the others
 
 - **Heading:** required, and always a Heading 2, as the [block hierarchy](https://communications.uams.edu/web/kb/block-hierarchy/) article asks of every UAMS block. Capitalize it as a composition title in AP style. Program names use Heading 3. **Hide heading** keeps the heading for screen readers and search engines but removes it from view; this is strongly discouraged, because the visible heading is where people scanning the page start. A block left with no heading gets "Programs", hidden from view.
 - **Description:** optional, shown under the heading. Up to 518 characters, with 317 or fewer recommended, as for the Link List block.
-- **Background color:** the theme's colors. **Auto**, the default, alternates white and gray with the UAMS blocks next to it. Follow [Backgrounds of UAMS blocks](https://communications.uams.edu/web/kb/backgrounds-of-uams-blocks/): keep the vivid colors for blocks of particular importance, and do not use Red or Eggplant on the last block of a page. On a vivid color, **Panels on vivid colors** sets how the filters and programs look: **Band color** (the default) gives them the background color with white text, **Darker shade** a darker shade of it, and **White panel** a white panel with the colors used on a light background. All three meet WCAG 2.1 AA contrast on every color.
-- **Outlines:** on by default. Off removes the outlines around the filter panel, the cards and the list rows; the accent bar along each card's top and each row's left edge stays, and so do the table's row lines and the button outlines.
+- **Background color:** **White**, **Gray** or **Auto**, from the theme's colors. **Auto**, the default, alternates white and gray with the UAMS blocks next to it; see [Backgrounds of UAMS blocks](https://communications.uams.edu/web/kb/backgrounds-of-uams-blocks/). The theme's vivid colors are not offered; a block saved with one shows on Auto.
 - **Link to more:** a button under the programs, such as a link to the full catalog, with an optional sentence above it. The button text is two to four words that say what to do. The link description tells screen reader users where the link goes, in addition to the button text; make it unique on the page.
 - **HTML anchor:** under **Advanced**, gives the block an ID, so a link elsewhere can jump to it (`#programs`).
 - **Marketing Landing Page template:** the block is allowed there, alongside the theme's own blocks.
@@ -65,8 +64,7 @@ The block reads the table every time the page loads, so a change to the table sh
 
 - A search box, a College dropdown, a group of checkboxes (or a dropdown) for each filter column, and a Reset filters button. Filters that would have only one choice are left out.
 - A count of the programs shown, which screen readers announce as it changes.
-- The programs in alphabetical order, in the chosen style. In the cards, compact list, grouped list and A to Z index, selecting a program opens a window with its details and a button to its page; in the table, the program name links to its page, and each column header sorts the table.
-- In the grouped list and the A to Z index, links at the top jump to each group or letter, and a group or letter with no match to the filters is hidden with its link.
+- The programs in alphabetical order, in the chosen style. In the cards and compact list, selecting a program opens a window with its details and a button to its page; in the table, the program name links to its page, and each column header sorts the table.
 
 Without JavaScript, the filters are hidden and every card shows its description and link instead.
 

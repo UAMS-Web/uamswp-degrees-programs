@@ -203,3 +203,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Gray secondary text directly on the band: 3.8:1 on Teal and Orange. A single fixed treatment: the owner wanted the choice per block.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/10
+
+## 2026-12-10 Three backgrounds, three display styles, and outlines always on (#21)
+
+**Decision.** The block offers White, Gray and Auto as backgrounds (Auto stays the default), and cards, compact list and sortable table as display styles (cards stays the default). The theme's seven vivid colors, the `panelStyle` attribute and its Band color, Darker shade and White panel treatments, the `outlines` attribute, the grouped list with its `groupBy` attribute, and the A to Z index are removed, with their templates, CSS and editor controls. Outlines always render. A block saved with a removed background renders on Auto, one saved with a removed style renders as cards, and saved `panelStyle`, `outlines` and `groupBy` values are ignored; the editor shows the fallback in each picker. This supersedes the vivid backgrounds in the #10 entry, the #10 panel styles entry, and the grouped list and A to Z index in the #5 entry. The `uamswp_degrees_programs_styles` filter stays, and `view.js` still hides a `data-dp-section` with no match for a style added through it.
+
+**Why.** The project owner chose to lock the settings down to the listed choices. With only light backgrounds, no panel treatment applies, so the owner chose to delete the panel code rather than keep Darker shade for vivid colors that can no longer be picked.
+
+**Rejected.** Keeping the panel styles' code and CSS unused, so the vivid colors could return without a rebuild: the owner chose removal, and Darker shade is rebuilt if vivid colors come back. Keeping the removed values as hidden options for blocks already saved with them: the fallbacks render those blocks with an offered choice instead.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/21

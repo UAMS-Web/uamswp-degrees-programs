@@ -24,7 +24,19 @@
 	var styles = settings.styles || [ { value: 'cards', label: __( 'Cards with filters', 'uamswp-degrees-programs' ) } ];
 	var roles = settings.roles || [];
 	var backgrounds = settings.backgrounds || [ { value: 'bg-auto', label: __( 'Auto', 'uamswp-degrees-programs' ) } ];
-	var panelStyles = settings.panelStyles || [ { value: 'band', label: __( 'Band color', 'uamswp-degrees-programs' ) } ];
+
+	/*
+	 * The saved value when it is one of the offered choices, else the fallback the
+	 * block renders with: a style or background no longer offered shows
+	 * in the picker as what the page displays.
+	 */
+	function offered( value, choices, fallback ) {
+		return choices.some( function ( choice ) {
+			return choice.value === value;
+		} )
+			? value
+			: fallback;
+	}
 
 	function tableOptions() {
 		var options = [ { value: '', label: __( 'Choose a table', 'uamswp-degrees-programs' ) } ];
@@ -62,15 +74,14 @@
 					attributes.displayStyle === 'table'
 						? __( 'In a narrow content column the table shows as stacked rows. Set the block to Wide or Full width for a side-by-side table.', 'uamswp-degrees-programs' )
 						: undefined,
-				value: attributes.displayStyle,
+				value: offered( attributes.displayStyle, styles, 'cards' ),
 				options: styles,
 				onChange: function ( value ) {
 					setAttributes( { displayStyle: value } );
 				},
 				__next40pxDefaultSize: true,
 				__nextHasNoMarginBottom: true,
-			} ),
-			attributes.displayStyle === 'grouped' && attributes.tableId ? el( GroupBy, props ) : null
+			} )
 		);
 	}
 
@@ -110,34 +121,6 @@
 		);
 
 		return loaded;
-	}
-
-	/*
-	 * The grouped list's grouping column: the college unless another column is chosen.
-	 */
-	function GroupBy( props ) {
-		var attributes = props.attributes;
-		var loaded = useTableColumns( attributes.tableId );
-		var options = [ { value: '', label: __( 'College (default)', 'uamswp-degrees-programs' ) } ];
-
-		loaded.columns.forEach( function ( column ) {
-			var role = ( attributes.columns || {} )[ column.key ] || column.role;
-			if ( [ 'college', 'credential', 'department', 'filter', 'fact', 'option' ].indexOf( role ) !== -1 ) {
-				options.push( { value: column.key, label: column.label } );
-			}
-		} );
-
-		return el( components.SelectControl, {
-			label: __( 'Group by', 'uamswp-degrees-programs' ),
-			help: __( 'A program with several values in the column is listed under the first.', 'uamswp-degrees-programs' ),
-			value: attributes.groupBy,
-			options: options,
-			onChange: function ( value ) {
-				props.setAttributes( { groupBy: value } );
-			},
-			__next40pxDefaultSize: true,
-			__nextHasNoMarginBottom: true,
-		} );
 	}
 
 	/*
@@ -357,8 +340,8 @@
 				{ title: __( 'Background', 'uamswp-degrees-programs' ), initialOpen: false },
 				el( components.SelectControl, {
 					label: __( 'Background color', 'uamswp-degrees-programs' ),
-					help: __( 'Auto alternates white and gray with the UAMS blocks next to it. Keep the vivid colors for blocks of particular importance, and do not use Red or Eggplant on the last block of a page. The colors come from the UAMS 2020 theme.', 'uamswp-degrees-programs' ),
-					value: attributes.backgroundColor,
+					help: __( 'Auto alternates white and gray with the UAMS blocks next to it. The colors come from the UAMS 2020 theme.', 'uamswp-degrees-programs' ),
+					value: offered( attributes.backgroundColor, backgrounds, 'bg-auto' ),
 					options: backgrounds,
 					onChange: function ( value ) {
 						setAttributes( { backgroundColor: value } );
@@ -374,29 +357,7 @@
 						{ href: 'https://communications.uams.edu/web/kb/backgrounds-of-uams-blocks/' },
 						__( 'Backgrounds of UAMS blocks', 'uamswp-degrees-programs' )
 					)
-				),
-				-1 === [ 'bg-auto', 'bg-white', 'bg-gray' ].indexOf( attributes.backgroundColor )
-					? el( components.SelectControl, {
-							label: __( 'Panels on vivid colors', 'uamswp-degrees-programs' ),
-							help: __( 'Band color: the filters and programs take the background color, with white text. Darker shade: a darker shade of it. White panel: a white panel, as on a light background. All three meet WCAG 2.1 AA contrast.', 'uamswp-degrees-programs' ),
-							value: attributes.panelStyle,
-							options: panelStyles,
-							onChange: function ( value ) {
-								setAttributes( { panelStyle: value } );
-							},
-							__next40pxDefaultSize: true,
-							__nextHasNoMarginBottom: true,
-					  } )
-					: null,
-				el( components.ToggleControl, {
-					label: __( 'Outlines', 'uamswp-degrees-programs' ),
-					help: __( 'Outlines around the filter panel, cards and rows. The accent bars, the table\'s row lines and the button outlines stay either way.', 'uamswp-degrees-programs' ),
-					checked: false !== attributes.outlines,
-					onChange: function ( value ) {
-						setAttributes( { outlines: value } );
-					},
-					__nextHasNoMarginBottom: true,
-				} )
+				)
 			),
 			el( MorePanel, props )
 		);

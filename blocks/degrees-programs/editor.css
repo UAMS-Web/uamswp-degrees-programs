@@ -24,18 +24,9 @@
 
 /*
  * The theme's `bg-*` rules paint the section on the front end, but they are
- * not loaded in the editor. On a vivid color the block sets its text white,
- * so without the band the heading and description are white on white in the
- * preview. Paint the band here, from the colors the panel styles already use,
- * and set the text white for every panel style, as the theme does on the
- * front end; the panels keep their own text colors. Gray gets the theme's
- * gray. Auto is left white, since the theme alternates it by position.
+ * not loaded in the editor. Gray gets the theme's gray here. Auto is left
+ * white, since the theme alternates it by position.
  */
-.editor-styles-wrapper .uamswp-dp:is(.bg-red, .bg-black, .bg-blue, .bg-green, .bg-teal, .bg-eggplant, .bg-orange) {
-	color: #fff;
-	background-color: var(--uamswp-dp-band);
-}
-
 .editor-styles-wrapper .uamswp-dp.bg-gray {
 	background-color: #faf8f9;
 }

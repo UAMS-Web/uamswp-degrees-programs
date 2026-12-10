@@ -6,7 +6,7 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, on_color: bool, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ defined('ABSPATH') || exit;
     </div>
 
     <div class="col-12">
-    <div class="uamswp-dp__panel<?php echo $view['on_color'] ? '' : ' uamswp-dp__surface'; ?>">
+    <div class="uamswp-dp__panel uamswp-dp__surface">
     <?php if ($view['show_filters'] && $uamswp_dp_total > 1) { ?>
         <form class="uamswp-dp__filters" role="search" aria-label="<?php esc_attr_e('Filter programs', 'uamswp-degrees-programs'); ?>" data-dp-filters hidden>
             <div class="uamswp-dp__field uamswp-dp__field--search">

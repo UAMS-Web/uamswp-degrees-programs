@@ -12,9 +12,9 @@ defined('ABSPATH') || exit;
  * The theme's blocks share one frame: a `section.uams-module.alignfull` with
  * a `bg-*` class, a centered H2 module title, an optional lead paragraph and
  * an optional "more" footer. The theme's CSS supplies the padding, the
- * spacing between adjacent modules, the white and gray alternation of the
- * Auto background, and white text on the vivid colors, all keyed to those
- * classes. This class holds the settings that map onto them.
+ * spacing between adjacent modules and the white and gray alternation of
+ * the Auto background, all keyed to those classes. This class holds the
+ * settings that map onto them.
  */
 final class Module
 {
@@ -24,36 +24,26 @@ final class Module
     public const DEFAULT_BACKGROUND = 'bg-auto';
 
     /**
-     * The panel style a block gets when none is set, or when the saved one is not offered.
-     */
-    public const DEFAULT_PANEL_STYLE = 'band';
-
-    /**
      * The theme's Marketing Landing Page template, which allows only a fixed list of blocks.
      */
     public const MARKETING_TEMPLATE = 'templates/marketing.php';
 
     /**
-     * The background choices, class => label, in the theme's own order.
+     * The background choices, class => label.
      *
      * The classes are the theme's, so Auto alternates with the theme's blocks
-     * and each color matches theirs. Without the theme they style nothing.
+     * and White and Gray match theirs. Without the theme they style nothing.
+     * The theme's vivid colors are not offered: every background keeps dark
+     * text on a light panel.
      *
      * @return array<string, string>
      */
     public static function backgrounds(): array
     {
         return [
-            'bg-auto' => __('Auto', 'uamswp-degrees-programs'),
             'bg-white' => __('White', 'uamswp-degrees-programs'),
             'bg-gray' => __('Gray', 'uamswp-degrees-programs'),
-            'bg-red' => __('Red', 'uamswp-degrees-programs'),
-            'bg-black' => __('Black', 'uamswp-degrees-programs'),
-            'bg-blue' => __('Blue', 'uamswp-degrees-programs'),
-            'bg-green' => __('Green', 'uamswp-degrees-programs'),
-            'bg-teal' => __('Teal', 'uamswp-degrees-programs'),
-            'bg-eggplant' => __('Eggplant', 'uamswp-degrees-programs'),
-            'bg-orange' => __('Orange', 'uamswp-degrees-programs'),
+            'bg-auto' => __('Auto', 'uamswp-degrees-programs'),
         ];
     }
 
@@ -63,43 +53,6 @@ final class Module
     public static function background(mixed $value): string
     {
         return is_string($value) && array_key_exists($value, self::backgrounds()) ? $value : self::DEFAULT_BACKGROUND;
-    }
-
-    /**
-     * How the filters and programs sit on a vivid background, value => label.
-     *
-     * Band color: they take the band's own color, with white text. Darker
-     * shade: a darker shade of the band. White panel: a white panel, with
-     * the colors used on a light background. Each keeps WCAG 2.1 AA contrast
-     * on every vivid color; on a light background none of them applies.
-     *
-     * @return array<string, string>
-     */
-    public static function panel_styles(): array
-    {
-        return [
-            'band' => __('Band color', 'uamswp-degrees-programs'),
-            'shade' => __('Darker shade', 'uamswp-degrees-programs'),
-            'white' => __('White panel', 'uamswp-degrees-programs'),
-        ];
-    }
-
-    /**
-     * The panel style to render: the saved one when it is offered, else Band color.
-     */
-    public static function panel_style(mixed $value): string
-    {
-        return is_string($value) && array_key_exists($value, self::panel_styles()) ? $value : self::DEFAULT_PANEL_STYLE;
-    }
-
-    /**
-     * Whether a background is one of the light ones, where text stays dark.
-     *
-     * Every other choice is a vivid color with white text.
-     */
-    public static function is_light(string $background): bool
-    {
-        return in_array($background, ['bg-auto', 'bg-white', 'bg-gray'], true);
     }
 
     /**

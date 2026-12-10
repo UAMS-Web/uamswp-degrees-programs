@@ -16,15 +16,13 @@ beforeEach(function (): void {
     Functions\when('__')->returnArg();
 });
 
-it('offers the five built-in styles, cards first', function (): void {
+it('offers the three built-in styles, cards first', function (): void {
     $templates = dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/templates/';
 
     expect(Styles::all())->toBe([
         'cards' => ['label' => 'Cards with filters', 'template' => $templates.'cards.php'],
-        'grouped' => ['label' => 'Grouped list', 'template' => $templates.'grouped.php'],
         'list' => ['label' => 'Compact list', 'template' => $templates.'list.php'],
         'table' => ['label' => 'Sortable table', 'template' => $templates.'table.php'],
-        'az' => ['label' => 'A to Z index', 'template' => $templates.'az.php'],
     ]);
 });
 
@@ -41,7 +39,7 @@ it('adds a style from the filter and drops malformed entries', function (): void
         7 => ['label' => 'Numeric slug', 'template' => '/x.php'],
     ]);
 
-    expect(array_keys(Styles::all()))->toBe(['cards', 'grouped', 'list', 'table', 'az', 'compact']);
+    expect(array_keys(Styles::all()))->toBe(['cards', 'list', 'table', 'compact']);
 });
 
 it('puts the cards style back when a filter removes it or returns nonsense', function (mixed $returned): void {
@@ -70,6 +68,10 @@ it('lets a filter replace a built-in style or keep only the cards', function ():
     ]);
 });
 
-it('falls back to the cards style for an unknown slug', function (): void {
-    expect(Styles::get('gone')['label'])->toBe('Cards with filters');
-});
+it('falls back to the cards style for an unknown or retired slug', function (string $slug): void {
+    expect(Styles::get($slug)['label'])->toBe('Cards with filters');
+})->with([
+    'unknown' => ['gone'],
+    'the retired grouped list' => ['grouped'],
+    'the retired A to Z index' => ['az'],
+]);

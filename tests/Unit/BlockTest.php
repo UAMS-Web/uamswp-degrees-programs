@@ -219,124 +219,6 @@ it('leaves out facts a card has no value for', function (): void {
         ->toBe([['label' => 'Pace', 'values' => ['Full-time']]]);
 });
 
-it('reads a program\'s values in a column of any role', function (string $role, array $expected): void {
-    $program = new Program(name: 'Nursing', credential: 'BSN', college: 'College of Nursing', department: 'Nursing Science', values: ['pace' => ['Full-time', 'Part-time']], options: ['Online'], description: 'About it.', url: '/n/', keywords: 'rn');
-    $label = $role === 'option' ? 'Online' : 'Pace';
-
-    expect(Block::column_values($program, new Column('pace', $label, 0, $role)))->toBe($expected);
-})->with([
-    'college' => ['college', ['College of Nursing']],
-    'credential' => ['credential', ['BSN']],
-    'department' => ['department', ['Nursing Science']],
-    'filter' => ['filter', ['Full-time', 'Part-time']],
-    'fact' => ['fact', ['Full-time', 'Part-time']],
-    'option the program has' => ['option', ['Online']],
-    'name' => ['name', []],
-    'description' => ['description', []],
-    'url' => ['url', []],
-    'keywords' => ['keywords', []],
-    'hidden' => ['hidden', []],
-]);
-
-it('reads no value from a yes/no column the program has no yes in, or an empty single field', function (): void {
-    $program = new Program(name: 'Nursing', options: ['Hybrid']);
-
-    expect(Block::column_values($program, new Column('online', 'Online', 0, 'option')))->toBe([])
-        ->and(Block::column_values($program, new Column('college', 'College', 0, 'college')))->toBe([]);
-});
-
-/**
- * Section labels and the program names in each, for comparing.
- *
- * @param  list<array{id: string, label: string, programs: list<Program>}>  $sections
- * @return array<string, list<string>>
- */
-function uamswp_dp_section_names(array $sections): array
-{
-    $names = [];
-
-    foreach ($sections as $section) {
-        $names[$section['id'].' '.$section['label']] = array_map(static fn (Program $program): string => $program->name, $section['programs']);
-    }
-
-    return $names;
-}
-
-it('groups programs by college by default, in order, with programs that have none last', function (): void {
-    $programs = [
-        uamswp_dp_program('A', [], 'College of Pharmacy'),
-        uamswp_dp_program('B', [], ''),
-        uamswp_dp_program('C', [], 'College of Medicine'),
-        uamswp_dp_program('D', [], 'College of Pharmacy'),
-    ];
-
-    expect(uamswp_dp_section_names(Block::sections($programs, uamswp_dp_columns(), '')))->toBe([
-        'section-1 College of Medicine' => ['C'],
-        'section-2 College of Pharmacy' => ['A', 'D'],
-        'section-3 Other' => ['B'],
-    ]);
-});
-
-it('groups by the chosen column, under each program\'s first value, in choice order', function (): void {
-    $programs = [
-        uamswp_dp_program('A', ['level' => ['Graduate', 'Certificate']], 'College A'),
-        uamswp_dp_program('B', ['level' => ['Undergraduate']], 'College A'),
-        uamswp_dp_program('C', ['level' => ['Certificate']], 'College B'),
-    ];
-
-    expect(uamswp_dp_section_names(Block::sections($programs, uamswp_dp_columns(), 'level')))->toBe([
-        'section-1 Undergraduate' => ['B'],
-        'section-2 Graduate' => ['A'],
-        'section-3 Certificate' => ['C'],
-    ]);
-});
-
-it('groups by the chosen column even when it comes after the college column', function (): void {
-    $columns = [new Column('school', 'School', 0, 'college'), new Column('pace', 'Pace', 1, 'filter')];
-    $programs = [uamswp_dp_program('A', ['pace' => ['Part-time']], 'College A'), uamswp_dp_program('B', ['pace' => ['Full-time']], 'College A')];
-
-    expect(uamswp_dp_section_names(Block::sections($programs, $columns, 'pace')))->toBe([
-        'section-1 Full-time' => ['B'],
-        'section-2 Part-time' => ['A'],
-    ]);
-});
-
-it('falls back to the college column when the chosen column does not exist', function (): void {
-    $programs = [uamswp_dp_program('A', [], 'College B'), uamswp_dp_program('B', [], 'College A')];
-
-    expect(array_keys(uamswp_dp_section_names(Block::sections($programs, uamswp_dp_columns(), 'gone'))))->toBe(['section-1 College A', 'section-2 College B']);
-});
-
-it('puts every program in one unnamed section when there is nothing to group by', function (): void {
-    $programs = [uamswp_dp_program('A'), uamswp_dp_program('B')];
-
-    expect(uamswp_dp_section_names(Block::sections($programs, [new Column('programname', 'Program Name', 0, 'name')], '')))->toBe(['section-1 ' => ['A', 'B']]);
-});
-
-it('groups by number-like values, kept as text, in numeric order', function (): void {
-    $programs = [uamswp_dp_program('A', ['level' => ['10']]), uamswp_dp_program('B', ['level' => ['2']])];
-    $sections = Block::sections($programs, uamswp_dp_columns(), 'level');
-
-    expect(array_keys(uamswp_dp_section_names($sections)))->toBe(['section-1 2', 'section-2 10'])
-        ->and($sections[0]['label'])->toBe('2');
-});
-
-it('sections programs by the first letter of their name, with other first characters under # first', function (): void {
-    $programs = array_map(static fn (string $name): Program => uamswp_dp_program($name), ['3D Imaging', 'anatomy', 'Biology', 'Bioethics', 'Éclat', '(Pre) Med', 'Zoology']);
-
-    expect(uamswp_dp_section_names(Block::letters($programs)))->toBe([
-        'letter-1 #' => ['3D Imaging', '(Pre) Med'],
-        'letter-2 A' => ['anatomy'],
-        'letter-3 B' => ['Biology', 'Bioethics'],
-        'letter-4 Z' => ['Zoology'],
-        'letter-5 É' => ['Éclat'],
-    ]);
-});
-
-it('returns no letters for no programs', function (): void {
-    expect(Block::letters([]))->toBe([]);
-});
-
 it('lists the table columns after Program in column order, with the options as one', function (): void {
     $columns = [...uamswp_dp_columns(), new Column('dept', 'Department', 9, 'department'), new Column('cred', 'Credential', 10, 'credential')];
 
@@ -473,21 +355,9 @@ it('hands the editor script the tables, styles and import link', function (): vo
         'importUrl' => 'https://example.test/wp-admin/admin.php?page=tablepress_import',
         'roles' => Block::role_labels(),
         'backgrounds' => [
-            ['value' => 'bg-auto', 'label' => 'Auto'],
             ['value' => 'bg-white', 'label' => 'White'],
             ['value' => 'bg-gray', 'label' => 'Gray'],
-            ['value' => 'bg-red', 'label' => 'Red'],
-            ['value' => 'bg-black', 'label' => 'Black'],
-            ['value' => 'bg-blue', 'label' => 'Blue'],
-            ['value' => 'bg-green', 'label' => 'Green'],
-            ['value' => 'bg-teal', 'label' => 'Teal'],
-            ['value' => 'bg-eggplant', 'label' => 'Eggplant'],
-            ['value' => 'bg-orange', 'label' => 'Orange'],
-        ],
-        'panelStyles' => [
-            ['value' => 'band', 'label' => 'Band color'],
-            ['value' => 'shade', 'label' => 'Darker shade'],
-            ['value' => 'white', 'label' => 'White panel'],
+            ['value' => 'bg-auto', 'label' => 'Auto'],
         ],
     ];
 
@@ -550,14 +420,12 @@ it('hands the template the programs, columns, filters and settings', function ()
                 ['id' => 'f-programlevel', 'label' => 'Program Level', 'control' => 'checkbox', 'source' => 'values', 'key' => 'programlevel', 'choices' => ['Undergraduate', 'Professional']],
             ],
             'options_label' => 'Format',
-            'group_by' => '',
             'accents' => ['College of Nursing' => 1, 'College of Pharmacy' => 2],
             'heading' => 'Our programs',
             'heading_level' => 3,
             'hide_heading' => false,
             'description' => '',
             'background' => 'bg-auto',
-            'on_color' => false,
             'more' => null,
             'theme_buttons' => false,
             'show_filters' => false,
@@ -574,17 +442,6 @@ it('applies the column roles an editor chose', function (): void {
     expect($view['groups'])->toBe([])
         ->and(array_column($view['columns'], 'role', 'key'))->toBe(['programname' => 'name', 'credential' => 'credential', 'programlevel' => 'fact', 'college' => 'hidden', 'online' => 'option']);
 });
-
-it('reads the grouping column, defaulting to none', function (mixed $group_by, string $expected): void {
-    uamswp_dp_fixture_styles();
-    $attributes = $group_by === null ? ['tableId' => '7'] : ['tableId' => '7', 'groupBy' => $group_by];
-
-    expect(uamswp_dp_render_view($attributes)['view']['group_by'])->toBe($expected);
-})->with([
-    'missing' => [null, ''],
-    'not text' => [['level'], ''],
-    'chosen' => ['programlevel', 'programlevel'],
-]);
 
 it('ignores column roles that are not a list', function (): void {
     uamswp_dp_fixture_styles();
@@ -666,37 +523,23 @@ it('wraps the block in a full-width UAMS module with the chosen background', fun
         ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"');
 })->with([
     'missing' => [null, 'bg-auto', 'bg-auto'],
-    'a vivid color, with the default Band color panels' => ['bg-teal', 'bg-teal', 'bg-teal uamswp-dp--panels-band'],
+    'gray' => ['bg-gray', 'bg-gray', 'bg-gray'],
+    'white' => ['bg-white', 'bg-white', 'bg-white'],
     'not offered' => ['bg-purple', 'bg-auto', 'bg-auto'],
+    'a retired vivid color' => ['bg-teal', 'bg-auto', 'bg-auto'],
 ]);
 
-it('styles the panels on a vivid background only, and not with the white panel', function (string $background, mixed $panels, string $classes, bool $on_color): void {
+it('ignores the retired panel style, outlines and grouping settings', function (array $retired): void {
     uamswp_dp_fixture_styles();
-    $attributes = ['tableId' => '7', 'backgroundColor' => $background] + ($panels === null ? [] : ['panelStyle' => $panels]);
-    $view = uamswp_dp_render_view($attributes)['view'];
+    $view = uamswp_dp_render_view(['tableId' => '7', 'backgroundColor' => 'bg-red'] + $retired)['view'];
 
-    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"')
-        ->and($view['on_color'])->toBe($on_color);
+    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto" aria-labelledby="uamswp-dp-1-heading"')
+        ->and($view)->not->toHaveKeys(['group_by', 'on_color']);
 })->with([
-    'Darker shade on Orange' => ['bg-orange', 'shade', 'bg-orange uamswp-dp--panels-shade', true],
-    'Band color on Black' => ['bg-black', 'band', 'bg-black uamswp-dp--panels-band', true],
-    'White panel on Red' => ['bg-red', 'white', 'bg-red', false],
-    'a style not offered, on Blue' => ['bg-blue', 'glass', 'bg-blue uamswp-dp--panels-band', true],
-    'Darker shade on Gray, a light background' => ['bg-gray', 'shade', 'bg-gray', false],
-    'Band color on Auto' => ['bg-auto', 'band', 'bg-auto', false],
-]);
-
-it('turns the outlines off only when the setting is exactly off', function (mixed $outlines, string $classes): void {
-    uamswp_dp_fixture_styles();
-    $attributes = ['tableId' => '7'] + ($outlines === null ? [] : ['outlines' => $outlines]);
-
-    expect(uamswp_dp_render_view($attributes)['view']['wrapper_attributes'])
-        ->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"');
-})->with([
-    'missing' => [null, 'bg-auto'],
-    'on' => [true, 'bg-auto'],
-    'off' => [false, 'bg-auto uamswp-dp--no-outlines'],
-    'a falsy value that is not false' => [0, 'bg-auto'],
+    'Darker shade panels' => [['panelStyle' => 'shade']],
+    'the white panel' => [['panelStyle' => 'white']],
+    'outlines off' => [['outlines' => false]],
+    'a grouping column' => [['groupBy' => 'programlevel', 'displayStyle' => 'grouped']],
 ]);
 
 it('gives the module the anchor as its ID', function (mixed $anchor, string $id): void {
