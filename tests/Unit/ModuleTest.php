@@ -63,6 +63,25 @@ it('keeps an offered background and falls back to Auto', function (mixed $value,
     'missing' => [null, 'bg-auto'],
 ]);
 
+it('offers three panel styles, Band color first and by default', function (): void {
+    expect(Module::panel_styles())->toBe([
+        'band' => 'Band color',
+        'shade' => 'Darker shade',
+        'white' => 'White panel',
+    ])->and(Module::DEFAULT_PANEL_STYLE)->toBe('band');
+});
+
+it('keeps an offered panel style and falls back to Band color', function (mixed $value, string $expected): void {
+    expect(Module::panel_style($value))->toBe($expected);
+})->with([
+    'offered' => ['shade', 'shade'],
+    'the white panel' => ['white', 'white'],
+    'not offered' => ['glass', 'band'],
+    'a label, not a value' => ['Darker shade', 'band'],
+    'not text' => [2, 'band'],
+    'missing' => [null, 'band'],
+]);
+
 it('tells the light backgrounds from the vivid ones', function (): void {
     $light = array_filter(array_keys(Module::backgrounds()), Module::is_light(...));
 

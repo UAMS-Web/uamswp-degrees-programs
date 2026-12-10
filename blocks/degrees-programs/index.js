@@ -24,6 +24,7 @@
 	var styles = settings.styles || [ { value: 'cards', label: __( 'Cards with filters', 'uamswp-degrees-programs' ) } ];
 	var roles = settings.roles || [];
 	var backgrounds = settings.backgrounds || [ { value: 'bg-auto', label: __( 'Auto', 'uamswp-degrees-programs' ) } ];
+	var panelStyles = settings.panelStyles || [ { value: 'band', label: __( 'Band color', 'uamswp-degrees-programs' ) } ];
 
 	function tableOptions() {
 		var options = [ { value: '', label: __( 'Choose a table', 'uamswp-degrees-programs' ) } ];
@@ -373,7 +374,29 @@
 						{ href: 'https://communications.uams.edu/web/kb/backgrounds-of-uams-blocks/' },
 						__( 'Backgrounds of UAMS blocks', 'uamswp-degrees-programs' )
 					)
-				)
+				),
+				-1 === [ 'bg-auto', 'bg-white', 'bg-gray' ].indexOf( attributes.backgroundColor )
+					? el( components.SelectControl, {
+							label: __( 'Panels on vivid colors', 'uamswp-degrees-programs' ),
+							help: __( 'Band color: the filters and programs take the background color, with white text. Darker shade: a darker shade of it. White panel: a white panel, as on a light background. All three meet WCAG 2.1 AA contrast.', 'uamswp-degrees-programs' ),
+							value: attributes.panelStyle,
+							options: panelStyles,
+							onChange: function ( value ) {
+								setAttributes( { panelStyle: value } );
+							},
+							__next40pxDefaultSize: true,
+							__nextHasNoMarginBottom: true,
+					  } )
+					: null,
+				el( components.ToggleControl, {
+					label: __( 'Outlines', 'uamswp-degrees-programs' ),
+					help: __( 'Outlines around the filter panel, cards and rows. The accent bars, the table\'s row lines and the button outlines stay either way.', 'uamswp-degrees-programs' ),
+					checked: false !== attributes.outlines,
+					onChange: function ( value ) {
+						setAttributes( { outlines: value } );
+					},
+					__nextHasNoMarginBottom: true,
+				} )
 			),
 			el( MorePanel, props )
 		);

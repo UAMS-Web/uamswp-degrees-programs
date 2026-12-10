@@ -24,6 +24,11 @@ final class Module
     public const DEFAULT_BACKGROUND = 'bg-auto';
 
     /**
+     * The panel style a block gets when none is set, or when the saved one is not offered.
+     */
+    public const DEFAULT_PANEL_STYLE = 'band';
+
+    /**
      * The theme's Marketing Landing Page template, which allows only a fixed list of blocks.
      */
     public const MARKETING_TEMPLATE = 'templates/marketing.php';
@@ -58,6 +63,33 @@ final class Module
     public static function background(mixed $value): string
     {
         return is_string($value) && array_key_exists($value, self::backgrounds()) ? $value : self::DEFAULT_BACKGROUND;
+    }
+
+    /**
+     * How the filters and programs sit on a vivid background, value => label.
+     *
+     * Band color: they take the band's own color, with white text. Darker
+     * shade: a darker shade of the band. White panel: a white panel, with
+     * the colors used on a light background. Each keeps WCAG 2.1 AA contrast
+     * on every vivid color; on a light background none of them applies.
+     *
+     * @return array<string, string>
+     */
+    public static function panel_styles(): array
+    {
+        return [
+            'band' => __('Band color', 'uamswp-degrees-programs'),
+            'shade' => __('Darker shade', 'uamswp-degrees-programs'),
+            'white' => __('White panel', 'uamswp-degrees-programs'),
+        ];
+    }
+
+    /**
+     * The panel style to render: the saved one when it is offered, else Band color.
+     */
+    public static function panel_style(mixed $value): string
+    {
+        return is_string($value) && array_key_exists($value, self::panel_styles()) ? $value : self::DEFAULT_PANEL_STYLE;
     }
 
     /**

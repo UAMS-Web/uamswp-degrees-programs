@@ -84,11 +84,8 @@ final class Block
             'styles' => $styles,
             'importUrl' => admin_url('admin.php?page=tablepress_import'),
             'roles' => self::role_labels(),
-            'backgrounds' => array_map(
-                static fn (string $value, string $label): array => ['value' => $value, 'label' => $label],
-                array_keys(Module::backgrounds()),
-                Module::backgrounds()
-            ),
+            'backgrounds' => self::options(Module::backgrounds()),
+            'panelStyles' => self::options(Module::panel_styles()),
         ];
 
         wp_add_inline_script(
@@ -174,8 +171,21 @@ final class Block
         $heading = is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '';
         $background = Module::background($attributes['backgroundColor'] ?? null);
         $anchor = is_string($attributes['anchor'] ?? null) ? sanitize_html_class($attributes['anchor']) : '';
+        $panel_style = Module::panel_style($attributes['panelStyle'] ?? null);
+        // White text on the band's colors applies only on a vivid background, and not with the white panel.
+        $on_color = ! Module::is_light($background) && $panel_style !== 'white';
+        $classes = ['uamswp-dp', 'uams-module', 'alignfull', $background];
+
+        if ($on_color) {
+            $classes[] = 'uamswp-dp--panels-'.$panel_style;
+        }
+
+        if (($attributes['outlines'] ?? true) === false) {
+            $classes[] = 'uamswp-dp--no-outlines';
+        }
+
         $wrapper = [
-            'class' => 'uamswp-dp uams-module alignfull '.$background,
+            'class' => implode(' ', $classes),
             'aria-labelledby' => $id.'-heading',
         ];
 
@@ -197,6 +207,7 @@ final class Block
             'hide_heading' => $heading === '' || ($attributes['hideHeading'] ?? false) === true,
             'description' => is_string($attributes['description'] ?? null) ? trim($attributes['description']) : '',
             'background' => $background,
+            'on_color' => $on_color,
             'more' => Module::more($attributes),
             'theme_buttons' => Module::theme_buttons(),
             'show_filters' => ! isset($attributes['showFilters']) || $attributes['showFilters'],
@@ -499,6 +510,21 @@ final class Block
         }
 
         return $accents;
+    }
+
+    /**
+     * Value and label pairs for an editor select, from a value => label map.
+     *
+     * @param  array<string, string>  $choices
+     * @return list<array{value: string, label: string}>
+     */
+    private static function options(array $choices): array
+    {
+        return array_map(
+            static fn (string $value, string $label): array => ['value' => $value, 'label' => $label],
+            array_keys($choices),
+            $choices
+        );
     }
 
     /**

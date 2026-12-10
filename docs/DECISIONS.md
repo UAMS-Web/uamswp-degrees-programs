@@ -193,3 +193,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Keeping a narrow, non-module mode for a 630-pixel content column: the project owner chose full width only. Restyling the filters and programs directly on each vivid color: seven more color schemes to check. The theme's `aria-label` on the link to more, which replaces the button text the KB says the description must not repeat, so the accessible name would not contain the visible label (WCAG 2.5.3); the block uses `aria-describedby`. A background image and the GeoTargetingWP region filter, which the theme's other blocks have and which do not suit a block of filters and small text, or programs that are not regional.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/10
+
+## 2026-12-09 On a vivid background, the panels take the band's color by default, with a shade and a white panel as options (#10)
+
+**Decision.** A `panelStyle` attribute sets how the filters and programs sit on a vivid background: `band` (default) gives them the band's own color with white text, `shade` a darker shade (the band mixed with 28% black, table headers 45%) with gray secondary text on the shade only, and `white` the white panel the first build used. An `outlines` attribute (on by default) can remove the outlines around the filter panel, cards and rows; accent bars, table row lines and button outlines stay. The styles recolor the block through its own custom properties, set on `uamswp-dp--panels-band` and `uamswp-dp--panels-shade`, which only a vivid background gets; the details window resets them, since it opens over the page. With the theme's buttons, Reset filters is `btn-outline-white` on those styles.
+
+**Why.** The project owner preferred the block to take on the background, as the theme's own blocks do, and asked for all three treatments and the outline switch as settings after reviewing a mockup. White on the seven colors is at least 4.58:1 (Teal), so anything on the band itself is white, and gray text is kept to the shade, where it passes.
+
+**Rejected.** Gray secondary text directly on the band: 3.8:1 on Teal and Orange. A single fixed treatment: the owner wanted the choice per block.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-degrees-programs/issues/10

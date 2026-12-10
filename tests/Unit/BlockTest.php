@@ -484,6 +484,11 @@ it('hands the editor script the tables, styles and import link', function (): vo
             ['value' => 'bg-eggplant', 'label' => 'Eggplant'],
             ['value' => 'bg-orange', 'label' => 'Orange'],
         ],
+        'panelStyles' => [
+            ['value' => 'band', 'label' => 'Band color'],
+            ['value' => 'shade', 'label' => 'Darker shade'],
+            ['value' => 'white', 'label' => 'White panel'],
+        ],
     ];
 
     Functions\expect('wp_add_inline_script')
@@ -552,6 +557,7 @@ it('hands the template the programs, columns, filters and settings', function ()
             'hide_heading' => false,
             'description' => '',
             'background' => 'bg-auto',
+            'on_color' => false,
             'more' => null,
             'theme_buttons' => false,
             'show_filters' => false,
@@ -651,17 +657,46 @@ it('reads the description, trimmed', function (mixed $description, string $expec
     'set' => ['  Find a program.  ', 'Find a program.'],
 ]);
 
-it('wraps the block in a full-width UAMS module with the chosen background', function (mixed $background, string $expected): void {
+it('wraps the block in a full-width UAMS module with the chosen background', function (mixed $background, string $expected, string $classes): void {
     uamswp_dp_fixture_styles();
     $attributes = $background === null ? ['tableId' => '7'] : ['tableId' => '7', 'backgroundColor' => $background];
     $view = uamswp_dp_render_view($attributes)['view'];
 
     expect($view['background'])->toBe($expected)
-        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$expected.'" aria-labelledby="uamswp-dp-1-heading"');
+        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"');
+})->with([
+    'missing' => [null, 'bg-auto', 'bg-auto'],
+    'a vivid color, with the default Band color panels' => ['bg-teal', 'bg-teal', 'bg-teal uamswp-dp--panels-band'],
+    'not offered' => ['bg-purple', 'bg-auto', 'bg-auto'],
+]);
+
+it('styles the panels on a vivid background only, and not with the white panel', function (string $background, mixed $panels, string $classes, bool $on_color): void {
+    uamswp_dp_fixture_styles();
+    $attributes = ['tableId' => '7', 'backgroundColor' => $background] + ($panels === null ? [] : ['panelStyle' => $panels]);
+    $view = uamswp_dp_render_view($attributes)['view'];
+
+    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"')
+        ->and($view['on_color'])->toBe($on_color);
+})->with([
+    'Darker shade on Orange' => ['bg-orange', 'shade', 'bg-orange uamswp-dp--panels-shade', true],
+    'Band color on Black' => ['bg-black', 'band', 'bg-black uamswp-dp--panels-band', true],
+    'White panel on Red' => ['bg-red', 'white', 'bg-red', false],
+    'a style not offered, on Blue' => ['bg-blue', 'glass', 'bg-blue uamswp-dp--panels-band', true],
+    'Darker shade on Gray, a light background' => ['bg-gray', 'shade', 'bg-gray', false],
+    'Band color on Auto' => ['bg-auto', 'band', 'bg-auto', false],
+]);
+
+it('turns the outlines off only when the setting is exactly off', function (mixed $outlines, string $classes): void {
+    uamswp_dp_fixture_styles();
+    $attributes = ['tableId' => '7'] + ($outlines === null ? [] : ['outlines' => $outlines]);
+
+    expect(uamswp_dp_render_view($attributes)['view']['wrapper_attributes'])
+        ->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"');
 })->with([
     'missing' => [null, 'bg-auto'],
-    'a vivid color' => ['bg-teal', 'bg-teal'],
-    'not offered' => ['bg-purple', 'bg-auto'],
+    'on' => [true, 'bg-auto'],
+    'off' => [false, 'bg-auto uamswp-dp--no-outlines'],
+    'a falsy value that is not false' => [0, 'bg-auto'],
 ]);
 
 it('gives the module the anchor as its ID', function (mixed $anchor, string $id): void {
