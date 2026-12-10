@@ -23,8 +23,13 @@ defined('ABSPATH') || exit;
  */
 ?>
     <div class="uamswp-dp__empty" data-dp-empty hidden>
-        <p><?php esc_html_e('No programs match your search and filters.', 'uamswp-degrees-programs'); ?></p>
-        <button type="button" class="uamswp-dp__reset<?php echo esc_attr($uamswp_dp_button); ?>" data-dp-reset><?php esc_html_e('Reset filters', 'uamswp-degrees-programs'); ?></button>
+        <?php if ($view['groups'] === []) { ?>
+            <p><?php esc_html_e('No programs match your search.', 'uamswp-degrees-programs'); ?></p>
+            <button type="button" class="uamswp-dp__reset<?php echo esc_attr($uamswp_dp_button); ?>" data-dp-reset><?php esc_html_e('Clear search', 'uamswp-degrees-programs'); ?></button>
+        <?php } else { ?>
+            <p><?php esc_html_e('No programs match your search and filters.', 'uamswp-degrees-programs'); ?></p>
+            <button type="button" class="uamswp-dp__reset<?php echo esc_attr($uamswp_dp_button); ?>" data-dp-reset><?php esc_html_e('Reset filters', 'uamswp-degrees-programs'); ?></button>
+        <?php } ?>
     </div>
     </div>
     </div>

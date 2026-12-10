@@ -611,3 +611,37 @@ it('shows filters unless they are turned off', function (mixed $setting, bool $e
 
 // Normalized column headers used as keys.
 // cspell:ignore programname programlevel oncampus gradprograms
+
+it('offers Reset filters only when there are filters to reset', function (string $table, bool $filters): void {
+    uamswp_dp_tablepress_install([
+        '7' => [
+            'name' => 'Programs',
+            'data' => [
+                ['Program Name', 'Credential', 'Program Level', 'College'],
+                ['Pharmacy', 'PharmD', 'Professional', 'College of Pharmacy'],
+                ['Nursing', 'BSN', 'Undergraduate', 'College of Nursing'],
+            ],
+        ],
+        '9' => [
+            'name' => 'Names only',
+            'data' => [['Program Name', 'Credential'], ['Pharmacy', 'PharmD'], ['Nursing', 'BSN']],
+        ],
+    ]);
+    foreach (['esc_attr', 'esc_url', 'sanitize_title', 'wp_kses_post'] as $function) {
+        Functions\when($function)->returnArg();
+    }
+    Functions\when('esc_html_e')->echoArg();
+    Functions\when('esc_attr_e')->echoArg();
+    Functions\when('_n')->alias(static fn (string $single, string $plural, int $count): string => $count === 1 ? $single : $plural);
+    Functions\when('wp_json_encode')->alias(static fn (mixed $value): string => (string) json_encode($value));
+
+    $html = Block::render(['tableId' => $table]);
+
+    expect($html)->toContain('data-dp-search')
+        ->and(str_contains($html, '<button type="reset"'))->toBe($filters)
+        ->and($html)->toContain($filters ? 'No programs match your search and filters.' : 'No programs match your search.')
+        ->and($html)->toContain($filters ? 'data-dp-reset>Reset filters</button>' : 'data-dp-reset>Clear search</button>');
+})->with([
+    'college and level filters' => ['7', true],
+    'the search box alone' => ['9', false],
+]);

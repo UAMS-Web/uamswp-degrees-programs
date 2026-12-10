@@ -71,9 +71,12 @@ defined('ABSPATH') || exit;
                 <?php } ?>
             <?php } ?>
 
-            <div class="uamswp-dp__actions">
-                <button type="reset" class="uamswp-dp__reset<?php echo esc_attr($uamswp_dp_button); ?>"><?php esc_html_e('Reset filters', 'uamswp-degrees-programs'); ?></button>
-            </div>
+            <?php if ($view['groups'] !== []) { ?>
+                <?php // With the search box alone there are no filters to reset; the empty state offers Clear search instead.?>
+                <div class="uamswp-dp__actions">
+                    <button type="reset" class="uamswp-dp__reset<?php echo esc_attr($uamswp_dp_button); ?>"><?php esc_html_e('Reset filters', 'uamswp-degrees-programs'); ?></button>
+                </div>
+            <?php } ?>
         </form>
     <?php } ?>
 
