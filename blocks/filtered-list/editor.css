@@ -1,5 +1,5 @@
 /*
- * Degrees and Programs block, editor only.
+ * Filtered List block, editor only.
  *
  * The editor preview is server-rendered without view.js, so it is the
  * no-script version of the block. These rules make it look like the
@@ -7,15 +7,15 @@
  * cards. The preview is wrapped in Disabled, so nothing in it acts.
  */
 
-.editor-styles-wrapper .uamswp-dp [data-dp-filters][hidden] {
+.editor-styles-wrapper .uamswp-fl [data-fl-filters][hidden] {
 	display: grid !important;
 }
 
-.editor-styles-wrapper .uamswp-dp__list .uamswp-dp__details {
+.editor-styles-wrapper .uamswp-fl__list .uamswp-fl__details {
 	display: none;
 }
 
-.uamswp-dp-editor-setup {
+.uamswp-fl-editor-setup {
 	display: grid;
 	gap: 1rem;
 	width: 100%;
@@ -27,6 +27,6 @@
  * not loaded in the editor. Gray gets the theme's gray here. Auto is left
  * white, since the theme alternates it by position.
  */
-.editor-styles-wrapper .uamswp-dp.bg-gray {
+.editor-styles-wrapper .uamswp-fl.bg-gray {
 	background-color: #faf8f9;
 }

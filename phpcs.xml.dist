@@ -7,7 +7,7 @@
 <ruleset name="UAMS-Web WordPress security sniffs">
     <description>WordPressCS security sniffs only; formatting belongs to Pint.</description>
 
-    <file>uamswp-degrees-programs.php</file>
+    <file>uamswp-filtered-list.php</file>
     <file>uninstall.php</file>
     <file>includes</file>
     <file>blocks</file>
@@ -26,16 +26,16 @@
     <rule ref="WordPress.WP.I18n">
         <properties>
             <property name="text_domain" type="array">
-                <element value="uamswp-degrees-programs"/>
+                <element value="uamswp-filtered-list"/>
             </property>
         </properties>
     </rule>
     <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
         <properties>
             <property name="prefixes" type="array">
-                <element value="UAMSWeb\DegreesPrograms"/>
-                <element value="uamswp_degrees_programs"/>
-                <element value="UAMSWP_DEGREES_PROGRAMS"/>
+                <element value="UAMSWeb\FilteredList"/>
+                <element value="uamswp_filtered_list"/>
+                <element value="UAMSWP_FILTERED_LIST"/>
             </property>
         </properties>
     </rule>

@@ -1,21 +1,21 @@
 <?php
 
 /**
- * UAMSWeb\DegreesPrograms\Program: pure PHP, no WordPress.
+ * UAMSWeb\FilteredList\Item: pure PHP, no WordPress.
  *
- * @see includes/Program.php
+ * @see includes/Item.php
  */
 
 declare(strict_types=1);
 
-use UAMSWeb\DegreesPrograms\Program;
+use UAMSWeb\FilteredList\Item;
 
 /**
  * A program with every field set, or with the named fields overridden.
  *
  * @param  array<string, mixed>  $fields
  */
-function program_test_program(array $fields = []): Program
+function item_test_item(array $fields = []): Item
 {
     $fields += [
         'name' => 'Public Health',
@@ -29,40 +29,40 @@ function program_test_program(array $fields = []): Program
         'keywords' => 'Biostatistics, MPH',
     ];
 
-    return new Program(...$fields);
+    return new Item(...$fields);
 }
 
 it('needs only a name', function (): void {
-    $program = new Program('Nursing');
+    $item = new Item('Nursing');
 
-    expect([$program->credential, $program->college, $program->department, $program->values, $program->options, $program->description, $program->url, $program->keywords])
+    expect([$item->subtitle, $item->group, $item->subgroup, $item->values, $item->options, $item->description, $item->url, $item->keywords])
         ->toBe(['', '', '', [], [], '', '', '']);
 });
 
 it('shows the credential in parentheses after the name', function (): void {
-    expect(program_test_program()->display_name())->toBe('Public Health (MPH)');
+    expect(item_test_item()->display_name())->toBe('Public Health (MPH)');
 });
 
 it('shows the name alone when there is no credential', function (): void {
-    expect(program_test_program(['credential' => ''])->display_name())->toBe('Public Health');
+    expect(item_test_item(['credential' => ''])->display_name())->toBe('Public Health');
 });
 
 it('returns a column\'s values, or none for a column it has no value in', function (): void {
-    $program = program_test_program();
+    $item = item_test_item();
 
-    expect($program->values_for('degreelevel'))->toBe(['Masters', 'Doctoral'])
-        ->and($program->values_for('length'))->toBe([]);
+    expect($item->values_for('degreelevel'))->toBe(['Masters', 'Doctoral'])
+        ->and($item->values_for('length'))->toBe([]);
 });
 
 it('builds the search text from every searchable field, lowercased, in order', function (): void {
-    expect(program_test_program()->search_text())
+    expect(item_test_item()->search_text())
         ->toBe('public health (mph) fay w. boozman college of public health epidemiology biostatistics, mph masters doctoral part-time online hybrid');
 });
 
 it('leaves no doubled or edge spaces where fields are empty', function (): void {
-    $program = program_test_program(['credential' => '', 'college' => '', 'department' => '', 'keywords' => '', 'values' => [], 'options' => []]);
+    $item = item_test_item(['credential' => '', 'college' => '', 'department' => '', 'keywords' => '', 'values' => [], 'options' => []]);
 
-    expect($program->search_text())->toBe('public health');
+    expect($item->search_text())->toBe('public health');
 });
 
 // cspell:ignore Boozman degreelevel

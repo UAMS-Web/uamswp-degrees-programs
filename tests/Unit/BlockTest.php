@@ -1,7 +1,7 @@
 <?php
 
 /**
- * UAMSWeb\DegreesPrograms\Block, with WordPress mocked and TablePress replaced by its double.
+ * UAMSWeb\FilteredList\Block, with WordPress mocked and TablePress replaced by its double.
  *
  * Rendering uses a fixture style template that prints the view it receives, so these
  * tests check what Block::render() hands a template. The cards template's own markup
@@ -15,9 +15,9 @@ declare(strict_types=1);
 
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
-use UAMSWeb\DegreesPrograms\Block;
-use UAMSWeb\DegreesPrograms\Column;
-use UAMSWeb\DegreesPrograms\Program;
+use UAMSWeb\FilteredList\Block;
+use UAMSWeb\FilteredList\Column;
+use UAMSWeb\FilteredList\Item;
 
 require_once __DIR__.'/Doubles/tablepress-helpers.php';
 
@@ -27,9 +27,9 @@ require_once __DIR__.'/Doubles/tablepress-helpers.php';
  * @param  array<string, list<string>>  $values
  * @param  list<string>  $options
  */
-function uamswp_dp_program(string $name, array $values = [], string $college = '', array $options = []): Program
+function uamswp_fl_item(string $name, array $values = [], string $college = '', array $options = []): Item
 {
-    return new Program(name: $name, college: $college, values: $values, options: $options);
+    return new Item(name: $name, group: $college, values: $values, options: $options);
 }
 
 /**
@@ -37,7 +37,7 @@ function uamswp_dp_program(string $name, array $values = [], string $college = '
  *
  * @return list<Column>
  */
-function uamswp_dp_columns(): array
+function uamswp_fl_columns(): array
 {
     return [
         new Column('programname', 'Program Name', 0, 'name'),
@@ -55,11 +55,11 @@ function uamswp_dp_columns(): array
 /**
  * Route the cards style, and an "other" style, to the fixture templates.
  */
-function uamswp_dp_fixture_styles(): void
+function uamswp_fl_fixture_styles(): void
 {
     $fixtures = __DIR__.'/fixtures';
 
-    Filters\expectApplied('uamswp_degrees_programs_styles')->andReturn([
+    Filters\expectApplied('uamswp_filtered_list_styles')->andReturn([
         'cards' => ['label' => 'Cards', 'template' => $fixtures.'/dump-view.php'],
         'other' => ['label' => 'Other', 'template' => $fixtures.'/dump-view-other.php'],
         'missing' => ['label' => 'Missing', 'template' => $fixtures.'/no-such-template.php'],
@@ -72,7 +72,7 @@ function uamswp_dp_fixture_styles(): void
  * @param  array<string, mixed>  $attributes
  * @return array{template: string, view: array<string, mixed>}
  */
-function uamswp_dp_render_view(array $attributes): array
+function uamswp_fl_render_view(array $attributes): array
 {
     $decoded = json_decode(Block::render($attributes), true);
 
@@ -85,13 +85,13 @@ function uamswp_dp_render_view(array $attributes): array
 /**
  * The notice markup an editor sees.
  */
-function uamswp_dp_notice(string $message): string
+function uamswp_fl_notice(string $message): string
 {
-    return '<div class="uamswp-dp-notice" role="note"><p>'.$message.'</p></div>';
+    return '<div class="uamswp-fl-notice" role="note"><p>'.$message.'</p></div>';
 }
 
 beforeEach(function (): void {
-    uamswp_dp_tablepress_install([
+    uamswp_fl_tablepress_install([
         '7' => [
             'name' => 'Programs',
             'data' => [
@@ -119,14 +119,14 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    uamswp_dp_tablepress_remove();
+    uamswp_fl_tablepress_remove();
 });
 
 it('orders filter choices by the set order, then any others alphabetically without regard to case', function (): void {
     $groups = Block::groups([
-        uamswp_dp_program('A', ['level' => ['Residency', 'Certificate']]),
-        uamswp_dp_program('B', ['level' => ['Professional', 'Graduate', 'apprenticeship']]),
-        uamswp_dp_program('C', ['level' => ['Fellowship', 'Undergraduate', 'Graduate']]),
+        uamswp_fl_item('A', ['level' => ['Residency', 'Certificate']]),
+        uamswp_fl_item('B', ['level' => ['Professional', 'Graduate', 'apprenticeship']]),
+        uamswp_fl_item('C', ['level' => ['Fellowship', 'Undergraduate', 'Graduate']]),
     ], [new Column('level', 'Level', 0, 'filter')], 'Format');
 
     expect(Block::choice_order())->toBe(['Undergraduate', 'Graduate', 'Professional', 'Certificate'])
@@ -135,9 +135,9 @@ it('orders filter choices by the set order, then any others alphabetically witho
 
 it('builds the college dropdown first, then the filters and options in column order', function (): void {
     $groups = Block::groups([
-        uamswp_dp_program('A', ['level' => ['Masters'], 'pace' => ['Full-time']], 'College B', ['Online', 'Hybrid']),
-        uamswp_dp_program('B', ['level' => ['Doctoral'], 'pace' => ['Part-time'], 'length' => ['2 years']], 'College A', ['On Campus']),
-    ], uamswp_dp_columns(), 'Delivery');
+        uamswp_fl_item('A', ['level' => ['Masters'], 'pace' => ['Full-time']], 'College B', ['Online', 'Hybrid']),
+        uamswp_fl_item('B', ['level' => ['Doctoral'], 'pace' => ['Part-time'], 'length' => ['2 years']], 'College A', ['On Campus']),
+    ], uamswp_fl_columns(), 'Delivery');
 
     expect($groups)->toBe([
         ['id' => 'college', 'label' => 'School', 'control' => 'select', 'source' => 'college', 'key' => '', 'choices' => ['College A', 'College B']],
@@ -149,9 +149,9 @@ it('builds the college dropdown first, then the filters and options in column or
 
 it('offers only the options some program has, in column order', function (): void {
     $groups = Block::groups([
-        uamswp_dp_program('A', [], '', ['Hybrid']),
-        uamswp_dp_program('B', [], '', ['Hybrid', 'On Campus']),
-    ], uamswp_dp_columns(), 'Format');
+        uamswp_fl_item('A', [], '', ['Hybrid']),
+        uamswp_fl_item('B', [], '', ['Hybrid', 'On Campus']),
+    ], uamswp_fl_columns(), 'Format');
 
     expect($groups)->toHaveCount(1)
         ->and($groups[0]['choices'])->toBe(['On Campus', 'Hybrid']);
@@ -159,17 +159,17 @@ it('offers only the options some program has, in column order', function (): voi
 
 it('leaves out a group with fewer than two choices', function (): void {
     $groups = Block::groups([
-        uamswp_dp_program('A', ['level' => ['Masters']], 'College A', ['Online']),
-        uamswp_dp_program('B', ['level' => ['Masters']], 'College A', ['Online']),
-    ], uamswp_dp_columns(), 'Format');
+        uamswp_fl_item('A', ['level' => ['Masters']], 'College A', ['Online']),
+        uamswp_fl_item('B', ['level' => ['Masters']], 'College A', ['Online']),
+    ], uamswp_fl_columns(), 'Format');
 
     expect($groups)->toBe([]);
 });
 
 it('makes a filter with many choices a dropdown', function (int $count, string $control): void {
-    $programs = array_map(static fn (int $n): Program => uamswp_dp_program('P'.$n, ['level' => ['Level '.$n]]), range(1, $count));
+    $items = array_map(static fn (int $n): Item => uamswp_fl_item('P'.$n, ['level' => ['Level '.$n]]), range(1, $count));
 
-    expect(Block::groups($programs, [new Column('level', 'Level', 0, 'filter')], 'Format')[0]['control'])->toBe($control);
+    expect(Block::groups($items, [new Column('level', 'Level', 0, 'filter')], 'Format')[0]['control'])->toBe($control);
 })->with([
     'at the limit' => [8, 'checkbox'],
     'over the limit' => [9, 'select'],
@@ -181,32 +181,32 @@ it('sets the checkbox limit', function (): void {
 
 it('lists colleges once each, naturally and without regard to case, and leaves out blanks', function (): void {
     $colleges = Block::colleges([
-        uamswp_dp_program('A', [], 'b College'),
-        uamswp_dp_program('B', [], ''),
-        uamswp_dp_program('C', [], 'College 10'),
-        uamswp_dp_program('D', [], 'College 9'),
-        uamswp_dp_program('E', [], 'b College'),
-        uamswp_dp_program('F', [], 'a College'),
+        uamswp_fl_item('A', [], 'b College'),
+        uamswp_fl_item('B', [], ''),
+        uamswp_fl_item('C', [], 'College 10'),
+        uamswp_fl_item('D', [], 'College 9'),
+        uamswp_fl_item('E', [], 'b College'),
+        uamswp_fl_item('F', [], 'a College'),
     ]);
 
     expect($colleges)->toBe(['a College', 'b College', 'College 9', 'College 10']);
 });
 
 it('gives a card the values it has in each group', function (): void {
-    $program = uamswp_dp_program('A', ['level' => ['Masters', 'Doctoral']], 'College A', ['Online']);
-    $blank = uamswp_dp_program('B');
+    $item = uamswp_fl_item('A', ['level' => ['Masters', 'Doctoral']], 'College A', ['Online']);
+    $blank = uamswp_fl_item('B');
 
-    expect(Block::program_choices($program, ['source' => 'college', 'key' => '']))->toBe(['College A'])
-        ->and(Block::program_choices($blank, ['source' => 'college', 'key' => '']))->toBe([])
-        ->and(Block::program_choices($program, ['source' => 'options', 'key' => '']))->toBe(['Online'])
-        ->and(Block::program_choices($program, ['source' => 'values', 'key' => 'level']))->toBe(['Masters', 'Doctoral'])
-        ->and(Block::program_choices($program, ['source' => 'values', 'key' => 'pace']))->toBe([]);
+    expect(Block::item_choices($item, ['source' => 'college', 'key' => '']))->toBe(['College A'])
+        ->and(Block::item_choices($blank, ['source' => 'college', 'key' => '']))->toBe([])
+        ->and(Block::item_choices($item, ['source' => 'options', 'key' => '']))->toBe(['Online'])
+        ->and(Block::item_choices($item, ['source' => 'values', 'key' => 'level']))->toBe(['Masters', 'Doctoral'])
+        ->and(Block::item_choices($item, ['source' => 'values', 'key' => 'pace']))->toBe([]);
 });
 
 it('lists a card\'s facts in column order, with its options as one fact', function (): void {
-    $program = uamswp_dp_program('A', ['level' => ['Masters'], 'length' => ['2 years'], 'pace' => ['Full-time', 'Part-time'], 'notes' => ['hidden']], 'College A', ['Online', 'Hybrid']);
+    $item = uamswp_fl_item('A', ['level' => ['Masters'], 'length' => ['2 years'], 'pace' => ['Full-time', 'Part-time'], 'notes' => ['hidden']], 'College A', ['Online', 'Hybrid']);
 
-    expect(Block::facts($program, uamswp_dp_columns(), 'Delivery'))->toBe([
+    expect(Block::facts($item, uamswp_fl_columns(), 'Delivery'))->toBe([
         ['label' => 'Degree level', 'values' => ['Masters']],
         ['label' => 'Delivery', 'values' => ['Online', 'Hybrid']],
         ['label' => 'Length', 'values' => ['2 years']],
@@ -215,12 +215,12 @@ it('lists a card\'s facts in column order, with its options as one fact', functi
 });
 
 it('leaves out facts a card has no value for', function (): void {
-    expect(Block::facts(uamswp_dp_program('A', ['pace' => ['Full-time']]), uamswp_dp_columns(), 'Format'))
+    expect(Block::facts(uamswp_fl_item('A', ['pace' => ['Full-time']]), uamswp_fl_columns(), 'Format'))
         ->toBe([['label' => 'Pace', 'values' => ['Full-time']]]);
 });
 
-it('lists the table columns after Program in column order, with the options as one', function (): void {
-    $columns = [...uamswp_dp_columns(), new Column('dept', 'Department', 9, 'department'), new Column('cred', 'Credential', 10, 'credential')];
+it('lists the table columns after Item in column order, with the options as one', function (): void {
+    $columns = [...uamswp_fl_columns(), new Column('dept', 'Department', 9, 'department'), new Column('cred', 'Credential', 10, 'credential')];
 
     expect(Block::table_headers($columns, 'Delivery'))->toBe([
         ['key' => 'level', 'label' => 'Degree level'],
@@ -233,9 +233,9 @@ it('lists the table columns after Program in column order, with the options as o
 });
 
 it('fills a table cell from the program', function (string $key, string $expected): void {
-    $program = new Program(name: 'Nursing', college: 'College of Nursing', department: 'Nursing Science', values: ['pace' => ['Full-time', 'Part-time']], options: ['Online', 'Hybrid']);
+    $item = new Item(name: 'Nursing', group: 'College of Nursing', subgroup: 'Nursing Science', values: ['pace' => ['Full-time', 'Part-time']], options: ['Online', 'Hybrid']);
 
-    expect(Block::table_cell($program, $key))->toBe($expected);
+    expect(Block::table_cell($item, $key))->toBe($expected);
 })->with([
     'college' => ['college', 'College of Nursing'],
     'department' => ['department', 'Nursing Science'],
@@ -245,23 +245,23 @@ it('fills a table cell from the program', function (string $key, string $expecte
 ]);
 
 it('summarizes a program for the compact rows', function (): void {
-    $program = uamswp_dp_program('A', ['level' => ['Masters'], 'pace' => ['Full-time', 'Part-time']], 'College A', ['Online']);
+    $item = uamswp_fl_item('A', ['level' => ['Masters'], 'pace' => ['Full-time', 'Part-time']], 'College A', ['Online']);
 
-    expect(Block::summary($program, uamswp_dp_columns(), 'Format'))->toBe('College A | Masters | Online | Full-time, Part-time')
-        ->and(Block::summary(uamswp_dp_program('B', ['pace' => ['Full-time']]), uamswp_dp_columns(), 'Format'))->toBe('Full-time')
-        ->and(Block::summary(uamswp_dp_program('C', [], 'College C'), uamswp_dp_columns(), 'Format'))->toBe('College C')
-        ->and(Block::summary(uamswp_dp_program('D'), uamswp_dp_columns(), 'Format'))->toBe('');
+    expect(Block::summary($item, uamswp_fl_columns(), 'Format'))->toBe('College A | Masters | Online | Full-time, Part-time')
+        ->and(Block::summary(uamswp_fl_item('B', ['pace' => ['Full-time']]), uamswp_fl_columns(), 'Format'))->toBe('Full-time')
+        ->and(Block::summary(uamswp_fl_item('C', [], 'College C'), uamswp_fl_columns(), 'Format'))->toBe('College C')
+        ->and(Block::summary(uamswp_fl_item('D'), uamswp_fl_columns(), 'Format'))->toBe('');
 });
 
 it('writes the attributes the script filters by, escaped', function (): void {
     Functions\when('esc_attr')->alias(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES));
     Functions\when('sanitize_title')->alias(static fn (string $text): string => trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($text)), '-'));
-    $program = uamswp_dp_program('A "quoted"', ['level' => ['Masters', 'Dual degree']], 'College A', ['Online']);
+    $item = uamswp_fl_item('A "quoted"', ['level' => ['Masters', 'Dual degree']], 'College A', ['Online']);
     $groups = [['source' => 'college', 'key' => ''], ['source' => 'values', 'key' => 'level'], ['source' => 'options', 'key' => '']];
 
-    expect(Block::item_attributes($program, $groups))
-        ->toBe('data-dp-card data-search="a &quot;quoted&quot; college a masters dual degree online" data-dp-g-0="college-a" data-dp-g-1="masters dual-degree" data-dp-g-2="online"')
-        ->and(Block::item_attributes($program, []))->toBe('data-dp-card data-search="a &quot;quoted&quot; college a masters dual degree online"');
+    expect(Block::item_attributes($item, $groups))
+        ->toBe('data-fl-card data-search="a &quot;quoted&quot; college a masters dual degree online" data-fl-g-0="college-a" data-fl-g-1="masters dual-degree" data-fl-g-2="online"')
+        ->and(Block::item_attributes($item, []))->toBe('data-fl-card data-search="a &quot;quoted&quot; college a masters dual degree online"');
 });
 
 it('names each column role for the editor', function (): void {
@@ -292,21 +292,21 @@ it('cycles the seven accent colors through the colleges', function (): void {
 it('registers the block from its folder with the render callback', function (): void {
     Functions\expect('register_block_type')
         ->once()
-        ->with(dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/blocks/degrees-programs', ['render_callback' => [Block::class, 'render']]);
+        ->with(dirname(UAMSWP_FILTERED_LIST_FILE).'/blocks/filtered-list', ['render_callback' => [Block::class, 'render']]);
     Functions\when('wp_styles')->justReturn((object) ['registered' => []]);
 
     Block::register();
 });
 
 it('versions the block stylesheets by their file times', function (): void {
-    $folder = dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/blocks/degrees-programs';
+    $folder = dirname(UAMSWP_FILTERED_LIST_FILE).'/blocks/filtered-list';
     $saved = ['style.css' => filemtime($folder.'/style.css'), 'editor.css' => filemtime($folder.'/editor.css')];
     touch($folder.'/style.css', 1_000_000_000);
     touch($folder.'/editor.css', 1_000_000_100);
 
     $styles = (object) ['registered' => [
-        'uamswp-degrees-programs-style' => (object) ['ver' => false],
-        'uamswp-degrees-programs-editor-style' => (object) ['ver' => false],
+        'uamswp-filtered-list-style' => (object) ['ver' => false],
+        'uamswp-filtered-list-editor-style' => (object) ['ver' => false],
     ]];
     Functions\when('register_block_type')->justReturn(false);
     Functions\when('wp_styles')->justReturn($styles);
@@ -324,23 +324,23 @@ it('versions the block stylesheets by their file times', function (): void {
 
     expect($expected['style'])->not->toBe($expected['editor'])
         ->and($expected['style'])->not->toBe((string) filemtime($folder))
-        ->and($styles->registered['uamswp-degrees-programs-style']->ver)->toBe($expected['style'])
-        ->and($styles->registered['uamswp-degrees-programs-editor-style']->ver)->toBe($expected['editor']);
+        ->and($styles->registered['uamswp-filtered-list-style']->ver)->toBe($expected['style'])
+        ->and($styles->registered['uamswp-filtered-list-editor-style']->ver)->toBe($expected['editor']);
 });
 
 it('skips a block stylesheet WordPress has not registered', function (): void {
-    $styles = (object) ['registered' => ['uamswp-degrees-programs-editor-style' => (object) ['ver' => false]]];
+    $styles = (object) ['registered' => ['uamswp-filtered-list-editor-style' => (object) ['ver' => false]]];
     Functions\when('register_block_type')->justReturn(false);
     Functions\when('wp_styles')->justReturn($styles);
 
     Block::register();
 
-    expect(array_keys($styles->registered))->toBe(['uamswp-degrees-programs-editor-style'])
-        ->and($styles->registered['uamswp-degrees-programs-editor-style']->ver)->toBeString();
+    expect(array_keys($styles->registered))->toBe(['uamswp-filtered-list-editor-style'])
+        ->and($styles->registered['uamswp-filtered-list-editor-style']->ver)->toBeString();
 });
 
 it('hands the editor script the tables, styles and import link', function (): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     Functions\when('admin_url')->alias(static fn (string $path): string => 'https://example.test/wp-admin/'.$path);
     Functions\when('wp_json_encode')->alias(static fn (mixed $data): string|false => json_encode($data));
 
@@ -367,21 +367,21 @@ it('hands the editor script the tables, styles and import link', function (): vo
 
     Functions\expect('wp_add_inline_script')
         ->once()
-        ->with(Block::EDITOR_HANDLE, 'window.uamswpDegreesPrograms = '.json_encode($expected).';', 'before');
+        ->with(Block::EDITOR_HANDLE, 'window.uamswpFilteredList = '.json_encode($expected).';', 'before');
     Functions\expect('wp_set_script_translations')
         ->once()
-        ->with(Block::EDITOR_HANDLE, 'uamswp-degrees-programs', dirname(UAMSWP_DEGREES_PROGRAMS_FILE).'/languages');
+        ->with(Block::EDITOR_HANDLE, 'uamswp-filtered-list', dirname(UAMSWP_FILTERED_LIST_FILE).'/languages');
 
     Block::editor_data();
 });
 
 it('shows an editor why the block is empty', function (array $attributes, string $message): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    expect(Block::render($attributes))->toBe(uamswp_dp_notice($message));
+    expect(Block::render($attributes))->toBe(uamswp_fl_notice($message));
 })->with([
-    'no table chosen' => [['displayStyle' => 'cards'], 'Choose a TablePress table in the Degrees and Programs block settings.'],
-    'a table ID that is not text' => [['tableId' => ['7']], 'Choose a TablePress table in the Degrees and Programs block settings.'],
+    'no table chosen' => [['displayStyle' => 'cards'], 'Choose a TablePress table in the Filtered List block settings.'],
+    'a table ID that is not text' => [['tableId' => ['7']], 'Choose a TablePress table in the Filtered List block settings.'],
     'a table that cannot be loaded' => [['tableId' => '99'], 'TablePress table 99 could not be loaded. It may have been deleted.'],
     'a table with no program name column' => [['tableId' => '8'], 'This table has no program name column. Choose the column that holds the program names under Columns in the block settings.'],
     'a name column set to another role' => [['tableId' => '7', 'columns' => ['programname' => 'hidden']], 'This table has no program name column. Choose the column that holds the program names under Columns in the block settings.'],
@@ -389,29 +389,29 @@ it('shows an editor why the block is empty', function (array $attributes, string
 ]);
 
 it('shows an editor that TablePress is needed', function (): void {
-    uamswp_dp_tablepress_remove();
+    uamswp_fl_tablepress_remove();
 
     expect(Block::render(['tableId' => '7']))
-        ->toBe(uamswp_dp_notice('The Degrees and Programs block needs the TablePress plugin to be active.'));
+        ->toBe(uamswp_fl_notice('The Filtered List block needs the TablePress plugin to be active.'));
 });
 
 it('shows a visitor nothing when the block cannot render', function (): void {
     Functions\when('current_user_can')->alias(static fn (string $capability): bool => $capability !== 'edit_posts');
-    uamswp_dp_tablepress_remove();
+    uamswp_fl_tablepress_remove();
 
     expect(Block::render(['tableId' => '7']))->toBe('');
 });
 
 it('hands the template the programs, columns, filters and settings', function (): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    $view = uamswp_dp_render_view(['tableId' => '7', 'heading' => '  Our programs  ', 'headingLevel' => 3, 'showFilters' => false]);
+    $view = uamswp_fl_render_view(['tableId' => '7', 'heading' => '  Our programs  ', 'headingLevel' => 3, 'showFilters' => false]);
 
     expect($view)->toBe([
         'template' => 'dump-view.php',
         'view' => [
-            'id' => 'uamswp-dp-1',
-            'programs' => ['Nursing (BSN)', 'Pharmacy (PharmD)'],
+            'id' => 'uamswp-fl-1',
+            'items' => ['Nursing (BSN)', 'Pharmacy (PharmD)'],
             'columns' => [
                 ['key' => 'programname', 'label' => 'Program Name', 'index' => 0, 'role' => 'name'],
                 ['key' => 'credential', 'label' => 'Credential', 'index' => 1, 'role' => 'credential'],
@@ -433,31 +433,31 @@ it('hands the template the programs, columns, filters and settings', function ()
             'more' => null,
             'theme_buttons' => false,
             'show_filters' => false,
-            'wrapper_attributes' => 'class="wp-block uamswp-dp uams-module alignfull bg-auto uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"',
+            'wrapper_attributes' => 'class="wp-block uamswp-fl uams-module alignfull bg-auto uamswp-fl--wide" aria-labelledby="uamswp-fl-1-heading"',
         ],
     ]);
 });
 
 it('applies the column roles an editor chose', function (): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    $view = uamswp_dp_render_view(['tableId' => '7', 'columns' => ['programlevel' => 'fact', 'college' => 'hidden']])['view'];
+    $view = uamswp_fl_render_view(['tableId' => '7', 'columns' => ['programlevel' => 'fact', 'college' => 'hidden']])['view'];
 
     expect($view['groups'])->toBe([])
         ->and(array_column($view['columns'], 'role', 'key'))->toBe(['programname' => 'name', 'credential' => 'credential', 'programlevel' => 'fact', 'college' => 'hidden', 'online' => 'option']);
 });
 
 it('ignores column roles that are not a list', function (): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    expect(array_column(uamswp_dp_render_view(['tableId' => '7', 'columns' => 'college=hidden'])['view']['columns'], 'role', 'key')['college'])->toBe('college');
+    expect(array_column(uamswp_fl_render_view(['tableId' => '7', 'columns' => 'college=hidden'])['view']['columns'], 'role', 'key')['college'])->toBe('college');
 });
 
 it('names the yes/no options group as the editor chose, or Format', function (mixed $label, string $expected): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $label === null ? ['tableId' => '7'] : ['tableId' => '7', 'optionsLabel' => $label];
 
-    expect(uamswp_dp_render_view($attributes)['view']['options_label'])->toBe($expected);
+    expect(uamswp_fl_render_view($attributes)['view']['options_label'])->toBe($expected);
 })->with([
     'missing' => [null, 'Format'],
     'blank' => ['   ', 'Format'],
@@ -466,15 +466,15 @@ it('names the yes/no options group as the editor chose, or Format', function (mi
 ]);
 
 it('reads a numeric table ID', function (): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    expect(uamswp_dp_render_view(['tableId' => 7])['view']['programs'])->toBe(['Nursing (BSN)', 'Pharmacy (PharmD)']);
+    expect(uamswp_fl_render_view(['tableId' => 7])['view']['items'])->toBe(['Nursing (BSN)', 'Pharmacy (PharmD)']);
 });
 
 it('uses the chosen style, and the cards style when none is chosen', function (array $attributes, string $template): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    expect(uamswp_dp_render_view(['tableId' => '7'] + $attributes)['template'])->toBe($template);
+    expect(uamswp_fl_render_view(['tableId' => '7'] + $attributes)['template'])->toBe($template);
 })->with([
     'another style' => [['displayStyle' => 'other'], 'dump-view-other.php'],
     'no style' => [[], 'dump-view.php'],
@@ -482,9 +482,9 @@ it('uses the chosen style, and the cards style when none is chosen', function (a
 ]);
 
 it('requires a heading, falling back to a hidden "Programs"', function (mixed $heading, string $expected, bool $hidden): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $heading === null ? ['tableId' => '7'] : ['tableId' => '7', 'heading' => $heading];
-    $view = uamswp_dp_render_view($attributes)['view'];
+    $view = uamswp_fl_render_view($attributes)['view'];
 
     expect($view['heading'])->toBe($expected)
         ->and($view['hide_heading'])->toBe($hidden);
@@ -496,10 +496,10 @@ it('requires a heading, falling back to a hidden "Programs"', function (mixed $h
 ]);
 
 it('hides the heading only when the setting is exactly on', function (mixed $setting, bool $expected): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = ['tableId' => '7', 'heading' => 'Graduate programs'] + ($setting === null ? [] : ['hideHeading' => $setting]);
 
-    expect(uamswp_dp_render_view($attributes)['view']['hide_heading'])->toBe($expected);
+    expect(uamswp_fl_render_view($attributes)['view']['hide_heading'])->toBe($expected);
 })->with([
     'missing' => [null, false],
     'on' => [true, true],
@@ -508,10 +508,10 @@ it('hides the heading only when the setting is exactly on', function (mixed $set
 ]);
 
 it('reads the description, trimmed', function (mixed $description, string $expected): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $description === null ? ['tableId' => '7'] : ['tableId' => '7', 'description' => $description];
 
-    expect(uamswp_dp_render_view($attributes)['view']['description'])->toBe($expected);
+    expect(uamswp_fl_render_view($attributes)['view']['description'])->toBe($expected);
 })->with([
     'missing' => [null, ''],
     'not text' => [['Find a program'], ''],
@@ -519,12 +519,12 @@ it('reads the description, trimmed', function (mixed $description, string $expec
 ]);
 
 it('wraps the block in a full-width UAMS module with the chosen background', function (mixed $background, string $expected, string $classes): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $background === null ? ['tableId' => '7'] : ['tableId' => '7', 'backgroundColor' => $background];
-    $view = uamswp_dp_render_view($attributes)['view'];
+    $view = uamswp_fl_render_view($attributes)['view'];
 
     expect($view['background'])->toBe($expected)
-        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.' uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"');
+        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-fl uams-module alignfull '.$classes.' uamswp-fl--wide" aria-labelledby="uamswp-fl-1-heading"');
 })->with([
     'missing' => [null, 'bg-auto', 'bg-auto'],
     'gray' => ['bg-gray', 'bg-gray', 'bg-gray'],
@@ -534,24 +534,24 @@ it('wraps the block in a full-width UAMS module with the chosen background', fun
 ]);
 
 it('holds the content to the chosen width, with Wide the default', function (mixed $width, string $class): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $width === null ? ['tableId' => '7'] : ['tableId' => '7', 'contentWidth' => $width];
 
-    expect(uamswp_dp_render_view($attributes)['view']['wrapper_attributes'])
-        ->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto '.$class.'" aria-labelledby="uamswp-dp-1-heading"');
+    expect(uamswp_fl_render_view($attributes)['view']['wrapper_attributes'])
+        ->toBe('class="wp-block uamswp-fl uams-module alignfull bg-auto '.$class.'" aria-labelledby="uamswp-fl-1-heading"');
 })->with([
-    'missing' => [null, 'uamswp-dp--wide'],
-    'wide' => ['wide', 'uamswp-dp--wide'],
-    'content' => ['content', 'uamswp-dp--content'],
-    'not offered' => ['full', 'uamswp-dp--wide'],
-    'not text' => [['content'], 'uamswp-dp--wide'],
+    'missing' => [null, 'uamswp-fl--wide'],
+    'wide' => ['wide', 'uamswp-fl--wide'],
+    'content' => ['content', 'uamswp-fl--content'],
+    'not offered' => ['full', 'uamswp-fl--wide'],
+    'not text' => [['content'], 'uamswp-fl--wide'],
 ]);
 
 it('ignores the retired panel style, outlines and grouping settings', function (array $retired): void {
-    uamswp_dp_fixture_styles();
-    $view = uamswp_dp_render_view(['tableId' => '7', 'backgroundColor' => 'bg-red'] + $retired)['view'];
+    uamswp_fl_fixture_styles();
+    $view = uamswp_fl_render_view(['tableId' => '7', 'backgroundColor' => 'bg-red'] + $retired)['view'];
 
-    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"')
+    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-fl uams-module alignfull bg-auto uamswp-fl--wide" aria-labelledby="uamswp-fl-1-heading"')
         ->and($view)->not->toHaveKeys(['group_by', 'on_color']);
 })->with([
     'Darker shade panels' => [['panelStyle' => 'shade']],
@@ -561,31 +561,31 @@ it('ignores the retired panel style, outlines and grouping settings', function (
 ]);
 
 it('gives the module the anchor as its ID', function (mixed $anchor, string $id): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
 
-    expect(uamswp_dp_render_view(['tableId' => '7', 'anchor' => $anchor])['view']['wrapper_attributes'])
-        ->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"'.$id);
+    expect(uamswp_fl_render_view(['tableId' => '7', 'anchor' => $anchor])['view']['wrapper_attributes'])
+        ->toBe('class="wp-block uamswp-fl uams-module alignfull bg-auto uamswp-fl--wide" aria-labelledby="uamswp-fl-1-heading"'.$id);
 })->with([
     'set' => ['graduate-programs', ' id="graduate-programs"'],
     'with characters an ID cannot hold' => ['grad "programs"', ' id="gradprograms"'],
     'empty' => ['', ''],
     'nothing left once cleaned' => ['"!"', ''],
-    'not text' => [['programs'], ''],
+    'not text' => [['items'], ''],
 ]);
 
 it('hands the template the link to more', function (): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     Functions\when('esc_url_raw')->returnArg();
 
-    expect(uamswp_dp_render_view(['tableId' => '7', 'showMore' => true, 'moreText' => 'Explore all programs', 'moreUrl' => 'https://example.test/'])['view']['more'])
+    expect(uamswp_fl_render_view(['tableId' => '7', 'showMore' => true, 'moreText' => 'Explore all programs', 'moreUrl' => 'https://example.test/'])['view']['more'])
         ->toBe(['intro' => '', 'text' => 'Explore all programs', 'url' => 'https://example.test/', 'description' => '']);
 });
 
 it('keeps the heading level between 2 and 5', function (mixed $level, int $expected): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $level === null ? ['tableId' => '7'] : ['tableId' => '7', 'headingLevel' => $level];
 
-    expect(uamswp_dp_render_view($attributes)['view']['heading_level'])->toBe($expected);
+    expect(uamswp_fl_render_view($attributes)['view']['heading_level'])->toBe($expected);
 })->with([
     'missing' => [null, 2],
     'not a number' => ['high', 2],
@@ -597,10 +597,10 @@ it('keeps the heading level between 2 and 5', function (mixed $level, int $expec
 ]);
 
 it('shows filters unless they are turned off', function (mixed $setting, bool $expected): void {
-    uamswp_dp_fixture_styles();
+    uamswp_fl_fixture_styles();
     $attributes = $setting === null ? ['tableId' => '7'] : ['tableId' => '7', 'showFilters' => $setting];
 
-    expect(uamswp_dp_render_view($attributes)['view']['show_filters'])->toBe($expected);
+    expect(uamswp_fl_render_view($attributes)['view']['show_filters'])->toBe($expected);
 })->with([
     'missing' => [null, true],
     'on' => [true, true],

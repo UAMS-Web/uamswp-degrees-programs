@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name:       UAMSWP Degrees and Programs
- * Plugin URI:        https://github.com/UAMS-Web/uamswp-degrees-programs
- * Description:       A block that shows a searchable, filterable Degrees and Programs list from a TablePress table, in UAMS branding.
+ * Plugin Name:       UAMSWP Filtered List
+ * Plugin URI:        https://github.com/UAMS-Web/uamswp-filtered-list
+ * Description:       A block that shows a searchable, filterable Filtered List list from a TablePress table, in UAMS branding.
  * Version:           0.3.0
  * Requires at least: 6.8
  * Requires PHP:      8.2
@@ -11,12 +11,12 @@
  * Author URI:        https://communications.uams.edu/web/
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
- * Text Domain:       uamswp-degrees-programs
+ * Text Domain:       uamswp-filtered-list
  * Domain Path:       /languages
  * Update URI:        false
  * Requires Plugins:  tablepress
  *
- * UAMSWP Degrees and Programs
+ * UAMSWP Filtered List
  * Copyright (C) 2026 University of Arkansas for Medical Sciences
  *
  * This program is free software: you can redistribute it and/or modify it under
@@ -36,7 +36,7 @@
 declare(strict_types=1);
 
 // Import the main class so the hook registrations and the boot call below name it without its namespace
-use UAMSWeb\DegreesPrograms\Plugin;
+use UAMSWeb\FilteredList\Plugin;
 
 // Stop when the file is requested directly, outside WordPress, so nothing below runs without its functions
 defined('ABSPATH') || exit;
@@ -52,7 +52,7 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
     // Tell administrators why the plugin is inactive, in place of a fatal error
     add_action('admin_notices', static function (): void {
         echo '<div class="notice notice-error"><p>'
-            .esc_html__('UAMSWP Degrees and Programs requires PHP 8.2 or newer and has not loaded.', 'uamswp-degrees-programs')
+            .esc_html__('UAMSWP Filtered List requires PHP 8.2 or newer and has not loaded.', 'uamswp-filtered-list')
             .'</p></div>';
     });
 
@@ -61,17 +61,17 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
 }
 
 // Define the version constant. The header's Version is the only place the release number is written.
-define('UAMSWP_DEGREES_PROGRAMS_VERSION', get_file_data(__FILE__, ['Version' => 'Version'])['Version']);
+define('UAMSWP_FILTERED_LIST_VERSION', get_file_data(__FILE__, ['Version' => 'Version'])['Version']);
 
 // Define the file constant, so code outside this file can locate the plugin's main file
-define('UAMSWP_DEGREES_PROGRAMS_FILE', __FILE__);
+define('UAMSWP_FILTERED_LIST_FILE', __FILE__);
 
 // Require the autoloader, which loads the plugin's classes without depending on Composer's `vendor/` directory
 require_once __DIR__.'/includes/autoload.php';
 
 // Register it, so the plugin's classes load on first use
 spl_autoload_register(static function (string $class): void {
-    uamswp_degrees_programs_load_class($class);
+    uamswp_filtered_list_load_class($class);
 });
 
 // Register the activation hook, which stores the installed version when the plugin is activated

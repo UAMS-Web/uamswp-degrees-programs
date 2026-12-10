@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
@@ -45,7 +45,7 @@ final class TablePressSource
 
             $name = isset($table['name']) && is_string($table['name']) && trim($table['name']) !== ''
                 ? $table['name']
-                : __('(no name)', 'uamswp-degrees-programs');
+                : __('(no name)', 'uamswp-filtered-list');
 
             $tables[] = ['id' => $table_id, 'name' => $name];
         }

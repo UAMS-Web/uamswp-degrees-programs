@@ -6,46 +6,46 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Item>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
-use UAMSWeb\DegreesPrograms\Column;
-use UAMSWeb\DegreesPrograms\Program;
+use UAMSWeb\FilteredList\Column;
+use UAMSWeb\FilteredList\Item;
 
 defined('ABSPATH') || exit;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
-$uamswp_dp_id = $view['id'];
-$uamswp_dp_total = count($view['programs']);
-$uamswp_dp_heading_tag = 'h'.$view['heading_level'];
+$uamswp_fl_id = $view['id'];
+$uamswp_fl_total = count($view['items']);
+$uamswp_fl_heading_tag = 'h'.$view['heading_level'];
 // With the UAMS 2020 theme, buttons take its Bootstrap classes; elsewhere the plugin's own styles apply.
-$uamswp_dp_button = $view['theme_buttons'] ? ' btn btn-outline-primary' : '';
-$uamswp_dp_button_solid = $view['theme_buttons'] ? ' btn btn-primary' : '';
-$uamswp_dp_card_tag = 'h'.min(6, $view['heading_level'] + 1);
+$uamswp_fl_button = $view['theme_buttons'] ? ' btn btn-outline-primary' : '';
+$uamswp_fl_button_solid = $view['theme_buttons'] ? ' btn btn-primary' : '';
+$uamswp_fl_card_tag = 'h'.min(6, $view['heading_level'] + 1);
 /*
  * Delivery format icons, matched to a value by its slug, wherever the value
  * shows: a filter choice or a card fact. Decorative: each one sits beside its
  * visible text, so every SVG is aria-hidden and the text carries the meaning.
  */
-$uamswp_dp_icons = [
+$uamswp_fl_icons = [
     'on-campus' => '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>',
     'in-person' => '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>',
     'online' => '<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',
     'hybrid' => '<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
 ];
-$uamswp_dp_icon = static fn (string $value): string => isset($uamswp_dp_icons[sanitize_title($value)])
-    ? '<svg class="uamswp-dp__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.$uamswp_dp_icons[sanitize_title($value)].'</svg>'
+$uamswp_fl_icon = static fn (string $value): string => isset($uamswp_fl_icons[sanitize_title($value)])
+    ? '<svg class="uamswp-fl__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.$uamswp_fl_icons[sanitize_title($value)].'</svg>'
     : '';
 
 /* translators: %d: number of programs. */
-$uamswp_dp_count = sprintf(_n('%d program', '%d programs', $uamswp_dp_total, 'uamswp-degrees-programs'), $uamswp_dp_total);
+$uamswp_fl_count = sprintf(_n('%d program', '%d programs', $uamswp_fl_total, 'uamswp-filtered-list'), $uamswp_fl_total);
 
-$uamswp_dp_strings = [
+$uamswp_fl_strings = [
     /* translators: 1: number of programs shown, 2: total number of programs. */
-    'showing' => __('Showing %1$d of %2$d programs', 'uamswp-degrees-programs'),
+    'showing' => __('Showing %1$d of %2$d programs', 'uamswp-filtered-list'),
     /* translators: %d: total number of programs. */
-    'all' => __('Showing all %d programs', 'uamswp-degrees-programs'),
-    'details' => __('details', 'uamswp-degrees-programs'),
+    'all' => __('Showing all %d programs', 'uamswp-filtered-list'),
+    'details' => __('details', 'uamswp-filtered-list'),
 ];

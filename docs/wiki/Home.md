@@ -1,6 +1,6 @@
-UAMSWP Degrees and Programs adds a **Degrees and Programs** block to the editor. The block reads a TablePress table built from the Degrees and Programs Excel template and shows it as a searchable, filterable set of program cards in UAMS branding. Each card opens a details window with the program's description and a link to its page.
+UAMSWP Filtered List adds a **Filtered List** block to the editor. The block reads a TablePress table built from the Filtered List Excel template and shows it as a searchable, filterable set of program cards in UAMS branding. Each card opens a details window with the program's description and a link to its page.
 
-This wiki holds the long-form documentation. The [README](https://github.com/UAMS-Web/uamswp-degrees-programs#readme) keeps the overview, what is in the repository, and the development commands.
+This wiki holds the long-form documentation. The [README](https://github.com/UAMS-Web/uamswp-filtered-list#readme) keeps the overview, what is in the repository, and the development commands.
 
 ## Getting started
 

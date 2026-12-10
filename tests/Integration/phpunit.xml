@@ -23,7 +23,7 @@
     <coverage>
         <include>
             <directory suffix=".php">../../includes</directory>
-            <file>../../uamswp-degrees-programs.php</file>
+            <file>../../uamswp-filtered-list.php</file>
         </include>
     </coverage>
 </phpunit>

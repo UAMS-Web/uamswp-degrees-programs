@@ -4,7 +4,7 @@ The plugin needs TablePress. WordPress lists it as a required plugin and will no
 
 1. Fill in the [Excel template](The-Excel-template.md), or use a college's own spreadsheet with one row per program and a header row, and save it with the sheet of programs selected.
 2. In WordPress, go to **TablePress > Import a Table**. Choose the file, choose **Add to new table**, and import. TablePress names the table after the file; rename it to something clear, such as "College of Nursing programs", on the table's Edit screen.
-3. Edit the page, add the **Degrees and Programs** block, and choose the table and a display style in the placeholder: cards with filters, a compact list, or a sortable table.
+3. Edit the page, add the **Filtered List** block, and choose the table and a display style in the placeholder: cards with filters, a compact list, or a sortable table.
 4. In the block settings sidebar, open **Columns** to check what each column does (see below).
 5. Under **Heading and filters**, set the **Heading** and an optional **Description**, and choose whether to **Show search and filters**.
 6. Under **Width**, choose a **Content width**. Under **Background**, choose a **Background color**. Under **Link to more**, add a button under the programs if the page needs one.

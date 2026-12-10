@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Builds docs/excel/UAMS Degrees and Programs Template.xlsx. Run from the repository root: python3 scripts/build-excel-template.py (needs openpyxl).
+# Builds docs/excel/UAMS Filtered List Template.xlsx. Run from the repository root: python3 scripts/build-excel-template.py (needs openpyxl).
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -81,8 +81,8 @@ for dv, rng in [(dv_level, "C2:C500"), (dv_college, "D2:D500"), (dv_format, "F2:
 ins = wb.create_sheet("Instructions")
 ins.column_dimensions["A"].width = 24; ins.column_dimensions["B"].width = 100
 lines = [
- ("Degrees and Programs template", ""),
- ("What this is", "One row per program on the Programs sheet. Import the file into TablePress, then show it with the UAMS Degrees and Programs block."),
+ ("Filtered List template", ""),
+ ("What this is", "One row per program on the Programs sheet. Import the file into TablePress, then show it with the UAMS Filtered List block."),
  ("Before you import", "Delete or replace the six sample rows. They are placeholders and their details are not verified."),
  ("Which cells to edit", "The Programs sheet, from row 2 down, and the header row if you add columns. The block reads each column by its header, so columns can be reordered."),
  ("Required columns", "Program Name. Every other column is optional; a blank cell simply is not shown."),
@@ -104,5 +104,5 @@ for r, (a, b) in enumerate(lines, 1):
 
 wb.active = 0
 for s in wb.worksheets: s.sheet_view.tabSelected = (s.title == "Programs")
-wb.save("docs/excel/UAMS Degrees and Programs Template.xlsx")
+wb.save("docs/excel/UAMS Filtered List Template.xlsx")
 print("ok")

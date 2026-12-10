@@ -17,7 +17,7 @@ require_once __DIR__.'/TablePress.php';
  *
  * @param  array<int|string, mixed>  $tables  Tables keyed by ID (PHP stores a numeric ID as an integer key); a WP_Error stands for a table that fails to load.
  */
-function uamswp_dp_tablepress_install(array $tables = []): void
+function uamswp_fl_tablepress_install(array $tables = []): void
 {
     TablePress::$model_table = new TablePress_Table_Model($tables);
 }
@@ -25,7 +25,7 @@ function uamswp_dp_tablepress_install(array $tables = []): void
 /**
  * Make TablePress inactive, as before it loads its table model.
  */
-function uamswp_dp_tablepress_remove(): void
+function uamswp_fl_tablepress_remove(): void
 {
     TablePress::$model_table = null;
 }
@@ -35,7 +35,7 @@ function uamswp_dp_tablepress_remove(): void
  *
  * @return list<array{string, list<mixed>}>
  */
-function uamswp_dp_tablepress_calls(): array
+function uamswp_fl_tablepress_calls(): array
 {
     return TablePress::$model_table?->calls ?? [];
 }

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * UAMSWeb\DegreesPrograms\Plugin, with WordPress mocked.
+ * UAMSWeb\FilteredList\Plugin, with WordPress mocked.
  *
  * @see includes/Plugin.php
  */
@@ -9,10 +9,10 @@
 declare(strict_types=1);
 
 use Brain\Monkey\Functions;
-use UAMSWeb\DegreesPrograms\Block;
-use UAMSWeb\DegreesPrograms\Module;
-use UAMSWeb\DegreesPrograms\Plugin;
-use UAMSWeb\DegreesPrograms\Rest;
+use UAMSWeb\FilteredList\Block;
+use UAMSWeb\FilteredList\Module;
+use UAMSWeb\FilteredList\Plugin;
+use UAMSWeb\FilteredList\Rest;
 
 use function Brain\Monkey\Actions\expectAdded;
 use function Brain\Monkey\Filters\expectAdded as expectFilterAdded;
@@ -29,16 +29,16 @@ it('registers its hooks on boot', function (): void {
 });
 
 it('loads the translations from the languages folder', function (): void {
-    Functions\when('plugin_basename')->justReturn('uamswp-degrees-programs/uamswp-degrees-programs.php');
+    Functions\when('plugin_basename')->justReturn('uamswp-filtered-list/uamswp-filtered-list.php');
     Functions\expect('load_plugin_textdomain')
         ->once()
-        ->with('uamswp-degrees-programs', false, 'uamswp-degrees-programs/languages');
+        ->with('uamswp-filtered-list', false, 'uamswp-filtered-list/languages');
 
     Plugin::load_textdomain();
 });
 
 it('records the version on activation and deletes nothing', function (): void {
-    Functions\expect('add_option')->once()->with('uamswp_degrees_programs_version', '0.1.0', '', false);
+    Functions\expect('add_option')->once()->with('uamswp_filtered_list_version', '0.1.0', '', false);
     Functions\expect('delete_option')->never();
 
     Plugin::activate();

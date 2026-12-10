@@ -1,4 +1,4 @@
-The Excel file `UAMS Degrees and Programs Template.xlsx` is the source for the block. One row on its **Programs** sheet is one program. Import the file into TablePress, and the block reads that table.
+The Excel file `UAMS Filtered List Template.xlsx` is the source for the block. One row on its **Programs** sheet is one program. Import the file into TablePress, and the block reads that table.
 
 ## The sheets
 

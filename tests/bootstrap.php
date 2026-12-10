@@ -26,7 +26,7 @@ require_once __DIR__.'/../vendor/antecedent/patchwork/Patchwork.php';
  * the Integration suite.
  */
 if (! defined('ABSPATH')) {
-    define('ABSPATH', sys_get_temp_dir().'/uamswp-degrees-programs-tests-no-wordpress/');
+    define('ABSPATH', sys_get_temp_dir().'/uamswp-filtered-list-tests-no-wordpress/');
 }
 
 /*
@@ -43,7 +43,7 @@ require_once __DIR__.'/../includes/autoload.php';
  * (it registers hooks at file scope), so they are defined here, pointing at the
  * real main file so that paths built from it resolve to the repository's files.
  */
-define('UAMSWP_DEGREES_PROGRAMS_FILE', __DIR__.'/../uamswp-degrees-programs.php');
-define('UAMSWP_DEGREES_PROGRAMS_VERSION', '0.1.0');
+define('UAMSWP_FILTERED_LIST_FILE', __DIR__.'/../uamswp-filtered-list.php');
+define('UAMSWP_FILTERED_LIST_VERSION', '0.1.0');
 
 // cspell:ignore ABSPATH autoloaded

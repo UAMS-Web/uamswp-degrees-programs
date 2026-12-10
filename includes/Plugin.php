@@ -6,7 +6,7 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\DegreesPrograms;
+namespace UAMSWeb\FilteredList;
 
 defined('ABSPATH') || exit;
 
@@ -36,9 +36,9 @@ final class Plugin
     public static function load_textdomain(): void
     {
         load_plugin_textdomain(
-            'uamswp-degrees-programs',
+            'uamswp-filtered-list',
             false,
-            dirname(plugin_basename(UAMSWP_DEGREES_PROGRAMS_FILE)).'/languages'
+            dirname(plugin_basename(UAMSWP_FILTERED_LIST_FILE)).'/languages'
         );
     }
 
@@ -50,6 +50,6 @@ final class Plugin
      */
     public static function activate(): void
     {
-        add_option('uamswp_degrees_programs_version', UAMSWP_DEGREES_PROGRAMS_VERSION, '', false);
+        add_option('uamswp_filtered_list_version', UAMSWP_FILTERED_LIST_VERSION, '', false);
     }
 }

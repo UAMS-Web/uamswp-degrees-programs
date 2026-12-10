@@ -1,9 +1,9 @@
 Where the plugin is developed, why it is the way it is, and how to report a problem.
 
-- [Report a problem](https://github.com/UAMS-Web/uamswp-degrees-programs/issues): an issue in the repository, with what happened and what you expected.
-- [Contributing](https://github.com/UAMS-Web/uamswp-degrees-programs/blob/main/CONTRIBUTING.md): the path from an issue to a merged pull request, and the checks to run first.
-- [Decision log](https://github.com/UAMS-Web/uamswp-degrees-programs/blob/main/docs/DECISIONS.md): the decisions that have closed, with their reasons and the alternatives rejected. Read it before reopening a settled choice.
-- [Repository](https://github.com/UAMS-Web/uamswp-degrees-programs): the code, and `docs/wiki/`, where these pages are edited.
+- [Report a problem](https://github.com/UAMS-Web/uamswp-filtered-list/issues): an issue in the repository, with what happened and what you expected.
+- [Contributing](https://github.com/UAMS-Web/uamswp-filtered-list/blob/main/CONTRIBUTING.md): the path from an issue to a merged pull request, and the checks to run first.
+- [Decision log](https://github.com/UAMS-Web/uamswp-filtered-list/blob/main/docs/DECISIONS.md): the decisions that have closed, with their reasons and the alternatives rejected. Read it before reopening a settled choice.
+- [Repository](https://github.com/UAMS-Web/uamswp-filtered-list): the code, and `docs/wiki/`, where these pages are edited.
 
 ## Editing these pages
 

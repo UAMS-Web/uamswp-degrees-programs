@@ -7,7 +7,7 @@ use Rector\DeadCode\Rector\If_\UnwrapFutureCompatibleIfPhpVersionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\ValueObject\PhpVersion;
 
-// Rector loads a plugin class when it needs one of its constants (ProgramParser
+// Rector loads a plugin class when it needs one of its constants (ItemParser
 // reads Column's role constants), and every plugin file starts with
 // `defined('ABSPATH') || exit;`. Without ABSPATH that guard ends the process
 // mid-run with status 0, so each parallel worker dies and no file is checked.
@@ -20,7 +20,7 @@ return RectorConfig::configure()
         __DIR__.'/templates',
         __DIR__.'/tests',
         __DIR__.'/scripts',
-        __DIR__.'/uamswp-degrees-programs.php',
+        __DIR__.'/uamswp-filtered-list.php',
         __DIR__.'/uninstall.php',
     ])
     ->withSkip([
@@ -31,7 +31,7 @@ return RectorConfig::configure()
         __DIR__.'/tests/Unit/Doubles',
         // The floor guard in the main file is deliberate: it protects a site
         // downgraded underneath an active plugin.
-        UnwrapFutureCompatibleIfPhpVersionRector::class => [__DIR__.'/uamswp-degrees-programs.php'],
+        UnwrapFutureCompatibleIfPhpVersionRector::class => [__DIR__.'/uamswp-filtered-list.php'],
         // WordPress hooks take `[Class::class, 'method']` callables: remove_action()
         // finds a hook by the callable it was added with, and a first-class
         // callable is a new Closure on every call, so it could never be removed.

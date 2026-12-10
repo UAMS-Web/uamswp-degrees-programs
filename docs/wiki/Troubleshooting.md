@@ -1,7 +1,7 @@
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
-- [The Degrees and Programs block needs the TablePress plugin to be active](#the-degrees-and-programs-block-needs-the-tablepress-plugin-to-be-active)
-- [Choose a TablePress table in the Degrees and Programs block settings](#choose-a-tablepress-table-in-the-degrees-and-programs-block-settings)
+- [The Filtered List block needs the TablePress plugin to be active](#the-degrees-and-programs-block-needs-the-tablepress-plugin-to-be-active)
+- [Choose a TablePress table in the Filtered List block settings](#choose-a-tablepress-table-in-the-degrees-and-programs-block-settings)
 - [TablePress table N could not be loaded](#tablepress-table-n-could-not-be-loaded)
 - [This table has no program name column](#this-table-has-no-program-name-column)
 - [A column's role is not what its header suggests](#a-columns-role-is-not-what-its-header-suggests)
@@ -13,10 +13,10 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [FAIL: files in the download are not what the plugin runs](#fail-files-in-the-download-are-not-what-the-plugin-runs)
 - [A file the plugin needs is missing after a WP Pusher install](#a-file-the-plugin-needs-is-missing-after-a-wp-pusher-install)
 - [The plugin requires PHP 8.2 or newer and has not loaded](#the-plugin-requires-php-82-or-newer-and-has-not-loaded)
-- [No Version header in uamswp-degrees-programs.php](#no-version-header-in-uamswp-degrees-programsphp)
+- [No Version header in uamswp-filtered-list.php](#no-version-header-in-uamswp-filtered-listphp)
 - [Fixed](#fixed)
 
-## The Degrees and Programs block needs the TablePress plugin to be active
+## The Filtered List block needs the TablePress plugin to be active
 
 People who can edit the page see this yellow notice where the block should be. Visitors see nothing.
 
@@ -24,7 +24,7 @@ People who can edit the page see this yellow notice where the block should be. V
 
 **Fix:** activate TablePress. On a multisite network it can be network-activated or activated on the site.
 
-## Choose a TablePress table in the Degrees and Programs block settings
+## Choose a TablePress table in the Filtered List block settings
 
 People who can edit the page see this yellow notice where the block should be. Visitors see nothing.
 
@@ -105,7 +105,7 @@ finds. Point WP_TESTS_DB_NAME at a database you can afford to lose.
 
 **Cause:** the test installer drops every table it finds and rebuilds the schema. The bootstrap reads `DB_NAME` from the surrounding install's `wp-config.php` and refuses when the test database is the same one.
 
-**Fix:** set `WP_TESTS_DB_NAME` to a database nothing else uses, and create it first (the default is `uamswp_degrees_programs_tests`).
+**Fix:** set `WP_TESTS_DB_NAME` to a database nothing else uses, and create it first (the default is `uamswp_filtered_list_tests`).
 
 ## FAIL: files in the download are not what the plugin runs
 
@@ -131,15 +131,15 @@ The plugin works in development and fails on a site, and the site's copy of the 
 
 ## The plugin requires PHP 8.2 or newer and has not loaded
 
-An administrator sees the notice `UAMSWP Degrees and Programs requires PHP 8.2 or newer and has not loaded.`, and none of the plugin's screens appear.
+An administrator sees the notice `UAMSWP Filtered List requires PHP 8.2 or newer and has not loaded.`, and none of the plugin's screens appear.
 
 **Cause:** the site runs a PHP older than the floor. `Requires PHP` in the header stops an install on an older PHP, but not a site that is downgraded underneath an active plugin; the floor guard in the main file shows this notice instead of a fatal error.
 
 **Fix:** move the site to PHP 8.2 or newer.
 
-## No Version header in uamswp-degrees-programs.php
+## No Version header in uamswp-filtered-list.php
 
-`composer build` stops with `Error: No Version header in uamswp-degrees-programs.php`.
+`composer build` stops with `Error: No Version header in uamswp-filtered-list.php`.
 
 **Cause:** `scripts/build-zip.mjs` names the ZIP from the main file's `Version` header when no `--version` is passed, and the header has no `Version:` line.
 
