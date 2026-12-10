@@ -390,7 +390,7 @@ final class Block
      */
     private static function sort_choices(array $choices): array
     {
-        $choices = array_values($choices);
+        // usort() renumbers the keys, so the result is a list.
         usort($choices, strnatcasecmp(...));
 
         return $choices;
