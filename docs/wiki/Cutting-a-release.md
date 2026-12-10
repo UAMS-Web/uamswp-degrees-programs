@@ -2,9 +2,10 @@ The plugin publishes a GitHub release for each version, and the release carries 
 
 ## Steps
 
-1. Raise `Version` in the plugin header, and `Stable tag` and the changelog in `readme.txt`. The main file reads `UAMSWP_DEGREES_PROGRAMS_VERSION` from the header with `get_file_data()`, so the header is the one place the number is written.
+1. Raise `Version` in the plugin header, and `Stable tag` and the changelog in `readme.txt`. The main file reads `UAMSWP_DEGREES_PROGRAMS_VERSION` from the header with `get_file_data()`, so the header is the one place the number is written. Set the `Written against` line in `docs/wiki/_Footer.md` to the new version, and update any page the release leaves out of date.
 2. Merge to `main`, then publish a GitHub release whose tag is the version (`v1.2.3`).
 3. `release.yml` runs the download-archive check, builds `uamswp-degrees-programs-1.2.3.zip` from the tag with the download keep-list, and attaches it to the release.
+4. `publish-wiki.yml` runs on the same release and publishes `docs/wiki/` from the tag to the GitHub wiki, replacing every page.
 
 To build the ZIP locally, run `composer build`. It lands in `build/`, which is ignored.
 
