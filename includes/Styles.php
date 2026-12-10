@@ -4,7 +4,7 @@
  * The display styles the block offers.
  *
  * Each style is a template in `templates/` that receives the same variables.
- * The plugin ships five. Another style is a new template plus an entry here,
+ * The plugin ships three. Another style is a new template plus an entry here,
  * or a theme or plugin can add one through the
  * `uamswp_degrees_programs_styles` filter.
  */
@@ -66,10 +66,8 @@ final class Styles
 
         return [
             self::DEFAULT => ['label' => __('Cards with filters', 'uamswp-degrees-programs'), 'template' => $templates.'cards.php'],
-            'grouped' => ['label' => __('Grouped list', 'uamswp-degrees-programs'), 'template' => $templates.'grouped.php'],
             'list' => ['label' => __('Compact list', 'uamswp-degrees-programs'), 'template' => $templates.'list.php'],
             'table' => ['label' => __('Sortable table', 'uamswp-degrees-programs'), 'template' => $templates.'table.php'],
-            'az' => ['label' => __('A to Z index', 'uamswp-degrees-programs'), 'template' => $templates.'az.php'],
         ];
     }
 

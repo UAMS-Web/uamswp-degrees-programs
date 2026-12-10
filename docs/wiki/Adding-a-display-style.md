@@ -1,12 +1,10 @@
-The block ships five display styles. A style is a PHP template that receives the parsed programs, so a new look needs no change to the parsing or the editor.
+The block ships three display styles. A style is a PHP template that receives the parsed programs, so a new look needs no change to the parsing or the editor.
 
 | Style | Template | What it shows |
 | --- | --- | --- |
 | Cards with filters | `templates/cards.php` | A card per program with its facts; the name opens the details window. |
-| Grouped list | `templates/grouped.php` | A heading per value of the grouping column (the college unless the editor picks another under **Group by**), jump links to each group, and a compact row per program. |
 | Compact list | `templates/list.php` | A row per program: its name and one line of its college and facts. The name opens the details window. |
 | Sortable table | `templates/table.php` | A row per program and a column per college, department, filter and fact column. Each header sorts its column. Below 48em of block width the rows stack, each cell labeled by its column. |
-| A to Z index | `templates/az.php` | A heading per first letter of the program names, with jump links to the letters in use. |
 
 Every style uses the shared partials in `templates/parts/`: `setup.php`, `header.php` (heading, filters, result count), `facts.php`, `details.php`, `row.php` (the compact row) and `footer.php` (empty state and details window).
 
@@ -44,7 +42,6 @@ A single `$view` array:
 | `columns` | A list of `Column` objects in table order, each with its `key`, `label` and `role`. |
 | `groups` | The filter groups, in display order. Each has an `id`, a `label`, a `control` (`select` or `checkbox`) and its `choices`. `Block::program_choices()` gives a program's values in a group. |
 | `options_label` | The name of the yes/no options group, such as Format. |
-| `group_by` | The column key the editor chose under **Group by**, or empty for the college. `Block::sections()` and `Block::letters()` split the programs into headed sections. |
 | `accents` | Accent color number (1 to 7) for each college. |
 | `heading`, `heading_level` | The heading text (may be empty) and its level, 2 to 5. |
 | `show_filters` | Whether the editor turned filters on. |

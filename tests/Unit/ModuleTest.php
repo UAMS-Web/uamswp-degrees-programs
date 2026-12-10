@@ -34,18 +34,11 @@ function uamswp_dp_context(string $template): object
     return $context;
 }
 
-it('offers the theme\'s background classes in its order, Auto first', function (): void {
+it('offers White, Gray and Auto, with Auto the default', function (): void {
     expect(Module::backgrounds())->toBe([
-        'bg-auto' => 'Auto',
         'bg-white' => 'White',
         'bg-gray' => 'Gray',
-        'bg-red' => 'Red',
-        'bg-black' => 'Black',
-        'bg-blue' => 'Blue',
-        'bg-green' => 'Green',
-        'bg-teal' => 'Teal',
-        'bg-eggplant' => 'Eggplant',
-        'bg-orange' => 'Orange',
+        'bg-auto' => 'Auto',
     ])->and(Module::DEFAULT_BACKGROUND)->toBe('bg-auto')
         // The datasets below spell these out: a class named there loads while Pest collects the tests,
         // before coverage starts, which leaves its guard line uncovered and fails against a base without it.
@@ -56,37 +49,13 @@ it('offers the theme\'s background classes in its order, Auto first', function (
 it('keeps an offered background and falls back to Auto', function (mixed $value, string $expected): void {
     expect(Module::background($value))->toBe($expected);
 })->with([
-    'offered' => ['bg-eggplant', 'bg-eggplant'],
+    'offered' => ['bg-gray', 'bg-gray'],
     'not offered' => ['bg-purple', 'bg-auto'],
+    'a retired vivid color' => ['bg-eggplant', 'bg-auto'],
     'a label, not a class' => ['Red', 'bg-auto'],
     'not text' => [3, 'bg-auto'],
     'missing' => [null, 'bg-auto'],
 ]);
-
-it('offers three panel styles, Band color first and by default', function (): void {
-    expect(Module::panel_styles())->toBe([
-        'band' => 'Band color',
-        'shade' => 'Darker shade',
-        'white' => 'White panel',
-    ])->and(Module::DEFAULT_PANEL_STYLE)->toBe('band');
-});
-
-it('keeps an offered panel style and falls back to Band color', function (mixed $value, string $expected): void {
-    expect(Module::panel_style($value))->toBe($expected);
-})->with([
-    'offered' => ['shade', 'shade'],
-    'the white panel' => ['white', 'white'],
-    'not offered' => ['glass', 'band'],
-    'a label, not a value' => ['Darker shade', 'band'],
-    'not text' => [2, 'band'],
-    'missing' => [null, 'band'],
-]);
-
-it('tells the light backgrounds from the vivid ones', function (): void {
-    $light = array_filter(array_keys(Module::backgrounds()), Module::is_light(...));
-
-    expect(array_values($light))->toBe(['bg-auto', 'bg-white', 'bg-gray']);
-});
 
 it('uses the theme\'s button classes only when the theme\'s blocks are loaded, or a filter says so', function (mixed $filtered, bool $expected): void {
     Filters\expectApplied('uamswp_degrees_programs_theme_buttons')->once()->with(false)->andReturn($filtered);

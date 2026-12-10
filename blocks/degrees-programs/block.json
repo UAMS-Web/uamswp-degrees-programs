@@ -42,21 +42,9 @@
 			"type": "string",
 			"default": ""
 		},
-		"groupBy": {
-			"type": "string",
-			"default": ""
-		},
 		"backgroundColor": {
 			"type": "string",
 			"default": "bg-auto"
-		},
-		"panelStyle": {
-			"type": "string",
-			"default": "band"
-		},
-		"outlines": {
-			"type": "boolean",
-			"default": true
 		},
 		"hideHeading": {
 			"type": "boolean",

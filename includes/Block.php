@@ -85,7 +85,6 @@ final class Block
             'importUrl' => admin_url('admin.php?page=tablepress_import'),
             'roles' => self::role_labels(),
             'backgrounds' => self::options(Module::backgrounds()),
-            'panelStyles' => self::options(Module::panel_styles()),
         ];
 
         wp_add_inline_script(
@@ -171,21 +170,8 @@ final class Block
         $heading = is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '';
         $background = Module::background($attributes['backgroundColor'] ?? null);
         $anchor = is_string($attributes['anchor'] ?? null) ? sanitize_html_class($attributes['anchor']) : '';
-        $panel_style = Module::panel_style($attributes['panelStyle'] ?? null);
-        // White text on the band's colors applies only on a vivid background, and not with the white panel.
-        $on_color = ! Module::is_light($background) && $panel_style !== 'white';
-        $classes = ['uamswp-dp', 'uams-module', 'alignfull', $background];
-
-        if ($on_color) {
-            $classes[] = 'uamswp-dp--panels-'.$panel_style;
-        }
-
-        if (($attributes['outlines'] ?? true) === false) {
-            $classes[] = 'uamswp-dp--no-outlines';
-        }
-
         $wrapper = [
-            'class' => implode(' ', $classes),
+            'class' => implode(' ', ['uamswp-dp', 'uams-module', 'alignfull', $background]),
             'aria-labelledby' => $id.'-heading',
         ];
 
@@ -199,7 +185,6 @@ final class Block
             'columns' => $parsed['columns'],
             'groups' => $groups,
             'options_label' => $options_label,
-            'group_by' => is_string($attributes['groupBy'] ?? null) ? $attributes['groupBy'] : '',
             'accents' => self::accents(self::colleges($programs)),
             // The heading is required: the section is labelled by it. An empty one falls back to a hidden "Programs".
             'heading' => $heading === '' ? __('Programs', 'uamswp-degrees-programs') : $heading,
@@ -207,7 +192,6 @@ final class Block
             'hide_heading' => $heading === '' || ($attributes['hideHeading'] ?? false) === true,
             'description' => is_string($attributes['description'] ?? null) ? trim($attributes['description']) : '',
             'background' => $background,
-            'on_color' => $on_color,
             'more' => Module::more($attributes),
             'theme_buttons' => Module::theme_buttons(),
             'show_filters' => ! isset($attributes['showFilters']) || $attributes['showFilters'],
@@ -302,108 +286,6 @@ final class Block
         }
 
         return $facts;
-    }
-
-    /**
-     * A program's values in one column, whatever the column's role.
-     *
-     * Roles that hold no value to group or list by (name, description, link,
-     * keywords, not used) give none.
-     *
-     * @return list<string>
-     */
-    public static function column_values(Program $program, Column $column): array
-    {
-        $single = match ($column->role) {
-            Column::COLLEGE => $program->college,
-            Column::CREDENTIAL => $program->credential,
-            Column::DEPARTMENT => $program->department,
-            default => '',
-        };
-
-        return match ($column->role) {
-            Column::FILTER, Column::FACT => $program->values_for($column->key),
-            Column::OPTION => in_array($column->label, $program->options, true) ? [$column->label] : [],
-            default => $single === '' ? [] : [$single],
-        };
-    }
-
-    /**
-     * The programs in sections for the grouped list: one per value of the grouping
-     * column, in filter-choice order, with programs that have no value last under
-     * "Other". A program with several values is listed under its first. The
-     * grouping column is the one keyed $group_by, or the college column when that is
-     * empty or names no column; with neither, all programs form one unnamed section.
-     *
-     * @param  list<Program>  $programs
-     * @param  list<Column>  $columns
-     * @return list<array{id: string, label: string, programs: list<Program>}>
-     */
-    public static function sections(array $programs, array $columns, string $group_by): array
-    {
-        $column = null;
-
-        foreach ($columns as $candidate) {
-            if ($candidate->key === $group_by || ($column === null && $candidate->role === Column::COLLEGE)) {
-                $column = $candidate;
-            }
-        }
-
-        if ($column === null) {
-            return [['id' => 'section-1', 'label' => '', 'programs' => $programs]];
-        }
-
-        $by_label = [];
-        $other = [];
-
-        foreach ($programs as $program) {
-            $label = self::column_values($program, $column)[0] ?? '';
-
-            if ($label === '') {
-                $other[] = $program;
-            } else {
-                $by_label[$label][] = $program;
-            }
-        }
-
-        $sections = [];
-
-        foreach (self::sort_choices(array_map(strval(...), array_keys($by_label))) as $index => $label) {
-            $sections[] = ['id' => 'section-'.($index + 1), 'label' => $label, 'programs' => $by_label[$label]];
-        }
-
-        if ($other !== []) {
-            $sections[] = ['id' => 'section-'.(count($sections) + 1), 'label' => __('Other', 'uamswp-degrees-programs'), 'programs' => $other];
-        }
-
-        return $sections;
-    }
-
-    /**
-     * The programs in sections by the first letter of their name, for the A to Z
-     * index. A name that starts with anything but a letter goes under "#", first.
-     *
-     * @param  list<Program>  $programs
-     * @return list<array{id: string, label: string, programs: list<Program>}>
-     */
-    public static function letters(array $programs): array
-    {
-        $by_letter = [];
-
-        foreach ($programs as $program) {
-            $first = mb_strtoupper(mb_substr($program->name, 0, 1));
-            $by_letter[preg_match('/^\p{L}$/u', $first) === 1 ? $first : '#'][] = $program;
-        }
-
-        uksort($by_letter, static fn (string $a, string $b): int => [$a !== '#', $a] <=> [$b !== '#', $b]);
-
-        $sections = [];
-
-        foreach ($by_letter as $letter => $list) {
-            $sections[] = ['id' => 'letter-'.(count($sections) + 1), 'label' => $letter, 'programs' => $list];
-        }
-
-        return $sections;
     }
 
     /**

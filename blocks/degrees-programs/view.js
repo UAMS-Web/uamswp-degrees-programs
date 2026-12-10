@@ -185,7 +185,7 @@
 				empty.hidden = shown !== 0;
 			}
 
-			// A group or letter with no matching program hides, and so does its jump link.
+			// A section (`data-dp-section`) with no matching program hides, and so does its jump link.
 			each( sections, function ( section ) {
 				section.hidden = ! section.querySelector( '[data-dp-card]:not([hidden])' );
 				var jump = root.querySelector( '[data-dp-jump="' + section.id + '"]' );

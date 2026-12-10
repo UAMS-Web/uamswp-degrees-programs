@@ -6,12 +6,11 @@
  * Included by a style template inside Block::render_template()'s closure, so
  * it reads the template's variables and sets more of its own.
  *
- * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, group_by: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, on_color: bool, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
+ * @var array{id: string, programs: list<Program>, columns: list<Column>, groups: list<array{id: string, label: string, control: string, source: string, key: string, choices: list<string>}>, options_label: string, accents: array<string, int>, heading: string, heading_level: int, hide_heading: bool, description: string, background: string, more: array{intro: string, text: string, url: string, description: string}|null, theme_buttons: bool, show_filters: bool, wrapper_attributes: string} $view
  */
 
 declare(strict_types=1);
 use UAMSWeb\DegreesPrograms\Column;
-use UAMSWeb\DegreesPrograms\Module;
 use UAMSWeb\DegreesPrograms\Program;
 
 defined('ABSPATH') || exit;
@@ -36,7 +35,7 @@ defined('ABSPATH') || exit;
                 <p class="lead"><?php echo esc_html($view['more']['intro']); ?></p>
             <?php } ?>
             <div class="cta-container">
-                <a href="<?php echo esc_url($view['more']['url']); ?>" class="uamswp-dp__more-link<?php echo $view['theme_buttons'] ? ' btn btn-outline-'.(Module::is_light($view['background']) ? 'primary' : 'white') : ''; ?>"<?php echo $view['more']['description'] !== '' ? ' aria-describedby="'.esc_attr($uamswp_dp_id.'-more').'"' : ''; ?>><?php echo esc_html($view['more']['text']); ?></a>
+                <a href="<?php echo esc_url($view['more']['url']); ?>" class="uamswp-dp__more-link<?php echo $view['theme_buttons'] ? ' btn btn-outline-primary' : ''; ?>"<?php echo $view['more']['description'] !== '' ? ' aria-describedby="'.esc_attr($uamswp_dp_id.'-more').'"' : ''; ?>><?php echo esc_html($view['more']['text']); ?></a>
                 <?php if ($view['more']['description'] !== '') { ?>
                     <span class="uamswp-dp__visually-hidden" id="<?php echo esc_attr($uamswp_dp_id.'-more'); ?>"><?php echo esc_html($view['more']['description']); ?></span>
                 <?php } ?>
