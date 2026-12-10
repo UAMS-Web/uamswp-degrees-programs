@@ -4,7 +4,7 @@ Tags: degrees, programs, tablepress, block, accessibility
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -25,6 +25,9 @@ Requires TablePress.
 3. Activate the plugin on the Plugins screen. On a multisite network, activate it for the network or for a single site.
 
 == Changelog ==
+
+= 0.3.0 =
+* The block offers three backgrounds (White, Gray, Auto) and three display styles (cards, compact list, sortable table), and always shows outlines. The vivid colors, panel styles, outlines setting, grouped list and A to Z index are removed; a block saved with one shows on Auto, as cards, or with outlines.
 
 = 0.2.1 =
 * The editor preview shows the background color behind the block on vivid colors, so the heading and description are readable while editing.
