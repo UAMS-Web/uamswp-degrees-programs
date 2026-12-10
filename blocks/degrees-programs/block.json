@@ -46,6 +46,10 @@
 			"type": "string",
 			"default": "bg-auto"
 		},
+		"contentWidth": {
+			"type": "string",
+			"default": "wide"
+		},
 		"hideHeading": {
 			"type": "boolean",
 			"default": false

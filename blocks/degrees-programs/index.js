@@ -24,10 +24,11 @@
 	var styles = settings.styles || [ { value: 'cards', label: __( 'Cards with filters', 'uamswp-degrees-programs' ) } ];
 	var roles = settings.roles || [];
 	var backgrounds = settings.backgrounds || [ { value: 'bg-auto', label: __( 'Auto', 'uamswp-degrees-programs' ) } ];
+	var widths = settings.widths || [ { value: 'wide', label: __( 'Wide (1020px)', 'uamswp-degrees-programs' ) } ];
 
 	/*
 	 * The saved value when it is one of the offered choices, else the fallback the
-	 * block renders with: a style or background no longer offered shows
+	 * block renders with: a style, background or width no longer offered shows
 	 * in the picker as what the page displays.
 	 */
 	function offered( value, choices, fallback ) {
@@ -335,6 +336,21 @@
 				  )
 				: null,
 			el( HeadingPanel, props ),
+			el(
+				components.PanelBody,
+				{ title: __( 'Width', 'uamswp-degrees-programs' ), initialOpen: false },
+				el( components.SelectControl, {
+					label: __( 'Content width', 'uamswp-degrees-programs' ),
+					help: __( 'The background always runs the full width of the page. The heading, filters and programs stop at this width, the same widths a Group block offers.', 'uamswp-degrees-programs' ),
+					value: offered( attributes.contentWidth, widths, 'wide' ),
+					options: widths,
+					onChange: function ( value ) {
+						setAttributes( { contentWidth: value } );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true,
+				} )
+			),
 			el(
 				components.PanelBody,
 				{ title: __( 'Background', 'uamswp-degrees-programs' ), initialOpen: false },

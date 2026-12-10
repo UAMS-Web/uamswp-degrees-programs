@@ -359,6 +359,10 @@ it('hands the editor script the tables, styles and import link', function (): vo
             ['value' => 'bg-gray', 'label' => 'Gray'],
             ['value' => 'bg-auto', 'label' => 'Auto'],
         ],
+        'widths' => [
+            ['value' => 'wide', 'label' => 'Wide (1020px)'],
+            ['value' => 'content', 'label' => 'Content (630px)'],
+        ],
     ];
 
     Functions\expect('wp_add_inline_script')
@@ -429,7 +433,7 @@ it('hands the template the programs, columns, filters and settings', function ()
             'more' => null,
             'theme_buttons' => false,
             'show_filters' => false,
-            'wrapper_attributes' => 'class="wp-block uamswp-dp uams-module alignfull bg-auto" aria-labelledby="uamswp-dp-1-heading"',
+            'wrapper_attributes' => 'class="wp-block uamswp-dp uams-module alignfull bg-auto uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"',
         ],
     ]);
 });
@@ -520,7 +524,7 @@ it('wraps the block in a full-width UAMS module with the chosen background', fun
     $view = uamswp_dp_render_view($attributes)['view'];
 
     expect($view['background'])->toBe($expected)
-        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.'" aria-labelledby="uamswp-dp-1-heading"');
+        ->and($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull '.$classes.' uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"');
 })->with([
     'missing' => [null, 'bg-auto', 'bg-auto'],
     'gray' => ['bg-gray', 'bg-gray', 'bg-gray'],
@@ -529,11 +533,25 @@ it('wraps the block in a full-width UAMS module with the chosen background', fun
     'a retired vivid color' => ['bg-teal', 'bg-auto', 'bg-auto'],
 ]);
 
+it('holds the content to the chosen width, with Wide the default', function (mixed $width, string $class): void {
+    uamswp_dp_fixture_styles();
+    $attributes = $width === null ? ['tableId' => '7'] : ['tableId' => '7', 'contentWidth' => $width];
+
+    expect(uamswp_dp_render_view($attributes)['view']['wrapper_attributes'])
+        ->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto '.$class.'" aria-labelledby="uamswp-dp-1-heading"');
+})->with([
+    'missing' => [null, 'uamswp-dp--wide'],
+    'wide' => ['wide', 'uamswp-dp--wide'],
+    'content' => ['content', 'uamswp-dp--content'],
+    'not offered' => ['full', 'uamswp-dp--wide'],
+    'not text' => [['content'], 'uamswp-dp--wide'],
+]);
+
 it('ignores the retired panel style, outlines and grouping settings', function (array $retired): void {
     uamswp_dp_fixture_styles();
     $view = uamswp_dp_render_view(['tableId' => '7', 'backgroundColor' => 'bg-red'] + $retired)['view'];
 
-    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto" aria-labelledby="uamswp-dp-1-heading"')
+    expect($view['wrapper_attributes'])->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"')
         ->and($view)->not->toHaveKeys(['group_by', 'on_color']);
 })->with([
     'Darker shade panels' => [['panelStyle' => 'shade']],
@@ -546,7 +564,7 @@ it('gives the module the anchor as its ID', function (mixed $anchor, string $id)
     uamswp_dp_fixture_styles();
 
     expect(uamswp_dp_render_view(['tableId' => '7', 'anchor' => $anchor])['view']['wrapper_attributes'])
-        ->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto" aria-labelledby="uamswp-dp-1-heading"'.$id);
+        ->toBe('class="wp-block uamswp-dp uams-module alignfull bg-auto uamswp-dp--wide" aria-labelledby="uamswp-dp-1-heading"'.$id);
 })->with([
     'set' => ['graduate-programs', ' id="graduate-programs"'],
     'with characters an ID cannot hold' => ['grad "programs"', ' id="gradprograms"'],

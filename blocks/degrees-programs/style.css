@@ -35,6 +35,22 @@
 	padding: 2rem clamp(1rem, 4vw, 3rem);
 }
 
+/*
+ * The background runs full width; the content stops at the theme's wide or
+ * content size, the two widths a Group block offers. WordPress sets both
+ * properties from the theme's theme.json layout; 1020px and 630px are the
+ * UAMS 2020 theme's values, for a theme that sets neither.
+ */
+.uamswp-dp > .container-fluid {
+	max-width: var(--wp--style--global--wide-size, 1020px);
+	margin-right: auto;
+	margin-left: auto;
+}
+
+.uamswp-dp.uamswp-dp--content > .container-fluid {
+	max-width: var(--wp--style--global--content-size, 630px);
+}
+
 .uamswp-dp__surface {
 	color: var(--uamswp-dp-text);
 }

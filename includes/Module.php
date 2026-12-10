@@ -24,6 +24,11 @@ final class Module
     public const DEFAULT_BACKGROUND = 'bg-auto';
 
     /**
+     * The content width a block gets when none is set, or when the saved one is not offered.
+     */
+    public const DEFAULT_WIDTH = 'wide';
+
+    /**
      * The theme's Marketing Landing Page template, which allows only a fixed list of blocks.
      */
     public const MARKETING_TEMPLATE = 'templates/marketing.php';
@@ -53,6 +58,31 @@ final class Module
     public static function background(mixed $value): string
     {
         return is_string($value) && array_key_exists($value, self::backgrounds()) ? $value : self::DEFAULT_BACKGROUND;
+    }
+
+    /**
+     * The content width choices, value => label.
+     *
+     * The background stays full width; the content inside it stops at the
+     * theme's wide or content size from its `theme.json` layout, the two
+     * widths a Group block offers, with 1020px and 630px as the fallbacks.
+     *
+     * @return array<string, string>
+     */
+    public static function widths(): array
+    {
+        return [
+            'wide' => __('Wide (1020px)', 'uamswp-degrees-programs'),
+            'content' => __('Content (630px)', 'uamswp-degrees-programs'),
+        ];
+    }
+
+    /**
+     * The content width to render: the saved one when it is offered, else Wide.
+     */
+    public static function width(mixed $value): string
+    {
+        return is_string($value) && array_key_exists($value, self::widths()) ? $value : self::DEFAULT_WIDTH;
     }
 
     /**
