@@ -4,7 +4,7 @@
  * Plugin Name:       UAMSWP Degrees and Programs
  * Plugin URI:        https://github.com/UAMS-Web/uamswp-degrees-programs
  * Description:       A block that shows a searchable, filterable Degrees and Programs list from a TablePress table, in UAMS branding.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.8
  * Requires PHP:      8.2
  * Author:            UAMS Web Services
