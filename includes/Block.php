@@ -85,6 +85,7 @@ final class Block
             'importUrl' => admin_url('admin.php?page=tablepress_import'),
             'roles' => self::role_labels(),
             'backgrounds' => self::options(Module::backgrounds()),
+            'widths' => self::options(Module::widths()),
         ];
 
         wp_add_inline_script(
@@ -169,9 +170,10 @@ final class Block
         $id = wp_unique_id('uamswp-dp-');
         $heading = is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '';
         $background = Module::background($attributes['backgroundColor'] ?? null);
+        $width = Module::width($attributes['contentWidth'] ?? null);
         $anchor = is_string($attributes['anchor'] ?? null) ? sanitize_html_class($attributes['anchor']) : '';
         $wrapper = [
-            'class' => implode(' ', ['uamswp-dp', 'uams-module', 'alignfull', $background]),
+            'class' => implode(' ', ['uamswp-dp', 'uams-module', 'alignfull', $background, 'uamswp-dp--'.$width]),
             'aria-labelledby' => $id.'-heading',
         ];
 

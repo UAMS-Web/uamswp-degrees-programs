@@ -57,6 +57,24 @@ it('keeps an offered background and falls back to Auto', function (mixed $value,
     'missing' => [null, 'bg-auto'],
 ]);
 
+it('offers Wide and Content widths, with Wide the default', function (): void {
+    expect(Module::widths())->toBe([
+        'wide' => 'Wide (1020px)',
+        'content' => 'Content (630px)',
+    ])->and(Module::DEFAULT_WIDTH)->toBe('wide');
+});
+
+it('keeps an offered width and falls back to Wide', function (mixed $value, string $expected): void {
+    expect(Module::width($value))->toBe($expected);
+})->with([
+    'wide' => ['wide', 'wide'],
+    'content' => ['content', 'content'],
+    'not offered' => ['full', 'wide'],
+    'a label, not a value' => ['Content (630px)', 'wide'],
+    'not text' => [1020, 'wide'],
+    'missing' => [null, 'wide'],
+]);
+
 it('uses the theme\'s button classes only when the theme\'s blocks are loaded, or a filter says so', function (mixed $filtered, bool $expected): void {
     Filters\expectApplied('uamswp_degrees_programs_theme_buttons')->once()->with(false)->andReturn($filtered);
 

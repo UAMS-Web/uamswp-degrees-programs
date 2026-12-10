@@ -66,6 +66,7 @@ final class BlockTest extends IntegrationTestCase
         $this->assertNotNull($block);
         $this->assertIsArray($block->attributes);
         $this->assertSame(Module::DEFAULT_BACKGROUND, $block->attributes['backgroundColor']['default']);
+        $this->assertSame(Module::DEFAULT_WIDTH, $block->attributes['contentWidth']['default']);
         $this->assertArrayHasKey('anchor', $block->attributes);
         $this->assertFalse(block_has_support($block, 'align'));
     }
