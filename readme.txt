@@ -4,7 +4,7 @@ Tags: tablepress, filter, search, block, accessibility
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -26,7 +26,10 @@ Requires TablePress.
 
 == Changelog ==
 
-= 0.3.0 =
+= 0.4.0 =
+* The plugin is renamed Filtered List (`uamswp-filtered-list`, block `uamswp/filtered-list`) and lists any TablePress table. Two settings name what one row is and what several are, and every label, count and message a visitor reads uses them: "Search medications", "Showing 4 of 37 medications". The column types are Name, Subtitle, Group, Subgroup and Page link; every card takes the cardinal accent, and filter choices are listed alphabetically.
+* The block's content can stop at the theme's content width (630px) or wide width (1020px, the default), while its background stays full width.
+* With no filters to reset, the Reset filters button is left out, and the message for no matches offers Clear search.
 * The block offers three backgrounds (White, Gray, Auto) and three display styles (cards, compact list, sortable table), and always shows outlines. The vivid colors, panel styles, outlines setting, grouped list and A to Z index are removed; a block saved with one shows on Auto, as cards, or with outlines.
 
 = 0.2.1 =
