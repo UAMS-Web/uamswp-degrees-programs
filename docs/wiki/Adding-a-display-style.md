@@ -45,6 +45,7 @@ A single `$view` array:
 | `noun` | What one item and several items are called, `singular` and `plural`: program and programs, or item and items. Use the plural in any text that counts or names the list. |
 | `heading`, `heading_level` | The heading text (may be empty) and its level, 2 to 5. |
 | `show_filters` | Whether the editor turned filters on. |
+| `filters_width` | The search and filter panel's width, `content` or `wide`. The shared header part adds it to the filter form as `uamswp-fl__filters--content` or `uamswp-fl__filters--wide`. |
 | `wrapper_attributes` | The block wrapper's attributes from `get_block_wrapper_attributes()`. |
 
 Escape everything a template prints: `esc_html()` for text, `esc_url()` for the item's URL, and `wp_kses_post()` for the description.

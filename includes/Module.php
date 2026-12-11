@@ -29,6 +29,11 @@ final class Module
     public const DEFAULT_WIDTH = 'wide';
 
     /**
+     * The search and filter panel's width when none is set, or when the saved one is not offered.
+     */
+    public const DEFAULT_FILTERS_WIDTH = 'content';
+
+    /**
      * The theme's Marketing Landing Page template, which allows only a fixed list of blocks.
      */
     public const MARKETING_TEMPLATE = 'templates/marketing.php';
@@ -83,6 +88,18 @@ final class Module
     public static function width(mixed $value): string
     {
         return is_string($value) && array_key_exists($value, self::widths()) ? $value : self::DEFAULT_WIDTH;
+    }
+
+    /**
+     * The search and filter panel's width to render: the saved one when it is offered, else Content.
+     *
+     * The panel takes the same two choices as the content, and is centered
+     * inside it: it can be narrower than the list, never wider, since the
+     * content width holds everything in the block.
+     */
+    public static function filters_width(mixed $value): string
+    {
+        return is_string($value) && array_key_exists($value, self::widths()) ? $value : self::DEFAULT_FILTERS_WIDTH;
     }
 
     /**

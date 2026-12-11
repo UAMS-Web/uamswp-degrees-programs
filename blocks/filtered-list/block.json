@@ -59,6 +59,10 @@
 			"type": "string",
 			"default": "wide"
 		},
+		"filtersWidth": {
+			"type": "string",
+			"default": "content"
+		},
 		"hideHeading": {
 			"type": "boolean",
 			"default": false

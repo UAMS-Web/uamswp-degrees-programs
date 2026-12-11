@@ -361,7 +361,7 @@
 				{ title: __( 'Width', 'uamswp-filtered-list' ), initialOpen: false },
 				el( components.SelectControl, {
 					label: __( 'Content width', 'uamswp-filtered-list' ),
-					help: __( 'The background always runs the full width of the page. The heading, filters and list stop at this width, the same widths a Group block offers.', 'uamswp-filtered-list' ),
+					help: __( 'The background always runs the full width of the page. The heading, list and button stop at this width, the same widths a Group block offers.', 'uamswp-filtered-list' ),
 					value: offered( attributes.contentWidth, widths, 'wide' ),
 					options: widths,
 					onChange: function ( value ) {
@@ -369,7 +369,20 @@
 					},
 					__next40pxDefaultSize: true,
 					__nextHasNoMarginBottom: true,
-				} )
+				} ),
+				attributes.showFilters
+					? el( components.SelectControl, {
+							label: __( 'Search and filter width', 'uamswp-filtered-list' ),
+							help: __( 'The search box and filters stop at this width, centered. They are never wider than the content width above.', 'uamswp-filtered-list' ),
+							value: offered( attributes.filtersWidth, widths, 'content' ),
+							options: widths,
+							onChange: function ( value ) {
+								setAttributes( { filtersWidth: value } );
+							},
+							__next40pxDefaultSize: true,
+							__nextHasNoMarginBottom: true,
+					  } )
+					: null
 			),
 			el(
 				components.PanelBody,
