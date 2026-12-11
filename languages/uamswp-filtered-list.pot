@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: UAMSWP Filtered List 0.4.0\n"
+"Project-Id-Version: UAMSWP Filtered List 0.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/UAMS-Web/uamswp-filtered-list/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T01:27:26+00:00\n"
+"POT-Creation-Date: 2026-12-11T03:09:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uamswp-filtered-list\n"
@@ -110,33 +110,33 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-#: includes/Module.php:49
+#: includes/Module.php:54
 msgid "White"
 msgstr ""
 
-#: includes/Module.php:50
+#: includes/Module.php:55
 msgid "Gray"
 msgstr ""
 
-#: includes/Module.php:51
+#: includes/Module.php:56
 #: blocks/filtered-list/index.js:26
 msgid "Auto"
 msgstr ""
 
-#: includes/Module.php:75
+#: includes/Module.php:80
 #: blocks/filtered-list/index.js:27
 msgid "Wide (1020px)"
 msgstr ""
 
-#: includes/Module.php:76
+#: includes/Module.php:81
 msgid "Content (630px)"
 msgstr ""
 
-#: includes/Module.php:106
+#: includes/Module.php:123
 msgid "item"
 msgstr ""
 
-#: includes/Module.php:107
+#: includes/Module.php:124
 msgid "items"
 msgstr ""
 
@@ -398,43 +398,51 @@ msgid "Content width"
 msgstr ""
 
 #: blocks/filtered-list/index.js:364
-msgid "The background always runs the full width of the page. The heading, filters and list stop at this width, the same widths a Group block offers."
+msgid "The background always runs the full width of the page. The heading, list and button stop at this width, the same widths a Group block offers."
+msgstr ""
+
+#: blocks/filtered-list/index.js:375
+msgid "Search and filter width"
 msgstr ""
 
 #: blocks/filtered-list/index.js:376
+msgid "The search box and filters stop at this width, centered. They are never wider than the content width above."
+msgstr ""
+
+#: blocks/filtered-list/index.js:389
 msgid "Background"
 msgstr ""
 
-#: blocks/filtered-list/index.js:378
+#: blocks/filtered-list/index.js:391
 msgid "Background color"
 msgstr ""
 
-#: blocks/filtered-list/index.js:379
+#: blocks/filtered-list/index.js:392
 msgid "Auto alternates white and gray with the UAMS blocks next to it. The colors come from the UAMS 2020 theme."
 msgstr ""
 
-#: blocks/filtered-list/index.js:394
+#: blocks/filtered-list/index.js:407
 msgid "Backgrounds of UAMS blocks"
 msgstr ""
 
-#: blocks/filtered-list/index.js:407
-#: blocks/filtered-list/index.js:422
+#: blocks/filtered-list/index.js:420
+#: blocks/filtered-list/index.js:435
 msgid "Filtered List"
 msgstr ""
 
-#: blocks/filtered-list/index.js:408
+#: blocks/filtered-list/index.js:421
 msgid "This block reads its list from TablePress. Activate the TablePress plugin to use it."
 msgstr ""
 
-#: blocks/filtered-list/index.js:424
+#: blocks/filtered-list/index.js:437
 msgid "Choose the TablePress table that holds the list, and a display style."
 msgstr ""
 
-#: blocks/filtered-list/index.js:425
+#: blocks/filtered-list/index.js:438
 msgid "No TablePress tables yet. Import a spreadsheet into TablePress first."
 msgstr ""
 
-#: blocks/filtered-list/index.js:432
+#: blocks/filtered-list/index.js:445
 msgid "Import a table in TablePress"
 msgstr ""
 

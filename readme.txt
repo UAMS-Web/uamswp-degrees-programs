@@ -4,7 +4,7 @@ Tags: tablepress, filter, search, block, accessibility
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -25,6 +25,9 @@ Requires TablePress.
 3. Activate the plugin on the Plugins screen. On a multisite network, activate it for the network or for a single site.
 
 == Changelog ==
+
+= 0.5.0 =
+* The search and filter panel has its own width setting, Content (630px) or Wide (1020px), centered and never wider than the block's content width. The default is Content, so a block saved earlier now shows a 630px panel above its list; set the panel to Wide to keep the full width.
 
 = 0.4.0 =
 * The plugin is renamed Filtered List (`uamswp-filtered-list`, block `uamswp/filtered-list`) and lists any TablePress table. Two settings name what one row is and what several are, and every label, count and message a visitor reads uses them: "Search medications", "Showing 4 of 37 medications". The column types are Name, Subtitle, Group, Subgroup and Page link; every card takes the cardinal accent, and filter choices are listed alphabetically.
