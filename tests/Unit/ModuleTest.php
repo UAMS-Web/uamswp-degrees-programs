@@ -75,6 +75,18 @@ it('keeps an offered width and falls back to Wide', function (mixed $value, stri
     'missing' => [null, 'wide'],
 ]);
 
+it('keeps an offered search and filter width and falls back to Content', function (mixed $value, string $expected): void {
+    expect(Module::filters_width($value))->toBe($expected)
+        ->and(Module::DEFAULT_FILTERS_WIDTH)->toBe('content');
+})->with([
+    'content' => ['content', 'content'],
+    'wide' => ['wide', 'wide'],
+    'not offered' => ['full', 'content'],
+    'a label, not a value' => ['Wide (1020px)', 'content'],
+    'not text' => [630, 'content'],
+    'missing' => [null, 'content'],
+]);
+
 it('uses the theme\'s button classes only when the theme\'s blocks are loaded, or a filter says so', function (mixed $filtered, bool $expected): void {
     Filters\expectApplied('uamswp_filtered_list_theme_buttons')->once()->with(false)->andReturn($filtered);
 

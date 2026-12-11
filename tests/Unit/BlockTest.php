@@ -423,6 +423,7 @@ it('hands the template the items, columns, filters and settings', function (): v
             'more' => null,
             'theme_buttons' => false,
             'show_filters' => false,
+            'filters_width' => 'content',
             'wrapper_attributes' => 'class="wp-block uamswp-fl uams-module alignfull bg-auto uamswp-fl--wide" aria-labelledby="uamswp-fl-1-heading"',
         ],
     ]);
@@ -551,6 +552,21 @@ it('holds the content to the chosen width, with Wide the default', function (mix
     'not text' => [['content'], 'uamswp-fl--wide'],
 ]);
 
+it('holds the search and filter panel to its own width, with Content the default', function (mixed $width, string $expected): void {
+    uamswp_fl_fixture_styles();
+    $attributes = $width === null ? ['tableId' => '7'] : ['tableId' => '7', 'filtersWidth' => $width];
+    $view = uamswp_fl_render_view($attributes)['view'];
+
+    expect($view['filters_width'])->toBe($expected)
+        ->and($view['wrapper_attributes'])->toContain('uamswp-fl--wide');
+})->with([
+    'missing' => [null, 'content'],
+    'content' => ['content', 'content'],
+    'wide' => ['wide', 'wide'],
+    'not offered' => ['full', 'content'],
+    'not text' => [['wide'], 'content'],
+]);
+
 it('ignores the retired panel style, outlines and grouping settings', function (array $retired): void {
     uamswp_fl_fixture_styles();
     $view = uamswp_fl_render_view(['tableId' => '7', 'backgroundColor' => 'bg-red'] + $retired)['view'];
@@ -658,6 +674,17 @@ it('offers Reset filters only when there are filters to reset', function (string
 })->with([
     'group and level filters' => ['7', true],
     'the search box alone' => ['9', false],
+]);
+
+it('marks the filter form with the panel width the editor chose', function (array $attributes, string $class): void {
+    $html = uamswp_fl_render_html(['tableId' => '7'] + $attributes);
+
+    expect($html)->toContain('<form class="uamswp-fl__filters '.$class.'" role="search"');
+})->with([
+    'the default' => [[], 'uamswp-fl__filters--content'],
+    'wide' => [['filtersWidth' => 'wide'], 'uamswp-fl__filters--wide'],
+    'wide inside a Content block' => [['filtersWidth' => 'wide', 'contentWidth' => 'content'], 'uamswp-fl__filters--wide'],
+    'not offered' => [['filtersWidth' => 'narrow'], 'uamswp-fl__filters--content'],
 ]);
 
 it('puts the noun in every label, count and message a visitor reads', function (array $noun, string $one, string $many): void {

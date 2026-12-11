@@ -160,6 +160,7 @@ final class Block
         $heading = is_string($attributes['heading'] ?? null) ? trim($attributes['heading']) : '';
         $background = Module::background($attributes['backgroundColor'] ?? null);
         $width = Module::width($attributes['contentWidth'] ?? null);
+        $filters_width = Module::filters_width($attributes['filtersWidth'] ?? null);
         $anchor = is_string($attributes['anchor'] ?? null) ? sanitize_html_class($attributes['anchor']) : '';
         $wrapper = [
             'class' => implode(' ', ['uamswp-fl', 'uams-module', 'alignfull', $background, 'uamswp-fl--'.$width]),
@@ -186,6 +187,7 @@ final class Block
             'more' => Module::more($attributes),
             'theme_buttons' => Module::theme_buttons(),
             'show_filters' => ! isset($attributes['showFilters']) || $attributes['showFilters'],
+            'filters_width' => $filters_width,
             'wrapper_attributes' => get_block_wrapper_attributes($wrapper),
         ];
 

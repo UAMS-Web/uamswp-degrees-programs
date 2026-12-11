@@ -125,6 +125,17 @@
 	border-top: 4px solid var(--uamswp-fl-cardinal);
 }
 
+/*
+ * The search and filter panel stops at its own width, centered: Content by
+ * default, so a few filters do not stretch across a Wide list. It never runs
+ * wider than the block's content width, which holds it.
+ */
+.uamswp-fl__filters--content {
+	max-width: var(--wp--style--global--content-size, 630px);
+	margin-right: auto;
+	margin-left: auto;
+}
+
 .uamswp-fl__field--search {
 	grid-column: 1 / -1;
 }
